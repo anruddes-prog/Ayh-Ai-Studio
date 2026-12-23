@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayh AI Studio</title>
+<style>
+  :root{--bg:#0d0f16;--card:#171a25;--line:#2a2f40;--text:#eef0f7;--muted:#9aa1b5;--acc:#7c5cff;--acc2:#22d3ee;--danger:#ff6b81}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;padding:16px}
+  main{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+  h1{font-size:1.7rem;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:1rem;margin-bottom:10px}
+  .muted{color:var(--muted);font-size:.85rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  textarea,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:16px}
+  textarea{resize:vertical;min-height:80px}
+  textarea:focus,select:focus,button:focus-visible,.tempo input:focus-visible+span{outline:2px solid var(--acc2);outline-offset:1px}
+  .tempo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .tempo input{position:absolute;opacity:0}
+  .tempo span{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 4px;cursor:pointer;font-size:.9rem}
+  .tempo input:checked+span{border-color:var(--acc);background:rgba(124,92,255,.22)}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 14px}
+  .primary{width:100%;background:var(--acc);border-color:var(--acc);font-weight:700}
+  .danger{color:var(--danger);border-color:var(--danger);margin-top:10px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{border-radius:99px;padding:5px 12px;font-size:.85rem;background:rgba(34,211,238,.12);border-color:var(--acc2)}
+  .scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+  .scene.active{border-color:var(--acc2)}
+  .scene h3{font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
+  .scene p{margin:6px 0;overflow-wrap:anywhere}
+  .learn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+  .screen{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#241a52,#0b3540);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;overflow:auto;overflow-wrap:anywhere}
+  .timeline{display:flex;gap:3px;margin-top:10px;overflow-x:auto}
+  .block{flex-basis:0;min-width:38px;padding:8px 2px;font-size:.75rem;border-radius:6px}
+  .block.active{background:var(--acc);border-color:var(--acc)}
+  .progress{height:5px;background:var(--line);border-radius:9px;margin:10px 0;overflow:hidden}
+  .progress div{height:100%;width:0;background:var(--acc2)}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--acc);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+  .toast.show{opacity:1}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ayh AI Studio</h1>
+    <p class="muted">Konunu yaz, temponu seç, sahne planını al.</p>
+  </header>
+
+  <section class="card">
+    <h2>Video konusu</h2>
+    <textarea id="topic" maxlength="200" placeholder="Örn: Roblox'ta voxel dünya yapımı"></textarea>
+    <div class="tempo">
+      <label><input type="radio" name="tempo" value="hizli" checked><span>⚡ Hızlı kesim</span></label>
+      <label><input type="radio" name="tempo" value="dramatik"><span>🎭 Dramatik</span></label>
+      <label><input type="radio" name="tempo" value="komik"><span>😂 Komik</span></label>
+    </div>
+    <button class="primary" id="generate">Sahne Listesi Üret</button>
+  </section>
+
+  <section class="card">
+    <h2>Öğrenilen kurallar</h2>
+    <div class="tags" id="tags"></div>
+    <button class="danger" id="reset">Hafızayı Sıfırla</button>
+  </section>
+
+  <section class="card" id="previewCard" hidden>
+    <h2>Zaman çizelgesi</h2>
+    <div class="screen" id="screen"></div>
+    <div class="progress"><div id="bar"></div></div>
+    <button id="play">▶ Oynat</button>
+    <span class="muted" id="total"></span>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <section class="card" id="sceneCard" hidden>
+    <h2>Sahneler</h2>
+    <div id="scenes"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const KEY = "ayhStudioRules";
+
+// group: aynı gruptaki kurallardan yalnızca biri hafızada kalır
+const RULES = {
+  kanca:   { label: "Soruyla açılış yap" },
+  kisa:    { label: "Sahneler en fazla 2 sn", group: "sure" },
+  uzun:    { label: "Sahneleri 2 sn uzat", group: "sure" },
+  yakin:   { label: "Yakın çekim kullan", group: "kamera" },
+  genis:   { label: "Geniş açı kullan", group: "kamera" },
+  sert:    { label: "Sert kesme kullan", group: "gecis" },
+  yumusak: { label: "Yumuşak geçiş kullan", group: "gecis" },
+  altyazi: { label: "Her sahneye altyazı ekle" },
+  sfx:     { label: "Vurgu ses efekti ekle" },
+  cta:     { label: "Sonda abone çağrısı yap" }
+};
+
+const BEATS = ["Kanca", "Tanıtım", "Gelişme", "Dönüm Noktası", "Doruk", "Kapanış"];
+const SUGGESTED = ["kanca", "genis", "altyazi", "sfx", "yakin", "cta"];
+
+const TEMPOS = {
+  hizli: {
+    durations: [1.5, 2, 2, 1.5, 2, 2],
+    shots: ["Yakın çekim", "Orta plan", "Ekran kaydı", "Detay çekim"],
+    transition: "Sert kesme",
+    sound: "Enerjik, ritimli müzik",
+    texts: [
+      ["“{k}” ekranda patlar, en çarpıcı an ilk saniyede gösterilir.", "Üç hızlı görüntü art arda akar ve “{k}” yazısı vurur."],
+      ["Tek cümleyle konu: bugün “{k}” var.", "Hızlı yakınlaştırma ile konu tanıtılır: “{k}”."],
+      ["İlk adım ve ikinci adım seri kesmelerle gösterilir.", "“{k}” için üç temel nokta hızlıca sıralanır."],
+      ["Müzik bir an durur: çoğu kişinin kaçırdığı detay.", "Ekran donar ve beklenmeyen bir sorun belirir."],
+      ["En etkileyici sonuç hızlı bir montajla verilir.", "Öncesi ve sonrası yan yana çarpıcı biçimde gösterilir."],
+      ["Sonuç tek karede özetlenir.", "“{k}” için son ipucu verilip video kapanır."]
+    ]
+  },
+  dramatik: {
+    durations: [4, 5, 6, 5, 7, 4],
+    shots: ["Geniş açı", "Yavaş yakınlaşma", "Alçak açı", "Silüet planı"],
+    transition: "Yumuşak geçiş",
+    sound: "Gerilimli, yükselen müzik",
+    texts: [
+      ["Karanlıktan tek bir ışık yükselir ve “{k}” belirir.", "Sessizlik. Ardından derin bir ses: “{k}”."],
+      ["Anlatıcı, hikâyenin neden önemli olduğunu ağır ağır kurar.", "Başlangıç noktası gösterilir: her şey basit görünüyordu."],
+      ["Zorluklar büyür, her deneme bir öncekinden ağırdır.", "“{k}” yolundaki engeller tek tek ortaya çıkar."],
+      ["Her şey kaybedilmiş gibiyken yeni bir fikir doğar.", "Müzik kesilir: asıl sır şimdi açığa çıkar."],
+      ["Tüm emek tek bir büyük anda sonuç verir.", "Kamera yükselir ve eser bütün hâliyle görünür."],
+      ["Sakin bir kapanış cümlesiyle ekran yavaşça kararır.", "İzleyiciye düşündüren bir soru bırakılır."]
+    ]
+  },
+  komik: {
+    durations: [2, 3, 4, 3, 4, 3],
+    shots: ["Ani yüz yakınlaştırma", "Orta plan", "Sabit kamera", "Tepki çekimi"],
+    transition: "Zıplamalı kesme",
+    sound: "Neşeli müzik ve komik efektler",
+    texts: [
+      ["“{k}” kolay denir, hemen ardından büyük bir fiyasko gösterilir.", "Sunucu aşırı ciddi bir yüzle “{k}” der ve arkada bir şey devrilir."],
+      ["Beklenti: profesyonel giriş. Gerçek: mikrofon kapalı.", "Sunucu kendini “{k}” uzmanı ilan eder."],
+      ["Plan adım adım anlatılır, her adım biraz daha ters gider.", "“Bu sefer kesin olacak” denir. Olmaz."],
+      ["Hiç umulmayan saçma bir çözüm işe yarar.", "Kardeş ya da arkadaş gelip sorunu tek tuşla çözer."],
+      ["Zafer dansı abartılı bir ağır çekimle gösterilir.", "Sonuç harika görünür, ta ki küçük bir hata fark edilene kadar."],
+      ["Sunucu hiçbir şey olmamış gibi veda eder.", "Son saniyede fiyaskonun tekrarı oynar."]
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+let memory = loadRules();
+let scenes = [];
+let current = 0;
+let timer = null;
+
+function loadRules() {
+  try {
+    const data = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(data) ? data.filter(id => Object.hasOwn(RULES, id)) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveRules() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(memory));
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+function toast(message) {
+  const t = $("toast");
+  t.textContent = message;
+  t.classList.add("show");
+  clearTimeout(t.hideTimer);
+  t.hideTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+const pick = list => list[Math.floor(Math.random() * list.length)];
+
+function buildScenes(topic, tempoKey) {
+  const tempo = TEMPOS[tempoKey];
+  return BEATS.map((beat, i) => {
+    const s = {
+      beat,
+      text: pick(tempo.texts[i]).replaceAll("{k}", () => topic),
+      duration: tempo.durations[i],
+      shot: pick(tempo.shots),
+      transition: tempo.transition,
+      sound: tempo.sound,
+      extras: [],
+      suggested: SUGGESTED[i]
+    };
+    applyRules(s, i, topic);
+    return s;
+  });
+}
+
+function applyRules(s, i, topic) {
+  const has = id => memory.includes(id);
+  if (has("kanca") && i === 0) s.text = "“" + topic + "” hakkında bunu biliyor muydun? " + s.text;
+  if (has("kisa")) s.duration = Math.min(s.duration, 2);
+  if (has("uzun")) s.duration += 2;
+  if (has("yakin")) s.shot = "Yakın çekim";
+  if (has("genis")) s.shot = "Geniş açı";
+  if (has("sert")) s.transition = "Sert kesme";
+  if (has("yumusak")) s.transition = "Yumuşak geçiş";
+  if (has("altyazi")) s.extras.push("Büyük, okunaklı altyazı");
+  if (has("sfx")) s.sound += " + vurgu efekti";
+  if (has("cta") && i === BEATS.length - 1) s.extras.push("Abone ol çağrısı");
+}
+
+function learn(id) {
+  if (memory.includes(id)) {
+    toast("Bu kural zaten hafızada.");
+    return;
+  }
+  const group = RULES[id].group;
+  if (group) memory = memory.filter(other => RULES[other].group !== group);
+  memory.push(id);
+  const saved = saveRules();
+  renderTags();
+  toast(saved ? "Öğrenildi. Sonraki üretimde kullanılacak." : "Tarayıcı kaydetmeye izin vermedi; kural sayfa kapanana kadar geçerli.");
+}
+
+function renderTags() {
+  const box = $("tags");
+  box.replaceChildren();
+  if (!memory.length) {
+    box.append(el("span", "Henüz kural yok.", "muted"));
+    return;
+  }
+  memory.forEach(id => {
+    const tag = el("button", RULES[id].label + " ✕", "tag");
+    tag.setAttribute("aria-label", RULES[id].label + " kuralını sil");
+    tag.onclick = () => {
+      memory = memory.filter(other => other !== id);
+      saveRules();
+      renderTags();
+    };
+    box.append(tag);
+  });
+}
+
+function renderScenes() {
+  const box = $("scenes");
+  box.replaceChildren();
+  scenes.forEach((s, i) => {
+    const card = el("article", "", "scene");
+    const head = el("h3");
+    head.append(el("span", (i + 1) + ". " + s.beat), el("span", s.duration + " sn", "muted"));
+
+    const details = "Çekim: " + s.shot + " · Geçiş: " + s.transition + " · Ses: " + s.sound +
+      (s.extras.length ? " · Ek: " + s.extras.join(", ") : "");
+
+    const row = el("div", "", "learn");
+    const select = el("select");
+    select.setAttribute("aria-label", "Öğrenilecek kural");
+    Object.entries(RULES).forEach(([id, rule]) => select.add(new Option(rule.label, id)));
+    select.value = s.suggested;
+    const button = el("button", "Bunu Öğren");
+    button.onclick = () => learn(select.value);
+    row.append(select, button);
+
+    card.append(head, el("p", s.text), el("p", details, "muted"), row);
+    box.append(card);
+  });
+}
+
+function renderTimeline() {
+  const line = $("timeline");
+  line.replaceChildren();
+  scenes.forEach((s, i) => {
+    const block = el("button", String(i + 1), "block");
+    block.style.flexGrow = s.duration;
+    block.title = s.beat + " (" + s.duration + " sn)";
+    block.onclick = () => {
+      stop();
+      show(i);
+    };
+    line.append(block);
+  });
+  const total = scenes.reduce((sum, s) => sum + s.duration, 0);
+  $("total").textContent = "Toplam: " + total + " sn";
+}
+
+function show(i) {
+  current = i;
+  const s = scenes[i];
+  $("screen").replaceChildren(
+    el("strong", (i + 1) + ". " + s.beat),
+    el("p", s.text),
+    el("small", s.shot + " · " + s.duration + " sn", "muted")
+  );
+  [...$("timeline").children].forEach((b, n) => b.classList.toggle("active", n === i));
+  [...$("scenes").children].forEach((c, n) => c.classList.toggle("active", n === i));
+}
+
+function stop() {
+  clearInterval(timer);
+  timer = null;
+  $("play").textContent = "▶ Oynat";
+  $("bar").style.width = "0";
+}
+
+function play() {
+  if (timer) {
+    stop();
+    return;
+  }
+  const total = scenes.reduce((sum, s) => sum + s.duration, 0);
+  const start = Date.now();
+  show(0);
+  $("play").textContent = "■ Durdur";
+  timer = setInterval(() => {
+    const passed = (Date.now() - start) / 1000;
+    if (passed >= total) {
+      stop();
+      return;
+    }
+    let end = 0;
+    const index = scenes.findIndex(s => (end += s.duration) > passed);
+    if (index !== current) show(index);
+    $("bar").style.width = (passed / total * 100) + "%";
+  }, 100);
+}
+
+$("generate").onclick = () => {
+  const topic = $("topic").value.trim();
+  if (!topic) {
+    toast("Önce bir video konusu yaz.");
+    $("topic").focus();
+    return;
+  }
+  stop();
+  const tempo = document.querySelector('input[name="tempo"]:checked').value;
+  scenes = buildScenes(topic, tempo);
+  $("previewCard").hidden = false;
+  $("sceneCard").hidden = false;
+  renderScenes();
+  renderTimeline();
+  show(0);
+  $("previewCard").scrollIntoView({ behavior: "smooth" });
+};
+
+$("play").onclick = play;
+
+$("reset").onclick = () => {
+  if (!confirm("Tüm öğrenilen kurallar silinsin mi?")) return;
+  memory = [];
+  try { localStorage.removeItem(KEY); } catch (e) {}
+  renderTags();
+  toast("Hafıza sıfırlandı.");
+};
+
+renderTags();
+</script>
+</body>
+</html>
