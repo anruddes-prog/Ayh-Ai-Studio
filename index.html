@@ -58,6 +58,81 @@
   .wide{width:100%}
   .danger{color:var(--danger);border-color:var(--danger)}
   .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+
+  /* Gemini API durum göstergesi */
+  .api-key-row{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:end;
+    gap:9px;
+  }
+  .api-key-field{min-width:0}
+  .api-status{
+    min-height:42px;
+    max-width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    padding:8px 11px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    background:var(--field);
+    color:var(--muted);
+    font-size:.82rem;
+    font-weight:650;
+    white-space:nowrap;
+    transition:var(--theme);
+  }
+  .api-status[data-state="checking"]{
+    color:var(--acc2);
+    border-color:var(--acc2);
+  }
+  .api-status[data-state="success"]{
+    color:#16834b;
+    border-color:#16834b;
+    background:rgba(22,131,75,.08);
+  }
+  .api-status[data-state="error"]{
+    color:var(--danger);
+    border-color:var(--danger);
+    background:rgba(201,42,74,.07);
+  }
+  .api-status-icon{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    font-size:1rem;
+    line-height:1;
+  }
+  .api-spinner{
+    width:14px;
+    height:14px;
+    border:2px solid currentColor;
+    border-right-color:transparent;
+    border-radius:50%;
+    animation:apiSpin .7s linear infinite;
+  }
+  @keyframes apiSpin{to{transform:rotate(360deg)}}
+  .api-status-detail{
+    display:block;
+    margin-top:6px;
+    min-height:0;
+    overflow-wrap:anywhere;
+  }
+  @media(max-width:480px){
+    .api-key-row{
+      grid-template-columns:minmax(0,1fr);
+      gap:7px;
+    }
+    .api-status{
+      justify-content:flex-start;
+      width:100%;
+      min-height:38px;
+    }
+  }
+
   .tag{border-radius:99px;padding:5px 12px;min-height:36px;font-size:.85rem;border-color:var(--acc2);animation:pop .3s var(--ease) backwards}
   .scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;transition:var(--theme),transform .25s var(--ease);animation:rise .4s var(--ease) backwards}
   .scene.active{border-color:var(--acc2);box-shadow:0 0 18px var(--soft);transform:translateY(-2px)}
@@ -96,8 +171,17 @@
 
   <section class="card">
     <h2>Gemini API</h2>
-    <label for="apiKey">Gemini API Key (sadece bu cihaz)</label>
-    <input type="password" id="apiKey" autocomplete="off" spellcheck="false">
+    <div class="api-key-row">
+      <div class="api-key-field">
+        <label for="apiKey">Gemini API Key (sadece bu cihaz)</label>
+        <input type="password" id="apiKey" autocomplete="off" spellcheck="false">
+      </div>
+      <div class="api-status" id="apiStatus" data-state="idle" role="status" aria-live="polite">
+        <span class="api-status-icon" id="apiStatusIcon">○</span>
+        <span id="apiStatusText">Bekleniyor</span>
+      </div>
+    </div>
+    <p class="muted api-status-detail" id="apiStatusDetail"></p>
     <div class="row"><button id="clearKey" class="danger">Temizle</button></div>
     <p class="muted">Anahtar bu tarayıcıda saklanır ve yalnızca Google'a gönderilir.</p>
   </section>
@@ -192,6 +276,14 @@ const DEFAULT_MODEL = "gemini-helium";
 const STORE = { rules: "ayhStudioRules", key: "ayhGeminiKey", admin: "ayhAdmin" };
 const UNAVAILABLE = "Şu an kullanıma mevcut değil, lütfen daha sonra deneyin.";
 const MAX_SECONDS = 30;
+
+/* API kontrol ayarları */
+const API_CHECK_DELAY = 700;
+const API_CHECK_TIMEOUT = 12000;
+
+let apiCheckTimer = 0;
+let apiCheckController = null;
+let apiCheckSequence = 0;
 
 const RULES = {
   kanca:   { label: "Soruyla açılış yap" },
@@ -297,6 +389,156 @@ function toast(message) {
   t.classList.add("show");
   clearTimeout(t.hideTimer);
   t.hideTimer = setTimeout(() => t.classList.remove("show"), 3500);
+}
+
+/* ---------- Gemini API anahtar kontrolü ---------- */
+
+function setApiStatus(state, detail = "") {
+  const box = $("apiStatus");
+  const icon = $("apiStatusIcon");
+  const text = $("apiStatusText");
+  const detailBox = $("apiStatusDetail");
+
+  box.dataset.state = state;
+  detailBox.textContent = detail;
+
+  if (state === "checking") {
+    icon.innerHTML = '<span class="api-spinner" aria-hidden="true"></span>';
+    text.textContent = "Kontrol ediliyor...";
+  } else if (state === "success") {
+    icon.textContent = "✓";
+    text.textContent = "Aktif";
+  } else if (state === "error") {
+    icon.textContent = "✕";
+    text.textContent = "Hatalı API veya ulaşılamıyor";
+  } else {
+    icon.textContent = "○";
+    text.textContent = "Bekleniyor";
+  }
+}
+
+function cancelApiCheck() {
+  clearTimeout(apiCheckTimer);
+  apiCheckTimer = 0;
+  apiCheckSequence++;
+
+  if (apiCheckController) {
+    apiCheckController.abort();
+    apiCheckController = null;
+  }
+}
+
+function scheduleApiCheck() {
+  cancelApiCheck();
+
+  const key = $("apiKey").value.trim();
+
+  if (!key) {
+    setApiStatus("idle");
+    return;
+  }
+
+  // Anahtar yalnızca bu tarayıcının localStorage alanına yazılır.
+  if (!write(STORE.key, key)) {
+    setApiStatus("error", "Anahtar tarayıcıda saklanamadı.");
+    return;
+  }
+
+  setApiStatus("idle", "Kontrol başlatılması bekleniyor...");
+
+  const sequence = apiCheckSequence;
+  apiCheckTimer = setTimeout(() => {
+    checkApiKey(key, sequence);
+  }, API_CHECK_DELAY);
+}
+
+async function checkApiKey(key, sequence) {
+  if (!key || sequence !== apiCheckSequence) return;
+
+  const controller = new AbortController();
+  apiCheckController = controller;
+
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, API_CHECK_TIMEOUT);
+
+  setApiStatus("checking");
+
+  try {
+    // Model erişimi kontrol edilir. İçerik üretimi yapılmadığından
+    // sahne üretme isteği gönderilmez.
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" +
+      encodeURIComponent(DEFAULT_MODEL),
+      {
+        method: "GET",
+        headers: {
+          "x-goog-api-key": key
+        },
+        signal: controller.signal,
+        cache: "no-store"
+      }
+    );
+
+    if (sequence !== apiCheckSequence) return;
+
+    if (!response.ok) {
+      let detail = "";
+
+      try {
+        const data = await response.json();
+        detail = data?.error?.message || "";
+      } catch (e) {}
+
+      const reasons = {
+        400: "İstek veya API anahtarı hatalı.",
+        401: "API anahtarı doğrulanamadı.",
+        403: "API anahtarının erişim izni yok.",
+        404: "Model bulunamadı veya erişilemiyor.",
+        429: "İstek sınırına ulaşıldı."
+      };
+
+      setApiStatus(
+        "error",
+        reasons[response.status] || detail.slice(0, 140) || ("HTTP " + response.status)
+      );
+      return;
+    }
+
+    const data = await response.json();
+
+    if (sequence !== apiCheckSequence) return;
+
+    if (data && data.name) {
+      setApiStatus("success", "Model erişimi doğrulandı: " + DEFAULT_MODEL);
+    } else {
+      setApiStatus("error", "Model yanıtı doğrulanamadı.");
+    }
+  } catch (e) {
+    if (sequence !== apiCheckSequence) return;
+
+    if (e.name === "AbortError") {
+      if (timedOut) {
+        setApiStatus("error", "Kontrol zaman aşımına uğradı.");
+      }
+      return;
+    }
+
+    setApiStatus(
+      "error",
+      e instanceof TypeError
+        ? "Bağlantı veya ağ erişimi sorunu."
+        : String(e.message || "Bilinmeyen hata").slice(0, 140)
+    );
+  } finally {
+    clearTimeout(timeout);
+
+    if (sequence === apiCheckSequence) {
+      apiCheckController = null;
+    }
+  }
 }
 
 /* ---------- Dokunma dalgası ---------- */
@@ -1281,15 +1523,32 @@ $("reset").onclick = () => {
   toast("Hafıza sıfırlandı.");
 };
 
-$("apiKey").oninput = () => {
+/* API anahtarı yazıldığında veya yapıştırıldığında kontrolü başlat */
+$("apiKey").oninput = scheduleApiCheck;
+
+/* Enter tuşu ile de API kontrolünü beklemeden başlat */
+$("apiKey").onchange = () => {
+  clearTimeout(apiCheckTimer);
+  apiCheckTimer = 0;
   const key = $("apiKey").value.trim();
-  if (!key) remove(STORE.key);
-  else if (!write(STORE.key, key)) toast("Anahtar saklanamadı.");
+  if (!key) {
+    cancelApiCheck();
+    setApiStatus("idle");
+    return;
+  }
+  cancelApiCheck();
+  checkApiKey(key, apiCheckSequence);
 };
+
+/* Temizle düğmesi: devam eden kontrolü iptal eder ve durumu sıfırlar */
 $("clearKey").onclick = () => {
+  cancelApiCheck();
+
   if (request) request.abort();
+
   $("apiKey").value = "";
   remove(STORE.key);
+  setApiStatus("idle");
   toast("Anahtar temizlendi.");
 };
 
@@ -1351,6 +1610,13 @@ document.addEventListener("visibilitychange", () => {
 /* ---------- Başlangıç ---------- */
 
 $("apiKey").value = read(STORE.key) || "";
+
+if ($("apiKey").value.trim()) {
+  scheduleApiCheck();
+} else {
+  setApiStatus("idle");
+}
+
 if (!mime) {
   $("support").textContent = "Bu cihaz video kaydını desteklemiyor. Önizleme çalışır; video için güncel Chrome, Edge veya Safari dene.";
   $("support").hidden = false;
