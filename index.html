@@ -188,7 +188,7 @@
 <script>
 "use strict";
 
-const DEFAULT_MODEL = "gemini-3.8-flash";
+const DEFAULT_MODEL = "gemini-helium";
 const STORE = { rules: "ayhStudioRules", key: "ayhGeminiKey", admin: "ayhAdmin" };
 const UNAVAILABLE = "Şu an kullanıma mevcut değil, lütfen daha sonra deneyin.";
 const MAX_SECONDS = 30;
@@ -233,6 +233,7 @@ let memory = loadRules();
 let draft = null;
 let scenes = [];
 let notice = "";
+let errorDetail = "";
 let frame = 0;
 let session = null;
 let request = null;
@@ -1113,15 +1114,17 @@ function refresh() {
     $("status").textContent = scenes.length + " sahne · " + totalTime().toFixed(1) + " sn";
   } else {
     drawScene(0, 0);
-    $("status").textContent = notice || "Önce sahne üret.";
+    $("status").textContent = notice
+      ? UNAVAILABLE + (errorDetail ? " (" + errorDetail + ")" : "")
+      : "Önce sahne üret.";
   }
 }
 
 function fail(detail) {
   draft = null;
   notice = UNAVAILABLE;
+  errorDetail = detail || "";
   refresh();
-  if (detail) $("status").textContent = UNAVAILABLE + " (" + detail + ")";
   toast(UNAVAILABLE);
 }
 
@@ -1137,6 +1140,7 @@ async function generate() {
   $("seed").value = seed;
   draft = null;
   notice = "";
+  errorDetail = "";
   frame = 0;
   refresh();
 
