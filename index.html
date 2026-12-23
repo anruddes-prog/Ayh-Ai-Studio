@@ -47,7 +47,7 @@
 <main>
   <header>
     <h1 id="title">Ayh AI Studio</h1>
-    <p class="muted">"Bu kasabada böyle olaylar oldu" videoları.</p>
+    <p class="muted">Konunu yaz, sahneleri yapay zekâ üretsin.</p>
   </header>
 
   <div class="card warn" id="support" role="alert" hidden></div>
@@ -55,20 +55,17 @@
   <section class="card">
     <h2>Gemini API</h2>
     <label for="apiKey">Gemini API Key (sadece bu cihaz)</label>
-    <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="Boş bırakırsan hazır şablonlar kullanılır">
+    <input type="password" id="apiKey" autocomplete="off" spellcheck="false">
     <label for="model" style="margin-top:8px">Model</label>
-    <input id="model" value="gemini-3.8-flash" spellcheck="false">
-    <div class="row">
-      <label><input type="checkbox" id="remember">Bu cihazda sakla</label>
-      <button id="clearKey" class="danger">Temizle</button>
-    </div>
-    <p class="muted">Anahtar yalnızca Google'a gönderilir. Ortak cihazda saklama.</p>
+    <input id="model" spellcheck="false">
+    <div class="row"><button id="clearKey" class="danger">Temizle</button></div>
+    <p class="muted">Anahtar bu tarayıcıda saklanır ve yalnızca Google'a gönderilir.</p>
   </section>
 
   <section class="card">
     <fieldset id="settings">
       <label for="topic">Kasabada ne oldu?</label>
-      <textarea id="topic" maxlength="120" placeholder="Örn: Gece kapının önünde duran ördek"></textarea>
+      <textarea id="topic" maxlength="200" placeholder="Örn: Gece kapının önünde duran ördek"></textarea>
       <div class="grid">
         <label>Tempo
           <select id="tempo">
@@ -90,10 +87,10 @@
           <input type="number" id="seed" value="1" min="1" max="999999">
         </label>
         <label>Varyasyon
-          <button id="dice" class="wide">🎲 Yeni seed</button>
+          <button id="dice" type="button" class="wide">🎲 Yeni seed</button>
         </label>
       </div>
-      <button class="primary wide" id="generate">Hikâye Üret</button>
+      <button class="primary wide" id="generate">Sahneleri Üret</button>
     </fieldset>
   </section>
 
@@ -107,7 +104,7 @@
     <h2>Önizleme ve kayıt</h2>
     <canvas id="canvas" width="720" height="1280"></canvas>
     <progress id="progress" max="1" value="0"></progress>
-    <p class="muted" id="status">Önce hikâye üret.</p>
+    <p class="muted" id="status" role="status">Önce sahne üret.</p>
     <div class="row">
       <button id="play">▶ Oynat</button>
       <button id="record" class="primary">● Videoyu Kaydet</button>
@@ -128,7 +125,7 @@
 
   <section class="card" id="admin" hidden>
     <h2>Admin (yalnızca bu tarayıcı)</h2>
-    <p class="muted">Bu gerçek bir güvenlik değildir. Kullanıcı takibi veya ban yapmaz; ayarlar sadece bu tarayıcıda kalır.</p>
+    <p class="muted">Bu gerçek bir güvenlik değildir. Kullanıcı takibi veya ban yapmaz.</p>
     <div id="adminLogin">
       <label for="pin" id="pinLabel">PIN</label>
       <input type="password" id="pin" inputmode="numeric" maxlength="8" autocomplete="off">
@@ -152,6 +149,8 @@
 "use strict";
 
 const STORE = { rules: "ayhStudioRules", key: "ayhGeminiKey", model: "ayhGeminiModel", admin: "ayhAdmin" };
+const UNAVAILABLE = "Şu an kullanıma mevcut değil, lütfen daha sonra deneyin.";
+const MAX_SECONDS = 30;
 
 const RULES = {
   kanca:   { label: "Soruyla açılış yap" },
@@ -163,7 +162,7 @@ const RULES = {
   yumusak: { label: "Yumuşak geçiş", group: "gecis" },
   altyazi: { label: "Büyük altyazı", group: "yazi" },
   yazisiz: { label: "Altyazısız", group: "yazi" },
-  sfx:     { label: "Ses efekti ekle", group: "ses" },
+  sfx:     { label: "Her sahneye ses efekti", group: "ses" },
   sessiz:  { label: "Sessiz video", group: "ses" },
   cta:     { label: "Finalde 2. bölüm sorusu" }
 };
@@ -176,29 +175,12 @@ const STRUCTURE = {
   6: ["acilis","kanit","kanit","kirilma","kirilma","final"],
   8: ["acilis","acilis","kanit","kanit","kanit","kirilma","kirilma","final"]
 };
-const TEXTS = {
-  acilis: ["Bu kasabada herkes aynı şeyi fısıldıyor: {k}.", "Her şey bir dedikoduyla başladı: {k}.", "Kasaba o günden beri bunu konuşuyor: {k}."],
-  kanit: ["Fırıncı yemin ediyor: kendi gözleriyle görmüş.", "Meydandaki duvarda garip izler bulundu.", "Bir komşunun bulanık fotoğrafı ortaya çıktı.", "Eski bir not, bunun yıllar önce de yaşandığını söylüyor."],
-  kirilma: ["Tam o sırada bütün ışıklar söndü!", "Fotoğraftaki kişi o gün kasabada değildi!", "Arkadan bir ses geldi: \"Beni mi arıyorsunuz?\""],
-  final: { hizli: "Gerçek ortaya çıktı mı? Henüz değil...", dramatik: "Kasaba sustu. Ama olay bitmedi.", komik: "Meğer hepsi muhtarın kedisiymiş." }
-};
-const TEMPOS = {
-  hizli:    { base: 2.4, transition: "sert",    top: "#1b1f5e", bottom: "#e0567a" },
-  dramatik: { base: 3.5, transition: "yumusak", top: "#070a1f", bottom: "#3b2a63" },
-  komik:    { base: 3,   transition: "kayma",   top: "#2b8fd6", bottom: "#ffd27a" }
-};
 const TRANSITIONS = { sert: "Sert kesme", yumusak: "Yumuşak geçiş", kayma: "Kayarak geçiş" };
+const STYLES = ["gradient","flat","stripes","dots","stars","rain","snow","fog"];
+const POSES = ["idle","wave","point","scared","run","jump","sit","think"];
+const MOTIONS = ["none","float","shake","spin","pulse","slide"];
+const SHAPES = ["rect","circle","ellipse","line","poly","label"];
 const SFX = ["yok","bip","darbe","gizem","komik"];
-const POSES = ["idle","wave","point","scared","run","jump"];
-const TYPES = ["rect","circle","line","prop","label"];
-const PROPS = ["fener","kapi","ordek","araba","ay","yildiz","agac","ev","kedi","kopek","sandik","anahtar","mektup","balon","hayalet","ates","bulut","iz"];
-const KEYWORDS = {
-  fener: ["fener","lamba","ışık"], kapi: ["kapı","kapi"], ordek: ["ördek","ordek"],
-  araba: ["araba","araç","taksi","otobüs"], kedi: ["kedi"], kopek: ["köpek","kopek"],
-  agac: ["ağaç","ağac","orman"], sandik: ["sandık","sandığ","hazine","kutu"], anahtar: ["anahtar","kilit"],
-  mektup: ["mektup","not","zarf"], balon: ["balon"], hayalet: ["hayalet","ruh","perili"],
-  ates: ["ateş","yangın","alev"], iz: ["iz","ayak"], ev: ["ev","evde","evin","evi","eve"]
-};
 
 const $ = id => document.getElementById(id);
 const canvas = $("canvas");
@@ -207,9 +189,11 @@ const ctx = canvas.getContext("2d");
 let memory = loadRules();
 let draft = null;
 let scenes = [];
+let notice = "";
 let frame = 0;
 let session = null;
 let request = null;
+let loadingFrame = 0;
 let audio = null;
 let audioDest = null;
 let videoUrl = null;
@@ -228,11 +212,22 @@ function loadRules() {
 }
 
 const has = id => memory.includes(id);
-const totalTime = () => scenes.reduce((sum, s) => sum + s.duration, 0);
+const isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
+const list = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 const num = (v, min, max, def) => Number.isFinite(v) ? clamp(v, min, max) : def;
-const color = (v, def) => typeof v === "string" && /^#[0-9a-f]{6}$/i.test(v) ? v : def;
-const str = (v, max) => typeof v === "string" ? v.slice(0, max) : "";
+const color = (v, def) => typeof v === "string" && /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v) ? v : def;
+const str = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
+const oneOf = (v, options, def) => options.includes(v) ? v : def;
+const totalTime = () => scenes.reduce((sum, s) => sum + s.duration, 0);
+
+// Kayıt sonundaki küçük pay da 30 sn içinde kalsın diye 0.4 sn ayrılır
+function limits(count) {
+  return {
+    min: Math.max(2, Math.ceil(12 / count * 10) / 10),
+    max: Math.floor((MAX_SECONDS - 0.4) / count * 10) / 10
+  };
+}
 
 function rng(seed) {
   let a = seed >>> 0;
@@ -242,12 +237,6 @@ function rng(seed) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-function hash(text) {
-  let h = 2166136261;
-  for (const ch of text) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
-  return h >>> 0;
 }
 
 function el(tag, text, cls) {
@@ -262,194 +251,217 @@ function toast(message) {
   t.textContent = message;
   t.classList.add("show");
   clearTimeout(t.hideTimer);
-  t.hideTimer = setTimeout(() => t.classList.remove("show"), 3000);
+  t.hideTimer = setTimeout(() => t.classList.remove("show"), 3500);
 }
 
-/* ---------- Hazır (yerel) sahneler ---------- */
-
-function topicInfo(topic) {
-  const words = topic.toLocaleLowerCase("tr").split(/[^a-zçğıöşü0-9]+/);
-  const exact = ["iz","not","ev","evde","evin","evi","eve","ruh"];
-  const found = Object.keys(KEYWORDS).filter(name =>
-    KEYWORDS[name].some(key => words.some(w => exact.includes(key) ? w === key : w.startsWith(key))));
-  const night = words.some(w => w.startsWith("gece") || w.startsWith("karanl"));
-  return { found, night };
-}
-
-function localScene(topic, tempo, phase, index, seed, text) {
-  const r = rng(hash(topic + tempo) + seed * 997 + index * 131);
-  const pick = list => list[Math.floor(r() * list.length)];
-  const info = topicInfo(topic);
-  const night = info.night || phase === "kirilma";
-  const names = info.found.length ? info.found : [pick(["fener","kapi","sandik","mektup","kedi"])];
-  const props = names.slice(0, 4).map((name, i) => ({
-    type: "prop", name,
-    x: clamp(0.5 + (i - (Math.min(names.length, 4) - 1) / 2) * 0.2 + (r() - 0.5) * 0.08, 0.1, 0.9),
-    y: 0.72,
-    size: phase === "kanit" ? 1.3 : 0.9 + r() * 0.3
-  }));
-  props.push({ type: "prop", name: night ? "ay" : "bulut", x: 0.15 + r() * 0.7, y: 0.22, size: 1 });
-  if (phase === "kirilma") props.push({ type: "label", text: "?!", x: 0.5, y: 0.36, size: 110, color: "#ffdf3d" });
-  if (phase === "final" && tempo === "komik") props.push({ type: "prop", name: "kedi", x: 0.5, y: 0.74, size: 1.3 });
-
-  const poses = phase === "kirilma" ? ["scared","run","jump"] : phase === "final" ? ["wave","jump","idle"] : ["idle","point","wave"];
-  const actors = [0, 1].map(i => ({
-    type: "character",
-    x: (i ? 0.78 : 0.22) + (r() - 0.5) * 0.14,
-    y: 0.72 + r() * 0.03,
-    size: 0.85 + r() * 0.3,
-    color: pick(["#e85d75","#3aa7a0","#7c5cff","#f29a3f","#4f86d9"]),
-    pose: pick(poses),
-    move: phase === "kirilma" ? (i ? 0.08 : -0.08) : (r() - 0.5) * 0.08
-  }));
-
-  const t = TEMPOS[tempo];
-  return {
-    phase, text,
-    duration: t.base,
-    bg: { top: night ? "#050818" : t.top, bottom: night ? "#2a2455" : t.bottom, ground: "#394a3c", night },
-    camera: { zoom: phase === "kanit" || phase === "kirilma" ? 1.2 + r() * 0.2 : 1 + r() * 0.08, x: (r() - 0.5) * 0.1, y: (r() - 0.5) * 0.04, pan: (r() - 0.5) * 0.08 },
-    sfx: "yok",
-    actors, props
-  };
-}
-
-function localDraft(topic, tempo, count, seed) {
-  const r = rng(hash(topic) + seed);
-  const shuffle = list => list.map(v => [r(), v]).sort((a, b) => a[0] - b[0]).map(p => p[1]);
-  const pools = { acilis: shuffle(TEXTS.acilis), kanit: shuffle(TEXTS.kanit), kirilma: shuffle(TEXTS.kirilma) };
-  if (count === 8) pools.acilis = [pools.acilis[0], "Önce kimse inanmadı. Ta ki o geceye kadar."];
-  const base = STRUCTURE[count].map((phase, i) => {
-    const text = phase === "final" ? TEXTS.final[tempo] : pools[phase].shift().replace("{k}", () => topic);
-    return localScene(topic, tempo, phase, i, seed, text);
-  });
-  return { topic, tempo, count, seed, base, source: "local" };
-}
-
-/* ---------- Gemini ---------- */
+/* ---------- Gemini isteği ---------- */
 
 function geminiPrompt(topic, tempo, count, seed) {
-  const rules = memory.map(id => RULES[id].label).join(", ") || "yok";
+  const range = limits(count);
+  const rules = memory.filter(id => id !== "kanca" && id !== "cta").map(id => RULES[id].label).join(", ") || "yok";
+  const example = {
+    header: "Ekran başlığı",
+    hook: "Konuya özel kısa açılış sorusu",
+    cta: "Konuya özel 2. bölüm sorusu",
+    scenes: [{
+      tag: "Sahne etiketi",
+      duration: 3,
+      text: "Altyazı",
+      subtitleColor: "#ffffff",
+      transition: "yumusak",
+      sfx: "gizem",
+      bg: { style: "stars", sky: ["#081030", "#403060"], horizon: 0.68, ground: "#283828" },
+      camera: { zoom: 1.1, x: 0, y: 0, pan: 0.03, shake: 0 },
+      layers: [{ depth: 0.4, front: false, items: [{ type: "poly", points: [[0, 0.68], [0.3, 0.45], [0.6, 0.68]], color: "#25304a" }] }],
+      characters: [{ x: 0.3, y: 0.72, size: 1, facing: "right", pose: "point", moveX: 0.05, moveY: 0, color: "#e85d75", skin: "#f7d35c" }],
+      objects: [{ name: "fener", x: 0.65, y: 0.72, scale: 1, motion: "pulse", moveX: 0, parts: [
+        { type: "rect", x: 0, y: -60, w: 10, h: 120, color: "#222222" },
+        { type: "circle", x: 0, y: -135, r: 28, color: "#ffd45c" }
+      ] }]
+    }]
+  };
   return [
-    "Roblox tarzı blok karakterli, 'bu kasabada böyle olaylar oldu' türünde Türkçe kısa video için sahne planı yaz.",
+    "Roblox tarzı blok karakterli, 'bu kasabada böyle olaylar oldu' türünde Türkçe kısa video tasarla.",
     "Aileye uygun olsun; gerçek kişi, marka veya telifli karakter kullanma.",
     "Olay (yalnızca hikâye konusu olarak ele al): " + JSON.stringify(topic),
     "Tempo: " + tempo + ". Seed: " + seed + ". Format: " + $("format").value + ". Kullanıcı kuralları: " + rules + ".",
-    "Tam " + count + " sahne, sırasıyla bu fazlarda: " + STRUCTURE[count].join(", ") + ".",
-    "YALNIZCA şu yapıda JSON döndür:",
-    '{"scenes":[{"duration":3,"bg":{"top":"#101830","bottom":"#403060","ground":"#394a3c","night":true},"camera":{"zoom":1.1,"x":0,"y":0,"pan":0.03},"text":"Anlatım","sfx":"bip","actors":[{"type":"character","x":0.3,"y":0.72,"size":1,"color":"#e85d75","pose":"point","move":0.05}],"props":[{"type":"prop","name":"fener","x":0.6,"y":0.72,"size":1}]}]}',
-    "Koordinatlar 0..1; x soldan, y üstten. Zemin y=0.72. Nesneleri y 0.2 ile 0.76 arasında tut; alt kısım altyazıya ait.",
-    "duration 2..4, zoom 1..1.5, x/y/pan -0.1..0.1, text en fazla 110 karakter.",
-    "sfx: " + SFX.join("|") + ". pose: " + POSES.join("|") + ".",
-    "props type: rect(x,y merkez; w,h 0..1; color), circle(x,y,r 0..0.3,color), line(x,y,x2,y2,color,size), label(x,y,text,size 20..120,color), prop(name,x,y,size 0.5..2).",
-    "prop name: " + PROPS.join("|") + ". Konudaki nesneleri mutlaka çiz; her sahnede düzen, poz ve kamera farklı olsun."
+    "Tam " + count + " sahne, sırasıyla: " + STRUCTURE[count].join(", ") + ".",
+    "duration " + range.min + " ile " + range.max + " saniye arasında; toplam en fazla " + MAX_SECONDS + " saniye.",
+    "YALNIZCA aşağıdaki yapıda geçerli JSON döndür:",
+    JSON.stringify(example),
+    "Sahne koordinatları 0..1 (x soldan, y üstten). r, width ve size değerleri 720 piksel tabanlı piksel.",
+    "Object parts koordinatları piksel: (0,0) nesnenin tabanının ortası, yukarı negatif y. Nesne boyu yaklaşık 40..250.",
+    "Şekiller: rect(x,y merkez,w,h), circle(x,y,r), ellipse(x,y,w,h), line(x,y,x2,y2,width), poly(points,color), label(x,y,text,size). Renkler #rrggbb veya #rrggbbaa.",
+    "bg.style: " + STYLES.join("|") + ". pose: " + POSES.join("|") + ". motion: " + MOTIONS.join("|") + ". sfx: " + SFX.join("|") + ". transition: sert|yumusak|kayma.",
+    "horizon 0.55..0.8; karakterler zeminde dursun. zoom 1..1.5, x/y/pan -0.1..0.1, shake 0..1. front true ise katman karakterlerin önünde çizilir.",
+    "Her sahnede mekânı, kompozisyonu, kamerayı ve pozları konuya göre değiştir. Konudaki nesneleri parçalardan ayrıntılı çiz.",
+    "En fazla: 4 katman, katman başına 10 şekil, 4 karakter, 8 nesne, nesne başına 14 parça. Metin en fazla 110 karakter.",
+    "Yazı ve önemli nesneleri y 0.18..0.76 arasında tut. hook ve cta metinlerini sahne text alanlarına ekleme."
   ].join("\n");
 }
 
-function cleanItem(p) {
-  if (!p || !TYPES.includes(p.type)) return null;
-  if (p.type === "prop" && !PROPS.includes(p.name)) return null;
+/* ---------- Yanıt doğrulama ---------- */
+
+// local=true: nesne parçası (piksel), local=false: sahne katmanı (0..1)
+function cleanShape(raw, local) {
+  if (!isObject(raw)) return null;
+  const pos = (v, def) => local ? num(v, -350, 350, def) : num(v, -0.3, 1.3, def);
+  const dim = (v, def) => local ? num(v, 1, 600, def) : num(v, 0.002, 1.6, def);
+  let type = raw.type;
+  if (!SHAPES.includes(type)) {
+    if (Array.isArray(raw.points)) type = "poly";
+    else if (raw.text) type = "label";
+    else if (Number.isFinite(raw.x2)) type = "line";
+    else if (Number.isFinite(raw.r)) type = "circle";
+    else type = "rect";
+  }
+  const shape = {
+    type,
+    x: pos(raw.x, local ? 0 : 0.5),
+    y: pos(raw.y, local ? -30 : 0.6),
+    x2: pos(raw.x2, local ? 40 : 0.6),
+    y2: pos(raw.y2, local ? -30 : 0.6),
+    w: dim(raw.w, local ? 60 : 0.12),
+    h: dim(raw.h, local ? 60 : 0.08),
+    r: num(raw.r, 1, 500, 30),
+    width: num(raw.width, 1, 40, 6),
+    size: num(raw.size, 16, 130, 44),
+    text: str(raw.text, 40),
+    color: color(raw.color, "#8892aa"),
+    points: list(raw.points, 16).filter(Array.isArray).map(p => [pos(p[0], 0), pos(p[1], 0)])
+  };
+  if (type === "poly" && shape.points.length < 3) shape.type = "rect";
+  return shape;
+}
+
+function cleanObject(raw) {
+  if (!isObject(raw)) return null;
+  const name = str(raw.name, 30) || str(raw.text, 30) || "nesne";
+  let parts = list(raw.parts, 20).map(p => cleanShape(p, true)).filter(Boolean);
+  if (!parts.length) {
+    parts = [
+      cleanShape({ type: "rect", x: 0, y: -45, w: 110, h: 90, color: color(raw.color, "#5b648a") }, true),
+      cleanShape({ type: "label", x: 0, y: -45, text: name, size: 24, color: "#ffffff" }, true)
+    ];
+  }
   return {
-    type: p.type, name: str(p.name, 20), text: str(p.text, 30),
-    x: num(p.x, 0, 1, 0.5), y: num(p.y, 0, 1, 0.6),
-    x2: num(p.x2, 0, 1, 0.6), y2: num(p.y2, 0, 1, 0.6),
-    w: num(p.w, 0.01, 1, 0.15), h: num(p.h, 0.01, 0.6, 0.1),
-    r: num(p.r, 0.01, 0.3, 0.05),
-    size: p.type === "label" ? num(p.size, 20, 120, 48) : p.type === "line" ? num(p.size, 1, 30, 6) : num(p.size, 0.4, 2, 1),
-    color: color(p.color, "#ffffff")
+    name, parts,
+    x: num(raw.x, 0.02, 0.98, 0.5),
+    y: num(raw.y, 0.1, 0.85, 0.7),
+    scale: num(raw.scale, 0.3, 2.5, 1),
+    motion: oneOf(raw.motion, MOTIONS, "none"),
+    moveX: num(raw.moveX, -0.4, 0.4, 0)
   };
 }
 
-function cleanScene(raw, fallback) {
-  if (!raw || typeof raw.text !== "string" || !raw.text.trim() || !Array.isArray(raw.actors) || !Array.isArray(raw.props)) return null;
-  const bg = raw.bg || {};
-  const cam = raw.camera || {};
+function cleanLayer(raw) {
+  if (!isObject(raw)) return null;
+  const source = Array.isArray(raw.items) ? raw.items : [raw];
   return {
-    phase: fallback.phase,
-    text: str(raw.text.trim(), 160),
-    duration: num(raw.duration, 2, 4, fallback.duration),
-    bg: { top: color(bg.top, fallback.bg.top), bottom: color(bg.bottom, fallback.bg.bottom), ground: color(bg.ground, fallback.bg.ground), night: bg.night === true },
-    camera: { zoom: num(cam.zoom, 1, 1.5, 1), x: num(cam.x, -0.1, 0.1, 0), y: num(cam.y, -0.1, 0.1, 0), pan: num(cam.pan, -0.1, 0.1, 0) },
-    sfx: SFX.includes(raw.sfx) ? raw.sfx : "yok",
-    actors: raw.actors.filter(a => a && a.type === "character").slice(0, 4).map(a => ({
-      type: "character",
-      x: num(a.x, 0.08, 0.92, 0.5), y: num(a.y, 0.55, 0.76, 0.72),
-      size: num(a.size, 0.5, 1.5, 1), color: color(a.color, "#7c5cff"),
-      pose: POSES.includes(a.pose) ? a.pose : "idle", move: num(a.move, -0.2, 0.2, 0)
-    })),
-    props: raw.props.slice(0, 14).map(cleanItem).filter(Boolean)
+    depth: num(raw.depth, 0, 1, 0.5),
+    front: raw.front === true,
+    items: list(source, 16).map(p => cleanShape(p, false)).filter(Boolean)
   };
 }
 
-async function geminiDraft(key, fallback) {
+function cleanCharacter(raw) {
+  if (!isObject(raw)) return null;
+  return {
+    x: num(raw.x, 0.06, 0.94, 0.5),
+    y: num(raw.y, 0.45, 0.85, 0.72),
+    size: num(raw.size, 0.4, 1.8, 1),
+    facing: raw.facing === "left" ? "left" : "right",
+    pose: oneOf(raw.pose, POSES, "idle"),
+    moveX: num(raw.moveX, -0.4, 0.4, 0),
+    moveY: num(raw.moveY, -0.2, 0.2, 0),
+    color: color(raw.color, "#7c5cff"),
+    skin: color(raw.skin, "#f7d35c")
+  };
+}
+
+function cleanScene(raw, index, count) {
+  if (!isObject(raw) || !str(raw.text, 160) || !isObject(raw.bg) || !isObject(raw.camera) ||
+      !Array.isArray(raw.layers) || !Array.isArray(raw.characters) || !Array.isArray(raw.objects)) {
+    throw new Error("geçersiz JSON: " + (index + 1) + ". sahne eksik");
+  }
+  const range = limits(count);
+  const bg = raw.bg;
+  const cam = raw.camera;
+  const sky = list(bg.sky, 3).map(c => color(c, "")).filter(Boolean);
+  if (!sky.length) throw new Error("geçersiz JSON: gökyüzü rengi yok");
+  const scene = {
+    phase: STRUCTURE[count][index],
+    tag: str(raw.tag, 30),
+    duration: num(raw.duration, range.min, range.max, range.min),
+    text: str(raw.text, 160),
+    subtitleColor: color(raw.subtitleColor, "#ffffff"),
+    transition: oneOf(raw.transition, Object.keys(TRANSITIONS), "sert"),
+    sfx: oneOf(raw.sfx, SFX, "yok"),
+    bg: { style: oneOf(bg.style, STYLES, "gradient"), sky, horizon: num(bg.horizon, 0.5, 0.85, 0.68), ground: color(bg.ground, sky[sky.length - 1]) },
+    camera: { zoom: num(cam.zoom, 1, 1.6, 1), x: num(cam.x, -0.12, 0.12, 0), y: num(cam.y, -0.1, 0.1, 0), pan: num(cam.pan, -0.12, 0.12, 0), shake: num(cam.shake, 0, 1, 0) },
+    layers: list(raw.layers, 6).map(cleanLayer).filter(Boolean),
+    characters: list(raw.characters, 5).map(cleanCharacter).filter(Boolean),
+    objects: list(raw.objects, 10).map(cleanObject).filter(Boolean)
+  };
+  if (!scene.characters.length && !scene.objects.length && !scene.layers.length) {
+    throw new Error("geçersiz JSON: boş sahne");
+  }
+  return scene;
+}
+
+async function requestStory(key, topic, tempo, count, seed, signal) {
   const model = $("model").value.trim();
-  if (!/^[a-z0-9.\-]+$/i.test(model)) throw new Error("Model adı geçersiz");
-  request = new AbortController();
-  const timeout = setTimeout(() => request.abort(), 60000);
+  if (!/^[a-z0-9.\-]+$/i.test(model)) throw new Error("model adı geçersiz");
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    signal,
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: geminiPrompt(topic, tempo, count, seed) }] }],
+      generationConfig: { responseMimeType: "application/json", maxOutputTokens: 32768 }
+    })
+  });
+  if (!response.ok) {
+    const reasons = { 400: "istek veya anahtar hatalı", 403: "anahtar yetkisiz", 404: "model bulunamadı", 429: "kota doldu" };
+    throw new Error(reasons[response.status] || "HTTP " + response.status);
+  }
+  let parsed;
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      signal: request.signal,
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: geminiPrompt(fallback.topic, fallback.tempo, fallback.count, fallback.seed) }] }],
-        generationConfig: { responseMimeType: "application/json" }
-      })
-    });
-    if (!response.ok) {
-      const reasons = { 400: "istek veya anahtar hatalı", 403: "anahtar yetkisiz", 404: "model bulunamadı", 429: "kota doldu" };
-      throw new Error(reasons[response.status] || "HTTP " + response.status);
-    }
     const data = await response.json();
     const parts = data?.candidates?.[0]?.content?.parts || [];
     const output = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim()
       .replace(/^```(?:json)?\s*/i, "").replace(/```$/, "");
-    let parsed;
-    try { parsed = JSON.parse(output); } catch (e) { throw new Error("geçersiz JSON"); }
-    if (!Array.isArray(parsed?.scenes)) throw new Error("sahne listesi yok");
-    let valid = 0;
-    const base = fallback.base.map((local, i) => {
-      const scene = cleanScene(parsed.scenes[i], local);
-      if (scene) valid++;
-      return scene || local;
-    });
-    if (!valid) throw new Error("kullanılabilir sahne yok");
-    return { ...fallback, base, source: "gemini", valid };
-  } finally {
-    clearTimeout(timeout);
-    request = null;
+    parsed = JSON.parse(output);
+  } catch (e) {
+    if (e.name === "AbortError") throw e;
+    throw new Error("geçersiz JSON");
   }
+  if (!Array.isArray(parsed?.scenes) || parsed.scenes.length < count) throw new Error("geçersiz JSON: sahne sayısı eksik");
+  return {
+    topic, tempo, count, seed,
+    header: str(parsed.header, 45),
+    hook: str(parsed.hook, 80),
+    cta: str(parsed.cta, 80),
+    base: parsed.scenes.slice(0, count).map((s, i) => cleanScene(s, i, count))
+  };
 }
 
-/* ---------- Kuralların uygulanması ---------- */
+/* ---------- Kurallar ---------- */
 
 function buildScenes() {
-  if (!draft) return;
+  if (!draft) { scenes = []; return; }
   const n = draft.base.length;
-  const min = Math.ceil(Math.max(2, 12 / n) * 10) / 10;
-  const max = Math.floor(Math.min(4, 25 / n) * 10) / 10;
+  const range = limits(n);
   scenes = draft.base.map((source, i) => {
     const s = JSON.parse(JSON.stringify(source));
-    let duration = has("kisa") ? min : has("uzun") ? max : s.duration;
-    s.duration = Math.round(clamp(duration, min, max) * 10) / 10;
-    if (i === 0 && has("kanca")) s.text = "Bunu duydun mu? " + s.text;
-    if (i === n - 1 && has("cta")) s.text += " 2. bölüm gelsin mi?";
-
-    // AI sahnelerinde seed değişirse poz ve açı yerelde değiştirilir
-    if (draft.source === "gemini" && draft.seed !== draft.aiSeed) {
-      const r = rng(draft.seed * 997 + i * 131);
-      s.camera.x = (r() - 0.5) * 0.12;
-      s.camera.pan = (r() - 0.5) * 0.1;
-      s.camera.zoom = 1 + r() * 0.3;
-      s.actors.forEach(a => {
-        a.pose = POSES[Math.floor(r() * POSES.length)];
-        a.x = clamp(a.x + (r() - 0.5) * 0.15, 0.08, 0.92);
-      });
-    }
-
+    const duration = has("kisa") ? range.min : has("uzun") ? range.max : s.duration;
+    s.duration = Math.floor(clamp(duration, range.min, range.max) * 10) / 10;
+    if (i === 0 && has("kanca") && draft.hook) s.text = draft.hook + " " + s.text;
+    if (i === n - 1 && has("cta") && draft.cta) s.text += " " + draft.cta;
     if (has("yakin")) s.camera.zoom = 1.4;
     if (has("genis")) s.camera.zoom = 1;
-    s.transition = has("sert") ? "sert" : has("yumusak") ? "yumusak" : TEMPOS[draft.tempo].transition;
+    if (has("sert")) s.transition = "sert";
+    if (has("yumusak")) s.transition = "yumusak";
     s.subtitle = has("yazisiz") ? "yok" : has("altyazi") ? "büyük" : "normal";
     if (has("sfx") && s.sfx === "yok") s.sfx = s.phase === "kirilma" ? "darbe" : "bip";
     if (has("sessiz")) s.sfx = "yok";
@@ -467,20 +479,27 @@ function resizeCanvas() {
   canvas.height = vertical ? long : short;
 }
 
+function setup() {
+  const k = Math.min(canvas.width, canvas.height) / 720;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.globalAlpha = 1;
+  return { W: canvas.width / k, H: canvas.height / k };
+}
+
 function rect(x, y, w, h, fill) {
   ctx.fillStyle = fill;
   ctx.fillRect(x, y, w, h);
 }
 
-function circle(x, y, r, fill) {
+function oval(x, y, rx, ry, fill) {
   ctx.fillStyle = fill;
   ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   ctx.fill();
 }
 
-function line(x1, y1, x2, y2, stroke, width) {
-  ctx.strokeStyle = stroke;
+function stroke(x1, y1, x2, y2, paint, width) {
+  ctx.strokeStyle = paint;
   ctx.lineWidth = width;
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -495,10 +514,128 @@ function label(text, x, y, size, fill) {
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineWidth = size / 6;
-  ctx.strokeStyle = "#000";
+  ctx.strokeStyle = "#000000";
   ctx.strokeText(text, x, y);
   ctx.fillStyle = fill;
   ctx.fillText(text, x, y);
+}
+
+// sx, sy: koordinat çarpanı (parçalar için 1, katmanlar için W ve H)
+function drawShape(p, sx, sy) {
+  const x = p.x * sx;
+  const y = p.y * sy;
+  if (p.type === "circle") oval(x, y, p.r, p.r, p.color);
+  else if (p.type === "ellipse") oval(x, y, p.w * sx / 2, p.h * sy / 2, p.color);
+  else if (p.type === "line") stroke(x, y, p.x2 * sx, p.y2 * sy, p.color, p.width);
+  else if (p.type === "label") label(p.text, x, y, p.size, p.color);
+  else if (p.type === "poly") {
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    p.points.forEach((pt, i) => ctx[i ? "lineTo" : "moveTo"](pt[0] * sx, pt[1] * sy));
+    ctx.closePath();
+    ctx.fill();
+  } else rect(x - p.w * sx / 2, y - p.h * sy / 2, p.w * sx, p.h * sy, p.color);
+}
+
+function drawSky(s, W, H, t, index) {
+  const sky = s.bg.sky;
+  let fill = sky[0];
+  if (s.bg.style !== "flat" && sky.length > 1) {
+    fill = ctx.createLinearGradient(0, 0, 0, H * s.bg.horizon);
+    sky.forEach((c, i) => fill.addColorStop(i / (sky.length - 1), c));
+  }
+  rect(0, 0, W, H, fill);
+  const r = rng(draft.seed * 31 + index);
+  const style = s.bg.style;
+  if (style === "stripes") {
+    for (let i = 0; i < 12; i += 2) rect(0, i * H / 16, W, H / 32, "#ffffff14");
+  } else if (style === "dots" || style === "stars") {
+    for (let i = 0; i < 60; i++) {
+      const radius = style === "stars" ? 1 + r() * 2.5 + Math.sin(t * 4 + i) * 0.6 : 5 + r() * 8;
+      oval(r() * W, r() * H * s.bg.horizon, Math.max(0.5, radius), Math.max(0.5, radius), style === "stars" ? "#ffffff" : "#ffffff22");
+    }
+  }
+}
+
+// Yağmur, kar ve sis nesnelerin önünde çizilir
+function drawWeather(s, W, H, t, index) {
+  const r = rng(draft.seed * 53 + index);
+  if (s.bg.style === "rain") {
+    for (let i = 0; i < 90; i++) {
+      const x = r() * W;
+      const y = (r() * H + t * 900) % H;
+      stroke(x, y, x - 8, y + 30, "#bcd8ff88", 2);
+    }
+  } else if (s.bg.style === "snow") {
+    for (let i = 0; i < 80; i++) {
+      const x = r() * W + Math.sin(t * 2 + i) * 15;
+      const y = (r() * H + t * 90) % H;
+      oval(x, y, 3, 3, "#ffffffcc");
+    }
+  } else if (s.bg.style === "fog") {
+    for (let i = 0; i < 9; i++) {
+      oval((r() * W + t * 30) % W, H * (0.4 + r() * 0.4), 220, 55, "#dfe6f21c");
+    }
+  }
+}
+
+function drawLayer(layer, s, W, H, progress) {
+  const cam = s.camera;
+  const zoom = 1 + (cam.zoom - 1 + progress * 0.04) * (0.4 + layer.depth * 0.6);
+  ctx.save();
+  ctx.translate(W / 2, H * 0.6);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W / 2 - (cam.x + cam.pan * progress) * W * layer.depth, -H * 0.6 - cam.y * H * layer.depth);
+  layer.items.forEach(p => drawShape(p, W, H));
+  ctx.restore();
+}
+
+function drawObject(o, W, H, t, progress) {
+  ctx.save();
+  let x = (o.x + o.moveX * progress) * W;
+  let y = o.y * H;
+  if (o.motion === "float") y += Math.sin(t * 3) * 14;
+  if (o.motion === "shake") x += Math.sin(t * 40) * 6;
+  if (o.motion === "slide") x += (1 - Math.min(1, t / 0.8)) * W * 0.3;
+  ctx.translate(x, y);
+  const scale = o.scale * (o.motion === "pulse" ? 1 + Math.sin(t * 5) * 0.06 : 1);
+  ctx.scale(scale, scale);
+  if (o.motion === "spin") ctx.rotate(t * 2);
+  o.parts.forEach(p => drawShape(p, 1, 1));
+  ctx.restore();
+}
+
+function drawCharacter(c, W, H, t, progress) {
+  const swing = Math.sin(t * 9);
+  const jump = c.pose === "jump" ? -Math.abs(Math.sin(t * 5)) * 45 : 0;
+  ctx.save();
+  ctx.translate((c.x + c.moveX * progress) * W, (c.y + c.moveY * progress) * H + jump);
+  ctx.scale(c.size * (c.facing === "left" ? -1 : 1), c.size);
+  const limb = (x, y, angle, w, h, fill) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    rect(-w / 2, 0, w, h, fill);
+    ctx.restore();
+  };
+  let legLeft = 0, legRight = 0, left = 0.12, right = -0.12;
+  if (c.pose === "run") { legLeft = swing * 0.6; legRight = -legLeft; left = -swing * 0.8; right = swing * 0.8; }
+  if (c.pose === "sit") { legLeft = -1.4; legRight = -1.2; }
+  if (c.pose === "wave") right = -2.5 + swing * 0.3;
+  if (c.pose === "point") right = -1.5;
+  if (c.pose === "think") right = -2.9;
+  if (c.pose === "scared" || c.pose === "jump") { left = 2.6; right = -2.6; }
+  limb(-18, -68, legLeft, 28, 68, "#263047");
+  limb(18, -68, legRight, 28, 68, "#263047");
+  rect(-40, -142, 80, 76, c.color);
+  limb(-51, -138, left, 22, 68, c.skin);
+  limb(51, -138, right, 22, 68, c.skin);
+  rect(-31, -200, 62, 56, c.skin);
+  const eye = c.pose === "scared" ? 13 : 8;
+  rect(-13, -184, eye, eye, "#111111");
+  rect(13, -184, eye, eye, "#111111");
+  rect(-6, -162, 24, c.pose === "scared" ? 13 : 5, "#111111");
+  ctx.restore();
 }
 
 function wrap(text, maxWidth) {
@@ -518,190 +655,114 @@ function wrap(text, maxWidth) {
   return lines;
 }
 
-// Her nesne (0,0) taban noktasına göre çizilir
-const DRAW = {
-  fener(t) {
-    circle(0, -150, 62 + Math.sin(t * 5) * 6, "rgba(255,220,100,.25)");
-    rect(-6, -130, 12, 130, "#22252e");
-    rect(-25, -180, 50, 55, "#ffd45c");
-    rect(-32, -192, 64, 14, "#22252e");
-  },
-  kapi() {
-    rect(-55, -190, 110, 190, "#3b2418");
-    rect(-43, -178, 86, 178, "#8a5635");
-    circle(25, -88, 8, "#ffd45c");
-  },
-  ordek(t) {
-    const b = Math.sin(t * 8) * 3;
-    circle(0, -35 + b, 38, "#ffd83d");
-    circle(30, -78 + b, 24, "#ffd83d");
-    rect(48, -78 + b, 28, 12, "#f28c28");
-    circle(36, -84 + b, 4, "#111111");
-    line(-12, 0, -8, -8, "#f28c28", 8);
-    line(14, 0, 10, -8, "#f28c28", 8);
-  },
-  araba(t) {
-    rect(-105, -75, 210, 50, "#d94b4b");
-    rect(-55, -118, 110, 48, "#d94b4b");
-    rect(-43, -108, 38, 32, "#bfe8ff");
-    rect(7, -108, 38, 32, "#bfe8ff");
-    [-65, 65].forEach(x => {
-      circle(x, -22, 24, "#15161c");
-      line(x, -22, x + Math.cos(t * 6) * 16, -22 + Math.sin(t * 6) * 16, "#aaaaaa", 5);
-    });
-    rect(92, -65, 16, 16, "#fff3a0");
-  },
-  ay() { circle(0, 0, 45, "#fff3bd"); circle(17, -10, 36, "rgba(20,24,60,.75)"); },
-  yildiz(t) { label("★", 0, 0, 40 + Math.sin(t * 6) * 5, "#fff3a0"); },
-  agac() { rect(-14, -90, 28, 90, "#6b4327"); circle(0, -125, 55, "#2f7d4a"); circle(-35, -95, 35, "#2f7d4a"); circle(35, -95, 35, "#2f7d4a"); },
-  ev() { rect(-80, -120, 160, 120, "#8c4a5b"); rect(-92, -150, 184, 34, "#30253a"); rect(-55, -95, 38, 38, "#ffe58a"); rect(20, -65, 36, 65, "#30253a"); },
-  kedi(t) {
-    rect(-35, -50, 70, 45, "#f29a3f");
-    circle(28, -68, 26, "#f29a3f");
-    rect(8, -102, 13, 18, "#f29a3f");
-    rect(36, -102, 13, 18, "#f29a3f");
-    circle(20, -70, 4, "#111111");
-    circle(38, -70, 4, "#111111");
-    line(-35, -40, -62, -70 + Math.sin(t * 4) * 12, "#f29a3f", 11);
-  },
-  kopek(t) {
-    rect(-40, -55, 75, 42, "#a8713f");
-    rect(20, -90, 50, 45, "#a8713f");
-    rect(20, -90, 14, 32, "#6b4327");
-    circle(54, -72, 5, "#111111");
-    [-30, 20].forEach(x => rect(x, -15, 12, 15, "#6b4327"));
-    line(-40, -48, -60, -66 + Math.sin(t * 10) * 10, "#a8713f", 9);
-  },
-  sandik() { rect(-55, -65, 110, 65, "#8a5635"); rect(-60, -88, 120, 27, "#a96d42"); rect(-9, -70, 18, 24, "#ffd45c"); },
-  anahtar() { circle(-25, -45, 24, "#ffd45c"); circle(-25, -45, 9, "#3b2a10"); line(-5, -45, 50, -45, "#ffd45c", 12); line(42, -45, 42, -25, "#ffd45c", 10); },
-  mektup() { rect(-55, -75, 110, 75, "#f5f0dc"); line(-55, -75, 0, -35, "#b9a979", 4); line(0, -35, 55, -75, "#b9a979", 4); circle(0, -32, 10, "#d94b4b"); },
-  balon(t) { const x = Math.sin(t * 2) * 12; line(0, 0, x, -105, "#dddddd", 3); circle(x, -145, 40, "#ff5c7a"); },
-  hayalet(t) {
-    const y = Math.sin(t * 3) * 14 - 15;
-    circle(0, -105 + y, 45, "#e8ecff");
-    rect(-45, -105 + y, 90, 75, "#e8ecff");
-    [-30, 0, 30].forEach(x => circle(x, -30 + y, 15, "#e8ecff"));
-    circle(-16, -110 + y, 8, "#171a25");
-    circle(16, -110 + y, 8, "#171a25");
-  },
-  ates(t) { const f = Math.sin(t * 13) * 8; circle(0, -35, 36, "#f25c2a"); circle(0, -68 + f, 23, "#f98b2a"); circle(0, -35, 18, "#ffe15c"); rect(-45, -10, 90, 12, "#6b4327"); },
-  bulut(t) { const x = Math.sin(t) * 10; [-40, 0, 40].forEach((dx, i) => circle(dx + x, i === 1 ? -14 : 0, 34, "#eef4ff")); },
-  iz() { [0, 1, 2, 3].forEach(i => rect(-75 + i * 40, i % 2 ? -12 : -32, 24, 16, "#14161d")); }
-};
-
-function drawItem(p, W, H, t) {
-  const x = p.x * W;
-  const y = p.y * H;
-  if (p.type === "rect") rect(x - p.w * W / 2, y - p.h * H / 2, p.w * W, p.h * H, p.color);
-  else if (p.type === "circle") circle(x, y, p.r * 720, p.color);
-  else if (p.type === "line") line(x, y, p.x2 * W, p.y2 * H, p.color, p.size);
-  else if (p.type === "label") label(p.text, x, y, p.size, p.color);
-  else if (p.type === "prop" && Object.hasOwn(DRAW, p.name)) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(p.size, p.size);
-    DRAW[p.name](t);
-    ctx.restore();
+function fit(text, width, maxHeight, size) {
+  let lines;
+  for (;;) {
+    ctx.font = "900 " + size + "px system-ui, sans-serif";
+    lines = wrap(text, width);
+    if (lines.length * size * 1.25 <= maxHeight || size <= 20) return { lines, size };
+    size -= 2;
   }
 }
 
-function drawActor(a, W, H, t, progress) {
-  const swing = Math.sin(t * 9);
-  const jump = a.pose === "jump" ? -Math.abs(Math.sin(t * 5)) * 45 : 0;
-  ctx.save();
-  ctx.translate((a.x + a.move * progress) * W, a.y * H + jump);
-  ctx.scale(a.size, a.size);
-  const legs = a.pose === "run" ? swing * 0.6 : 0;
-  const limb = (x, y, angle, w, h, fill) => {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    rect(-w / 2, 0, w, h, fill);
-    ctx.restore();
-  };
-  limb(-18, -68, legs, 28, 68, "#263047");
-  limb(18, -68, -legs, 28, 68, "#263047");
-  rect(-40, -142, 80, 76, a.color);
-  let left = 0.12, right = -0.12;
-  if (a.pose === "wave") right = -2.5 + swing * 0.3;
-  if (a.pose === "point") right = -1.5;
-  if (a.pose === "scared" || a.pose === "jump") { left = 2.6; right = -2.6; }
-  if (a.pose === "run") { left = -swing * 0.8; right = swing * 0.8; }
-  limb(-51, -138, left, 22, 68, "#f2c58f");
-  limb(51, -138, right, 22, 68, "#f2c58f");
-  rect(-31, -200, 62, 56, "#f7d35c");
-  const eye = a.pose === "scared" ? 14 : 8;
-  rect(-18, -184, eye, eye, "#111111");
-  rect(8, -184, eye, eye, "#111111");
-  rect(-13, -162, 26, a.pose === "scared" ? 13 : 5, "#111111");
-  ctx.restore();
+function drawMessage(message) {
+  const { W, H } = setup();
+  rect(0, 0, W, H, "#11131c");
+  if (!message) {
+    label("Ayh AI Studio", W / 2, H / 2, 52, "#22d3ee");
+    return;
+  }
+  const text = fit(message, W * 0.82, H * 0.4, 40);
+  text.lines.forEach((line, i) => label(line, W / 2, H / 2 + (i - (text.lines.length - 1) / 2) * text.size * 1.35, text.size, "#eef0f7"));
 }
 
 function drawScene(index, t) {
-  const k = Math.min(canvas.width, canvas.height) / 720;
-  const W = canvas.width / k;
-  const H = canvas.height / k;
-  ctx.setTransform(k, 0, 0, k, 0, 0);
   const s = scenes[index];
-  if (!s) {
-    rect(0, 0, W, H, "#171a25");
-    label("Ayh AI Studio", W / 2, H / 2, 58, "#22d3ee");
-    return;
-  }
+  if (!s) { drawMessage(notice); return; }
+  const { W, H } = setup();
   const vertical = H > W;
   const progress = clamp(t / s.duration, 0, 1);
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, s.bg.top);
-  sky.addColorStop(1, s.bg.bottom);
-  rect(0, 0, W, H, sky);
+  const horizon = H * s.bg.horizon;
 
-  const shake = s.phase === "kirilma" && t < 0.5 ? Math.sin(t * 90) * 16 : 0;
-  const slide = s.transition === "kayma" && index > 0 ? Math.max(0, 1 - t / 0.3) * W : 0;
-  const zoom = s.camera.zoom + progress * 0.04;
-
+  drawSky(s, W, H, t, index);
   ctx.save();
-  ctx.translate(W / 2 + shake + slide, H * 0.6);
-  ctx.scale(zoom, zoom);
-  ctx.translate(-W / 2 - (s.camera.x + s.camera.pan * progress) * W, -H * 0.6 - s.camera.y * H);
+  const slide = s.transition === "kayma" && index > 0 ? Math.max(0, 1 - t / 0.3) * W : 0;
+  const shake = s.camera.shake * 16;
+  ctx.translate(slide + Math.sin(t * 47) * shake, Math.cos(t * 39) * shake);
 
-  if (s.bg.night) {
-    const r = rng(hash(draft.topic) + index);
-    for (let i = 0; i < 40; i++) circle(r() * W, r() * H * 0.5, 1 + r() * 3, "#ffffff");
-  }
-  const ground = H * 0.7;
-  for (let i = -1; i < W / 210 + 1; i++) {
-    const x = i * 210 + 15;
-    const height = 130 + ((i + index + 6) % 3) * 40;
-    rect(x, ground - height, 180, height, "rgba(20,18,40,.55)");
-    rect(x + 30, ground - height + 30, 36, 40, "rgba(255,229,138,.6)");
-  }
-  rect(-W, ground, W * 3, H, s.bg.ground);
-  s.props.forEach(p => drawItem(p, W, H, t));
-  s.actors.forEach(a => drawActor(a, W, H, t, progress));
+  const back = s.layers.filter(l => !l.front).sort((a, b) => a.depth - b.depth);
+  back.filter(l => l.depth < 0.9).forEach(l => drawLayer(l, s, W, H, progress));
+
+  const zoom = s.camera.zoom + progress * 0.04;
+  const cameraTransform = () => {
+    ctx.translate(W / 2, H * 0.6);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-W / 2 - (s.camera.x + s.camera.pan * progress) * W, -H * 0.6 - s.camera.y * H);
+  };
+  ctx.save();
+  cameraTransform();
+  rect(-W, horizon, W * 3, H, s.bg.ground);
   ctx.restore();
 
-  if (s.phase === "kirilma" && t < 0.18) rect(0, 0, W, H, "rgba(255,40,70,.4)");
-  label("BU KASABADA BÖYLE OLAYLAR OLDU", W / 2, H * (vertical ? 0.085 : 0.07), 33, "#ffffff");
-  label(PHASES[s.phase].toLocaleUpperCase("tr"), W / 2, H * (vertical ? 0.125 : 0.14), 27, "#ffdf3d");
+  back.filter(l => l.depth >= 0.9).forEach(l => drawLayer(l, s, W, H, progress));
+
+  ctx.save();
+  cameraTransform();
+  s.objects.forEach(o => drawObject(o, W, H, t, progress));
+  s.characters.forEach(c => drawCharacter(c, W, H, t, progress));
+  ctx.restore();
+
+  s.layers.filter(l => l.front).forEach(l => drawLayer(l, s, W, H, progress));
+  ctx.restore();
+  drawWeather(s, W, H, t, index);
+
+  if (draft.header) {
+    const head = fit(draft.header, W - 60, 90, 34);
+    head.lines.forEach((line, i) => label(line, W / 2, H * 0.075 + i * head.size * 1.2, head.size, "#ffffff"));
+  }
+  if (s.tag) label(s.tag, W / 2, H * (vertical ? 0.14 : 0.19), 26, "#ffdf3d");
 
   if (s.subtitle !== "yok") {
     const big = s.subtitle === "büyük";
-    let size = big ? (vertical ? 54 : 44) : (vertical ? 40 : 34);
-    const room = H * (vertical ? 0.19 : 0.22);
-    let lines;
-    for (;;) {
-      ctx.font = "900 " + size + "px system-ui, sans-serif";
-      lines = wrap(s.text, W - 100);
-      if (lines.length * size * 1.25 <= room || size <= 20) break;
-      size -= 2;
-    }
-    const step = size * 1.25;
-    const top = H * (vertical ? 0.82 : 0.85) - (lines.length - 1) * step / 2;
-    rect(30, top - step * 0.75, W - 60, step * (lines.length + 0.5), "rgba(0,0,0,.65)");
-    lines.forEach((text, i) => label(text, W / 2, top + i * step, size, big ? "#ffdf3d" : "#ffffff"));
+    const text = fit(s.text, W - 100, H * (vertical ? 0.19 : 0.22), big ? (vertical ? 54 : 44) : (vertical ? 40 : 34));
+    const step = text.size * 1.25;
+    const top = H * (vertical ? 0.82 : 0.85) - (text.lines.length - 1) * step / 2;
+    rect(30, top - step * 0.75, W - 60, step * (text.lines.length + 0.5), "#000000a6");
+    text.lines.forEach((line, i) => label(line, W / 2, top + i * step, text.size, big ? "#ffdf3d" : s.subtitleColor));
   }
 
   if (s.transition === "yumusak" && index > 0 && t < 0.35) rect(0, 0, W, H, "rgba(0,0,0," + (1 - t / 0.35) + ")");
+}
+
+/* ---------- Bekleme animasyonu ---------- */
+
+function startLoading() {
+  const start = performance.now();
+  const tick = () => {
+    const t = (performance.now() - start) / 1000;
+    const { W, H } = setup();
+    const cx = W / 2;
+    const cy = H / 2 - 30;
+    rect(0, 0, W, H, "#0d0f16");
+    const breath = 1 + Math.sin(t * 2.2) * 0.08;
+    [[90, 1.8, "#7c5cff", 9], [62, -2.6, "#22d3ee", 6], [36, 3.4, "#eef0f7", 3]].forEach(([radius, speed, paint, width]) => {
+      ctx.strokeStyle = paint;
+      ctx.lineWidth = width;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius * breath, t * speed, t * speed + Math.PI * 1.4);
+      ctx.stroke();
+    });
+    label("Sahneler üretiliyor" + ".".repeat(Math.floor(t * 2) % 4), cx, cy + 165, 34, "#eef0f7");
+    label(Math.floor(t) + " sn", cx, cy + 215, 24, "#9aa1b5");
+    loadingFrame = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+function stopLoading() {
+  cancelAnimationFrame(loadingFrame);
+  loadingFrame = 0;
 }
 
 /* ---------- Ses ---------- */
@@ -719,12 +780,11 @@ function prepareAudio() {
 }
 
 function playSfx(type) {
-  if (!audio || type === "yok") return;
   const settings = {
     bip: ["square", 620, 900, 0.18, 0.1], darbe: ["sawtooth", 180, 45, 0.6, 0.3],
     gizem: ["sine", 330, 220, 1.1, 0.25], komik: ["triangle", 250, 760, 0.35, 0.25]
   }[type];
-  if (!settings) return;
+  if (!audio || !settings) return;
   const [wave, from, to, length, volume] = settings;
   const now = audio.currentTime;
   const osc = audio.createOscillator();
@@ -751,11 +811,14 @@ function pickMime() {
 
 const mime = pickMime();
 
-function setBusy(busy) {
+// state: "", "loading" veya "running"
+function setBusy(state) {
+  const busy = state !== "";
   $("settings").disabled = busy;
   $("play").disabled = busy || !scenes.length;
   $("record").disabled = busy || !scenes.length || !mime;
   $("cancel").hidden = !busy;
+  $("cancel").textContent = state === "loading" ? "✕ İptal" : "■ Durdur";
   $("reset").disabled = busy;
   $("copy").disabled = busy;
   $("json").disabled = busy;
@@ -768,6 +831,7 @@ function highlight(index) {
 }
 
 function run(recording) {
+  if (!scenes.length || session || request) return;
   const current = { recording, recorder: null, stream: null, cancelled: false, raf: 0, last: -1 };
   prepareAudio();
   drawScene(0, 0);
@@ -802,7 +866,7 @@ function run(recording) {
   }
 
   session = current;
-  setBusy(true);
+  setBusy("running");
   const total = totalTime();
   const start = performance.now();
 
@@ -838,9 +902,9 @@ function finish(current) {
   if (current.recorder) {
     setTimeout(() => {
       if (current.recorder.state !== "inactive") current.recorder.stop();
-    }, current.cancelled ? 0 : 200);
+    }, current.cancelled ? 0 : 100);
   }
-  setBusy(false);
+  setBusy("");
   if (current.cancelled) {
     $("progress").value = 0;
     $("status").textContent = "Durduruldu.";
@@ -875,10 +939,10 @@ function saveVideo(chunks, type) {
 /* ---------- Arayüz ---------- */
 
 function renderTags() {
-  const list = $("tags");
-  list.replaceChildren();
+  const box = $("tags");
+  box.replaceChildren();
   if (!memory.length) {
-    list.append(el("span", "Henüz kural yok.", "muted"));
+    box.append(el("span", "Henüz kural yok.", "muted"));
     return;
   }
   memory.forEach(id => {
@@ -888,7 +952,7 @@ function renderTags() {
       write(STORE.rules, JSON.stringify(memory));
       refresh();
     };
-    list.append(tag);
+    box.append(tag);
   });
 }
 
@@ -903,8 +967,8 @@ function learn(id) {
 }
 
 function renderScenes() {
-  const list = $("scenes");
-  list.replaceChildren();
+  const box = $("scenes");
+  box.replaceChildren();
   scenes.forEach((s, i) => {
     const card = el("article", "", "scene");
     const head = el("h3");
@@ -919,7 +983,7 @@ function renderScenes() {
     button.onclick = () => learn(select.value);
     row.append(select, button);
     card.append(head, el("p", s.text), el("p", details, "muted"), row);
-    list.append(card);
+    box.append(card);
   });
   $("sceneCard").hidden = !scenes.length;
 }
@@ -954,17 +1018,27 @@ function refresh() {
   renderScenes();
   renderTimeline();
   invalidateVideo();
-  setBusy(false);
+  setBusy("");
   if (scenes.length) {
     showStill(Math.min(frame, scenes.length - 1));
-    $("status").textContent = (draft.source === "gemini" ? "Gemini" : "Hazır şablon") + " · " + scenes.length + " sahne · " + totalTime().toFixed(1) + " sn";
+    $("status").textContent = scenes.length + " sahne · " + totalTime().toFixed(1) + " sn";
   } else {
     drawScene(0, 0);
+    $("status").textContent = notice || "Önce sahne üret.";
   }
 }
 
+function fail(detail) {
+  draft = null;
+  notice = UNAVAILABLE;
+  refresh();
+  if (detail) $("status").textContent = UNAVAILABLE + " (" + detail + ")";
+  toast(UNAVAILABLE);
+}
+
 async function generate() {
-  const topic = $("topic").value.trim().replace(/[.!?]+$/, "");
+  if (request || session) return;
+  const topic = $("topic").value.trim();
   if (!topic) {
     toast("Önce kasabada ne olduğunu yaz.");
     $("topic").focus();
@@ -972,54 +1046,53 @@ async function generate() {
   }
   const seed = clamp(Math.floor(Number($("seed").value)) || 1, 1, 999999);
   $("seed").value = seed;
-  const local = localDraft(topic, $("tempo").value, Number($("count").value), seed);
-  const key = $("apiKey").value.trim();
-  const locked = adminData().lock === true;
-  let next = local;
-  let message = locked && key ? "Gemini bu cihazda kilitli; hazır şablon kullanıldı." : "";
-
-  if (key && !locked) {
-    const button = $("generate");
-    setBusy(true);
-    $("cancel").hidden = true;
-    $("play").disabled = $("record").disabled = true;
-    button.textContent = "Gemini hazırlıyor...";
-    try {
-      next = await geminiDraft(key, local);
-      next.aiSeed = seed;
-      if (next.valid < next.base.length) message = (next.base.length - next.valid) + " bozuk sahne hazır şablonla değiştirildi.";
-    } catch (e) {
-      const reason = e.name === "AbortError" ? "zaman aşımı" : e instanceof TypeError ? "bağlantı sorunu" : e.message;
-      message = "Gemini kullanılamadı (" + reason + "). Hazır sahneler yüklendi.";
-    } finally {
-      button.textContent = "Hikâye Üret";
-    }
-  }
-  draft = next;
+  draft = null;
+  notice = "";
   frame = 0;
   refresh();
-  if (message) {
-    toast(message);
-    $("status").textContent = message;
-  }
-  canvas.scrollIntoView({ behavior: "smooth", block: "center" });
-}
 
-function changeSeed(value) {
-  const seed = clamp(Math.floor(value) || 1, 1, 999999);
-  $("seed").value = seed;
-  if (!draft) return;
-  if (draft.source === "local") draft = localDraft(draft.topic, draft.tempo, draft.count, seed);
-  else draft.seed = seed;
-  refresh();
+  const key = $("apiKey").value.trim();
+  if (!key) { fail("API anahtarı yok"); return; }
+  if (adminData().lock === true) { fail("bu cihazda kilitli"); return; }
+
+  const controller = new AbortController();
+  request = controller;
+  let timedOut = false;
+  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 120000);
+  setBusy("loading");
+  $("status").textContent = "Gemini sahneleri hazırlıyor...";
+  canvas.scrollIntoView({ behavior: "smooth", block: "center" });
+  startLoading();
+
+  try {
+    const result = await requestStory(key, topic, $("tempo").value, Number($("count").value), seed, controller.signal);
+    if (controller.signal.aborted) throw new DOMException("İptal", "AbortError");
+    stopLoading();
+    request = null;
+    draft = result;
+    refresh();
+  } catch (e) {
+    stopLoading();
+    request = null;
+    if (e.name === "AbortError" && !timedOut) {
+      refresh();
+      $("status").textContent = "İptal edildi.";
+    } else {
+      fail(timedOut ? "zaman aşımı" : e instanceof TypeError ? "bağlantı sorunu" : e.message);
+    }
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function promptFor(s, i) {
-  const objects = s.props.map(p => p.name || p.text || p.type).join(", ");
-  return "Sahne " + (i + 1) + " (" + PHASES[s.phase] + ", " + s.duration + " sn): Roblox tarzı blok karakterlerle küçük kasaba. Olay: " +
-    draft.topic + ". Anlatım: " + s.text + " Nesneler: " + objects + ". Pozlar: " + s.actors.map(a => a.pose).join(", ") +
-    ". Kamera zoom: " + s.camera.zoom.toFixed(2) + ". Geçiş: " + TRANSITIONS[s.transition] + ". Altyazı: " + s.subtitle +
-    ". Ses: " + s.sfx + ". Format: " + ($("format").value === "dikey" ? "9:16" : "16:9") + ".";
+  const objects = s.objects.map(o => o.name).join(", ") || "yok";
+  const poses = s.characters.map(c => c.pose).join(", ") || "karakter yok";
+  return "Sahne " + (i + 1) + " (" + PHASES[s.phase] + ", " + s.duration + " sn): Roblox tarzı blok karakterli kasaba hikâyesi. Olay: " +
+    draft.topic + ". Anlatım: " + s.text + " Arka plan: " + s.bg.style + ", renkler " + s.bg.sky.join(" ") +
+    ". Nesneler: " + objects + ". Pozlar: " + poses + ". Kamera zoom: " + s.camera.zoom.toFixed(2) +
+    ". Geçiş: " + TRANSITIONS[s.transition] + ". Altyazı: " + s.subtitle + ". Ses: " + s.sfx +
+    ". Format: " + ($("format").value === "dikey" ? "9:16" : "16:9") + ".";
 }
 
 async function copyText(text) {
@@ -1038,18 +1111,6 @@ async function copyText(text) {
   }
 }
 
-/* ---------- API anahtarı ---------- */
-
-function storeKey() {
-  const key = $("apiKey").value.trim();
-  if ($("remember").checked && key) {
-    if (!write(STORE.key, key)) toast("Anahtar saklanamadı.");
-  } else {
-    remove(STORE.key);
-  }
-  write(STORE.model, $("model").value.trim());
-}
-
 /* ---------- Admin ---------- */
 
 let attempts = 0;
@@ -1061,7 +1122,7 @@ function adminData() {
 }
 
 async function pinHash(pin) {
-  if (!window.crypto || !crypto.subtle) return "s" + hash("ayh:" + pin);
+  if (!window.crypto || !crypto.subtle) return "p" + btoa("ayh:" + pin);
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ayh:" + pin));
   return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
@@ -1100,15 +1161,14 @@ async function unlockAdmin() {
 /* ---------- Olaylar ---------- */
 
 $("generate").onclick = generate;
-$("seed").onchange = () => changeSeed(Number($("seed").value));
-$("dice").onclick = e => {
-  e.preventDefault();
-  changeSeed(1 + Math.floor(Math.random() * 999999));
-};
+$("dice").onclick = () => $("seed").value = 1 + Math.floor(Math.random() * 999999);
 $("format").onchange = $("quality").onchange = () => { resizeCanvas(); refresh(); };
 $("play").onclick = () => run(false);
 $("record").onclick = () => run(true);
-$("cancel").onclick = cancelRun;
+$("cancel").onclick = () => {
+  if (request) request.abort();
+  else cancelRun();
+};
 
 $("reset").onclick = () => {
   if (!confirm("Tüm öğrenilen kurallar silinsin mi?")) return;
@@ -1118,24 +1178,30 @@ $("reset").onclick = () => {
   toast("Hafıza sıfırlandı.");
 };
 
-$("apiKey").onchange = $("model").onchange = $("remember").onchange = storeKey;
+$("apiKey").oninput = () => {
+  const key = $("apiKey").value.trim();
+  if (!key) remove(STORE.key);
+  else if (!write(STORE.key, key)) toast("Anahtar saklanamadı.");
+};
+$("model").onchange = () => write(STORE.model, $("model").value.trim());
 $("clearKey").onclick = () => {
   if (request) request.abort();
   $("apiKey").value = "";
-  $("remember").checked = false;
   remove(STORE.key);
   toast("Anahtar temizlendi.");
 };
 
 $("copy").onclick = async () => {
+  if (!scenes.length) return;
   const ok = await copyText(scenes.map(promptFor).join("\n\n"));
   toast(ok ? "Promptlar kopyalandı." : "Kopyalanamadı. JSON indirmeyi dene.");
 };
 
 $("json").onclick = () => {
+  if (!scenes.length) return;
   const data = {
     olay: draft.topic,
-    kaynak: draft.source,
+    baslik: draft.header,
     seed: draft.seed,
     format: $("format").value === "dikey" ? "9:16" : "16:9",
     toplamSure: Number(totalTime().toFixed(1)),
@@ -1182,11 +1248,7 @@ document.addEventListener("visibilitychange", () => {
 
 /* ---------- Başlangıç ---------- */
 
-const savedKey = read(STORE.key);
-if (savedKey) {
-  $("apiKey").value = savedKey;
-  $("remember").checked = true;
-}
+$("apiKey").value = read(STORE.key) || "";
 $("model").value = read(STORE.model) || "gemini-3.8-flash";
 if (!mime) {
   $("support").textContent = "Bu cihaz video kaydını desteklemiyor. Önizleme çalışır; video için güncel Chrome, Edge veya Safari dene.";
