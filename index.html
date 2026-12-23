@@ -7,36 +7,36 @@
 <style>
   :root{--bg:#0d0f16;--card:#171a25;--line:#2a2f40;--text:#eef0f7;--muted:#9aa1b5;--acc:#7c5cff;--acc2:#22d3ee;--danger:#ff6b81}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;padding:16px}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;padding:14px}
   main{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-  h1{font-size:1.7rem;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h1{font-size:1.7rem;color:var(--acc2)}
   h2{font-size:1rem;margin-bottom:10px}
+  h3{font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
   .muted{color:var(--muted);font-size:.85rem}
   .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-  textarea,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;font-size:16px}
-  textarea{resize:vertical;min-height:80px}
-  textarea:focus,select:focus,button:focus-visible,.tempo input:focus-visible+span{outline:2px solid var(--acc2);outline-offset:1px}
-  .tempo{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-  .tempo input{position:absolute;opacity:0}
-  .tempo span{display:block;text-align:center;border:1px solid var(--line);border-radius:10px;padding:10px 4px;cursor:pointer;font-size:.9rem}
-  .tempo input:checked+span{border-color:var(--acc);background:rgba(124,92,255,.22)}
-  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 14px}
-  .primary{width:100%;background:var(--acc);border-color:var(--acc);font-weight:700}
+  fieldset{border:0;min-width:0}
+  label{display:block;font-size:.85rem;color:var(--muted)}
+  textarea,select{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}
+  textarea{min-height:76px;resize:vertical;margin-bottom:10px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+  button,.link{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:10px;padding:10px 14px;text-decoration:none;display:inline-block}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .primary{background:var(--acc);border-color:var(--acc);font-weight:700}
+  .wide{width:100%}
   .danger{color:var(--danger);border-color:var(--danger);margin-top:10px}
-  .tags{display:flex;flex-wrap:wrap;gap:8px}
-  .tag{border-radius:99px;padding:5px 12px;font-size:.85rem;background:rgba(34,211,238,.12);border-color:var(--acc2)}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tag{border-radius:99px;padding:5px 12px;font-size:.85rem;border-color:var(--acc2)}
   .scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
   .scene.active{border-color:var(--acc2)}
-  .scene h3{font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
   .scene p{margin:6px 0;overflow-wrap:anywhere}
-  .learn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
-  .screen{aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#241a52,#0b3540);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;overflow:auto;overflow-wrap:anywhere}
-  .timeline{display:flex;gap:3px;margin-top:10px;overflow-x:auto}
-  .block{flex-basis:0;min-width:38px;padding:8px 2px;font-size:.75rem;border-radius:6px}
+  .learn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  canvas{display:block;margin:0 auto;max-width:100%;max-height:70vh;width:auto;height:auto;border-radius:12px;background:#000}
+  progress{width:100%;height:10px;margin-top:10px;accent-color:var(--acc2)}
+  .timeline{display:flex;gap:3px;margin-top:10px}
+  .block{flex-basis:0;min-width:0;padding:8px 0;font-size:.75rem;border-radius:6px}
   .block.active{background:var(--acc);border-color:var(--acc)}
-  .progress{height:5px;background:var(--line);border-radius:9px;margin:10px 0;overflow:hidden}
-  .progress div{height:100%;width:0;background:var(--acc2)}
-  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--acc);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw}
+  .warn{border-color:var(--danger);color:var(--danger)}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--acc);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:90vw;z-index:5}
   .toast.show{opacity:1}
   [hidden]{display:none!important}
 </style>
@@ -45,37 +45,71 @@
 <main>
   <header>
     <h1>Ayh AI Studio</h1>
-    <p class="muted">Konunu yaz, temponu seç, sahne planını al.</p>
+    <p class="muted">"Bu kasabada böyle olaylar oldu" videoları için hikâye, sahne ve kayıt.</p>
   </header>
 
+  <div class="card warn" id="support" role="alert" hidden></div>
+
   <section class="card">
-    <h2>Video konusu</h2>
-    <textarea id="topic" maxlength="200" placeholder="Örn: Roblox'ta voxel dünya yapımı"></textarea>
-    <div class="tempo">
-      <label><input type="radio" name="tempo" value="hizli" checked><span>⚡ Hızlı kesim</span></label>
-      <label><input type="radio" name="tempo" value="dramatik"><span>🎭 Dramatik</span></label>
-      <label><input type="radio" name="tempo" value="komik"><span>😂 Komik</span></label>
-    </div>
-    <button class="primary" id="generate">Sahne Listesi Üret</button>
+    <fieldset id="settings">
+      <label for="topic">Kasabada ne oldu?</label>
+      <textarea id="topic" maxlength="90" placeholder="Örn: Gece kendi kendine yanan fener"></textarea>
+      <div class="grid">
+        <label>Tempo
+          <select id="tempo">
+            <option value="hizli">Hızlı kesim</option>
+            <option value="dramatik">Dramatik</option>
+            <option value="komik">Komik</option>
+          </select>
+        </label>
+        <label>Sahne sayısı
+          <select id="count">
+            <option>4</option><option>5</option><option selected>6</option><option>8</option>
+          </select>
+        </label>
+        <label>Format
+          <select id="format">
+            <option value="dikey">Dikey 9:16</option>
+            <option value="yatay">Yatay 16:9</option>
+          </select>
+        </label>
+        <label>Kalite (30 FPS)
+          <select id="quality">
+            <option value="720">720p (hızlı)</option>
+            <option value="1080">1080p (yüksek)</option>
+          </select>
+        </label>
+      </div>
+      <button class="primary wide" id="generate">Kasaba Hikâyesi Üret</button>
+    </fieldset>
   </section>
 
   <section class="card">
     <h2>Öğrenilen kurallar</h2>
-    <div class="tags" id="tags"></div>
+    <div class="row" id="tags"></div>
     <button class="danger" id="reset">Hafızayı Sıfırla</button>
   </section>
 
-  <section class="card" id="previewCard" hidden>
-    <h2>Zaman çizelgesi</h2>
-    <div class="screen" id="screen"></div>
-    <div class="progress"><div id="bar"></div></div>
-    <button id="play">▶ Oynat</button>
-    <span class="muted" id="total"></span>
+  <section class="card">
+    <h2>Önizleme ve kayıt</h2>
+    <canvas id="canvas" width="720" height="1280"></canvas>
+    <progress id="progress" max="1" value="0"></progress>
+    <p class="muted" id="status">Önce hikâye üret.</p>
+    <div class="row">
+      <button id="play" disabled>▶ Oynat</button>
+      <button id="record" class="primary" disabled>● Videoyu Kaydet</button>
+      <button id="cancel" hidden>■ Durdur</button>
+      <a class="link primary" id="download" hidden>⬇ Videoyu İndir</a>
+    </div>
     <div class="timeline" id="timeline"></div>
   </section>
 
   <section class="card" id="sceneCard" hidden>
     <h2>Sahneler</h2>
+    <div class="row">
+      <button id="copy">Promptları Kopyala</button>
+      <button id="json">JSON İndir</button>
+    </div>
     <div id="scenes"></div>
   </section>
 </main>
@@ -84,91 +118,93 @@
 <script>
 const KEY = "ayhStudioRules";
 
-// group: aynı gruptaki kurallardan yalnızca biri hafızada kalır
 const RULES = {
-  kanca:   { label: "Soruyla açılış yap" },
-  kisa:    { label: "Sahneler en fazla 2 sn", group: "sure" },
-  uzun:    { label: "Sahneleri 2 sn uzat", group: "sure" },
-  yakin:   { label: "Yakın çekim kullan", group: "kamera" },
-  genis:   { label: "Geniş açı kullan", group: "kamera" },
-  sert:    { label: "Sert kesme kullan", group: "gecis" },
-  yumusak: { label: "Yumuşak geçiş kullan", group: "gecis" },
-  altyazi: { label: "Her sahneye altyazı ekle" },
-  sfx:     { label: "Vurgu ses efekti ekle" },
-  cta:     { label: "Sonda abone çağrısı yap" }
+  kanca:     { label: "Soruyla açılış yap" },
+  kisa:      { label: "Sahneleri kısa tut", group: "sure" },
+  uzun:      { label: "Sahneleri uzun tut", group: "sure" },
+  yakin:     { label: "Yakın çekim", group: "kamera" },
+  genis:     { label: "Geniş açı", group: "kamera" },
+  sert:      { label: "Sert kesme", group: "gecis" },
+  yumusak:   { label: "Yumuşak geçiş", group: "gecis" },
+  altyazi:   { label: "Büyük altyazı", group: "yazi" },
+  yazisiz:   { label: "Altyazısız", group: "yazi" },
+  sfx:       { label: "Ses efekti ekle" },
+  cta:       { label: "Finalde 2. bölüm sorusu" }
 };
 
-const BEATS = ["Kanca", "Tanıtım", "Gelişme", "Dönüm Noktası", "Doruk", "Kapanış"];
-const SUGGESTED = ["kanca", "genis", "altyazi", "sfx", "yakin", "cta"];
+const PHASES = {
+  acilis: { name: "Açılış", suggested: "kanca" },
+  kanit:  { name: "Kanıt", suggested: "yakin" },
+  kirilma:{ name: "Kırılma", suggested: "sfx" },
+  final:  { name: "Final", suggested: "cta" }
+};
 
-const TEMPOS = {
-  hizli: {
-    durations: [1.5, 2, 2, 1.5, 2, 2],
-    shots: ["Yakın çekim", "Orta plan", "Ekran kaydı", "Detay çekim"],
-    transition: "Sert kesme",
-    sound: "Enerjik, ritimli müzik",
-    texts: [
-      ["“{k}” ekranda patlar, en çarpıcı an ilk saniyede gösterilir.", "Üç hızlı görüntü art arda akar ve “{k}” yazısı vurur."],
-      ["Tek cümleyle konu: bugün “{k}” var.", "Hızlı yakınlaştırma ile konu tanıtılır: “{k}”."],
-      ["İlk adım ve ikinci adım seri kesmelerle gösterilir.", "“{k}” için üç temel nokta hızlıca sıralanır."],
-      ["Müzik bir an durur: çoğu kişinin kaçırdığı detay.", "Ekran donar ve beklenmeyen bir sorun belirir."],
-      ["En etkileyici sonuç hızlı bir montajla verilir.", "Öncesi ve sonrası yan yana çarpıcı biçimde gösterilir."],
-      ["Sonuç tek karede özetlenir.", "“{k}” için son ipucu verilip video kapanır."]
-    ]
-  },
-  dramatik: {
-    durations: [4, 5, 6, 5, 7, 4],
-    shots: ["Geniş açı", "Yavaş yakınlaşma", "Alçak açı", "Silüet planı"],
-    transition: "Yumuşak geçiş",
-    sound: "Gerilimli, yükselen müzik",
-    texts: [
-      ["Karanlıktan tek bir ışık yükselir ve “{k}” belirir.", "Sessizlik. Ardından derin bir ses: “{k}”."],
-      ["Anlatıcı, hikâyenin neden önemli olduğunu ağır ağır kurar.", "Başlangıç noktası gösterilir: her şey basit görünüyordu."],
-      ["Zorluklar büyür, her deneme bir öncekinden ağırdır.", "“{k}” yolundaki engeller tek tek ortaya çıkar."],
-      ["Her şey kaybedilmiş gibiyken yeni bir fikir doğar.", "Müzik kesilir: asıl sır şimdi açığa çıkar."],
-      ["Tüm emek tek bir büyük anda sonuç verir.", "Kamera yükselir ve eser bütün hâliyle görünür."],
-      ["Sakin bir kapanış cümlesiyle ekran yavaşça kararır.", "İzleyiciye düşündüren bir soru bırakılır."]
-    ]
-  },
-  komik: {
-    durations: [2, 3, 4, 3, 4, 3],
-    shots: ["Ani yüz yakınlaştırma", "Orta plan", "Sabit kamera", "Tepki çekimi"],
-    transition: "Zıplamalı kesme",
-    sound: "Neşeli müzik ve komik efektler",
-    texts: [
-      ["“{k}” kolay denir, hemen ardından büyük bir fiyasko gösterilir.", "Sunucu aşırı ciddi bir yüzle “{k}” der ve arkada bir şey devrilir."],
-      ["Beklenti: profesyonel giriş. Gerçek: mikrofon kapalı.", "Sunucu kendini “{k}” uzmanı ilan eder."],
-      ["Plan adım adım anlatılır, her adım biraz daha ters gider.", "“Bu sefer kesin olacak” denir. Olmaz."],
-      ["Hiç umulmayan saçma bir çözüm işe yarar.", "Kardeş ya da arkadaş gelip sorunu tek tuşla çözer."],
-      ["Zafer dansı abartılı bir ağır çekimle gösterilir.", "Sonuç harika görünür, ta ki küçük bir hata fark edilene kadar."],
-      ["Sunucu hiçbir şey olmamış gibi veda eder.", "Son saniyede fiyaskonun tekrarı oynar."]
-    ]
+const STRUCTURE = {
+  4: ["acilis","kanit","kirilma","final"],
+  5: ["acilis","kanit","kanit","kirilma","final"],
+  6: ["acilis","kanit","kanit","kirilma","kirilma","final"],
+  8: ["acilis","acilis","kanit","kanit","kanit","kirilma","kirilma","final"]
+};
+
+const TEXTS = {
+  acilis: [
+    "Bu kasabada herkes aynı şeyi fısıldıyor: {k}.",
+    "Her şey bir dedikoduyla başladı: {k}.",
+    "Kasaba o günden beri sadece bunu konuşuyor: {k}."
+  ],
+  kanit: [
+    "Fırıncı yemin ediyor: kendi gözleriyle görmüş.",
+    "Meydandaki duvarda garip izler bulundu.",
+    "Bir komşunun çektiği bulanık fotoğraf ortaya çıktı.",
+    "Eski bir not aynı olayın yıllar önce de yaşandığını söylüyor."
+  ],
+  kirilma: [
+    "Tam o sırada bütün ışıklar söndü!",
+    "Fotoğraftaki kişi aslında o gün kasabada değildi!",
+    "Arkadan bir ses geldi: \"Beni mi arıyorsunuz?\""
+  ],
+  final: {
+    hizli: "Gerçek ortaya çıktı mı? Henüz değil...",
+    dramatik: "Kasaba sustu. Ama olay bitmedi.",
+    komik: "Meğer hepsi muhtarın kedisiymiş."
   }
 };
 
+const TEMPOS = {
+  hizli:    { base: 2.4, transition: "sert",    sky: ["#1b1f5e","#e0567a"] },
+  dramatik: { base: 3.5, transition: "yumusak", sky: ["#070a1f","#3b2a63"] },
+  komik:    { base: 3,   transition: "kayma",   sky: ["#2b8fd6","#ffd27a"] }
+};
+
+const TRANSITIONS = { sert: "Sert kesme", yumusak: "Yumuşak geçiş", kayma: "Kayarak geçiş" };
+
 const $ = id => document.getElementById(id);
+const canvas = $("canvas");
+const ctx = canvas.getContext("2d");
+
 let memory = loadRules();
+let draft = null;
 let scenes = [];
-let current = 0;
-let timer = null;
+let frame = 0;
+let session = null;
+let audio = null;
+let audioDest = null;
+let videoUrl = null;
 
 function loadRules() {
   try {
     const data = JSON.parse(localStorage.getItem(KEY));
     return Array.isArray(data) ? data.filter(id => Object.hasOwn(RULES, id)) : [];
-  } catch (e) {
-    return [];
-  }
+  } catch (e) { return []; }
 }
 
 function saveRules() {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(memory));
-    return true;
-  } catch (e) {
-    return false;
-  }
+  try { localStorage.setItem(KEY, JSON.stringify(memory)); return true; }
+  catch (e) { return false; }
 }
+
+const has = id => memory.includes(id);
+const totalTime = () => scenes.reduce((sum, s) => sum + s.duration, 0);
 
 function el(tag, text, cls) {
   const node = document.createElement(tag);
@@ -182,61 +218,404 @@ function toast(message) {
   t.textContent = message;
   t.classList.add("show");
   clearTimeout(t.hideTimer);
-  t.hideTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  t.hideTimer = setTimeout(() => t.classList.remove("show"), 2500);
 }
 
-const pick = list => list[Math.floor(Math.random() * list.length)];
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
-function buildScenes(topic, tempoKey) {
-  const tempo = TEMPOS[tempoKey];
-  return BEATS.map((beat, i) => {
-    const s = {
-      beat,
-      text: pick(tempo.texts[i]).replaceAll("{k}", () => topic),
-      duration: tempo.durations[i],
-      shot: pick(tempo.shots),
-      transition: tempo.transition,
-      sound: tempo.sound,
-      extras: [],
-      suggested: SUGGESTED[i]
-    };
-    applyRules(s, i, topic);
-    return s;
+/* ---------- Hikâye planı ---------- */
+
+function createDraft(topic, tempo, count) {
+  const pools = { acilis: shuffle(TEXTS.acilis), kanit: shuffle(TEXTS.kanit), kirilma: shuffle(TEXTS.kirilma) };
+  if (count === 8) pools.acilis = [pools.acilis[0], "Önce kimse inanmadı. Ta ki o geceye kadar."];
+  const items = STRUCTURE[count].map(phase => ({
+    phase,
+    text: phase === "final" ? TEXTS.final[tempo] : pools[phase].shift().replace("{k}", () => topic)
+  }));
+  return { topic, tempo, items };
+}
+
+function buildScenes() {
+  if (!draft) return;
+  const tempo = TEMPOS[draft.tempo];
+  const n = draft.items.length;
+  const min = Math.ceil(Math.max(2, 12 / n) * 10) / 10;
+  const max = Math.floor(Math.min(4, 25 / n) * 10) / 10;
+  let base = tempo.base;
+  if (has("kisa")) base = min;
+  if (has("uzun")) base = max;
+  const duration = Math.round(Math.min(max, Math.max(min, base)) * 10) / 10;
+
+  scenes = draft.items.map((item, i) => {
+    let text = item.text;
+    if (i === 0 && has("kanca")) text = "Bunu duydun mu? " + text;
+    if (i === n - 1 && has("cta")) text += " 2. bölüm gelsin mi?";
+    let camera = item.phase === "kanit" || item.phase === "kirilma" ? "yakin" : "genis";
+    if (has("yakin")) camera = "yakin";
+    if (has("genis")) camera = "genis";
+    let transition = tempo.transition;
+    if (has("sert")) transition = "sert";
+    if (has("yumusak")) transition = "yumusak";
+    const subtitle = has("yazisiz") ? "yok" : has("altyazi") ? "büyük" : "normal";
+    const sfx = has("sfx") ? (item.phase === "kirilma" ? "darbe" : "bip") : "yok";
+    return { phase: item.phase, text, camera, transition, subtitle, sfx, duration };
   });
 }
 
-function applyRules(s, i, topic) {
-  const has = id => memory.includes(id);
-  if (has("kanca") && i === 0) s.text = "“" + topic + "” hakkında bunu biliyor muydun? " + s.text;
-  if (has("kisa")) s.duration = Math.min(s.duration, 2);
-  if (has("uzun")) s.duration += 2;
-  if (has("yakin")) s.shot = "Yakın çekim";
-  if (has("genis")) s.shot = "Geniş açı";
-  if (has("sert")) s.transition = "Sert kesme";
-  if (has("yumusak")) s.transition = "Yumuşak geçiş";
-  if (has("altyazi")) s.extras.push("Büyük, okunaklı altyazı");
-  if (has("sfx")) s.sound += " + vurgu efekti";
-  if (has("cta") && i === BEATS.length - 1) s.extras.push("Abone ol çağrısı");
+function promptFor(s, i) {
+  return "Sahne " + (i + 1) + " (" + PHASES[s.phase].name + ", " + s.duration + " sn): " +
+    "Roblox tarzı blok karakterlerle küçük kasaba. Olay: " + draft.topic + ". Anlatım: " + s.text +
+    " Kamera: " + (s.camera === "yakin" ? "yakın çekim" : "geniş açı") +
+    ". Geçiş: " + TRANSITIONS[s.transition] + ". Altyazı: " + s.subtitle +
+    ". Ses efekti: " + s.sfx + ". Format: " + ($("format").value === "dikey" ? "9:16" : "16:9") + ".";
 }
 
-function learn(id) {
-  if (memory.includes(id)) {
-    toast("Bu kural zaten hafızada.");
+/* ---------- Canvas çizimi ---------- */
+
+function resizeCanvas() {
+  const short = Number($("quality").value);
+  const long = short * 16 / 9;
+  const vertical = $("format").value === "dikey";
+  canvas.width = vertical ? short : long;
+  canvas.height = vertical ? long : short;
+}
+
+function box(x, y, w, h, color) {
+  ctx.fillStyle = color;
+  ctx.fillRect(x, y, w, h);
+}
+
+function label(text, x, y, size, color) {
+  ctx.font = "900 " + size + "px system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = size / 6;
+  ctx.strokeStyle = "#000";
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+
+function wrap(text, maxWidth) {
+  const lines = [];
+  let line = "";
+  text.split(/\s+/).forEach(word => {
+    const test = line ? line + " " + word : word;
+    if (ctx.measureText(test).width <= maxWidth) { line = test; return; }
+    if (line) lines.push(line);
+    line = "";
+    for (const ch of word) {
+      if (ctx.measureText(line + ch).width > maxWidth) { lines.push(line); line = ""; }
+      line += ch;
+    }
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+
+function character(x, ground, shirt, bob, scared) {
+  const y = ground - 190 + bob;
+  box(x - 34, y + 125, 30, 65, "#263047");
+  box(x + 4, y + 125, 30, 65, "#263047");
+  box(x - 42, y + 52, 84, 76, shirt);
+  box(x - 66, y + 55, 22, 68, "#f2c58f");
+  box(x + 44, y + 55, 22, 68, "#f2c58f");
+  box(x - 32, y - 6, 64, 56, "#f7d35c");
+  const eye = scared ? 14 : 8;
+  box(x - 18, y + 12, eye, eye, "#111");
+  box(x + 8, y + 12, eye, eye, "#111");
+  box(x - 14, y + 34, 28, scared ? 13 : 5, "#111");
+}
+
+function town(W, ground, s, t) {
+  const colors = ["#8c4a5b","#476b8a","#6c7f4f","#9a7040","#5d5288"];
+  for (let i = -1; i < W / 210 + 1; i++) {
+    const x = i * 210 + 15;
+    const h = 200 + ((i + 3) % 3) * 55;
+    box(x, ground - h, 180, h, colors[(i + 5) % 5]);
+    box(x - 10, ground - h - 35, 200, 40, "#30253a");
+    const lit = !(s.phase === "kirilma" && Math.floor(t * 6) % 2);
+    box(x + 28, ground - h + 40, 42, 48, lit ? "#ffe58a" : "#20202c");
+    box(x + 110, ground - h + 40, 42, 48, lit ? "#ffe58a" : "#20202c");
+    box(x + 68, ground - 82, 46, 82, "#30253a");
+  }
+}
+
+function drawScene(index, t) {
+  const short = Math.min(canvas.width, canvas.height);
+  const k = short / 720;
+  const W = canvas.width / k;
+  const H = canvas.height / k;
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.globalAlpha = 1;
+
+  const s = scenes[index];
+  if (!s) {
+    box(0, 0, W, H, "#171a25");
+    label("Ayh AI Studio", W / 2, H / 2, 58, "#22d3ee");
     return;
   }
-  const group = RULES[id].group;
-  if (group) memory = memory.filter(other => RULES[other].group !== group);
-  memory.push(id);
-  const saved = saveRules();
-  renderTags();
-  toast(saved ? "Öğrenildi. Sonraki üretimde kullanılacak." : "Tarayıcı kaydetmeye izin vermedi; kural sayfa kapanana kadar geçerli.");
+
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  const colors = TEMPOS[draft.tempo].sky;
+  sky.addColorStop(0, colors[0]);
+  sky.addColorStop(1, colors[1]);
+  box(0, 0, W, H, sky);
+
+  const vertical = H > W;
+  const ground = H * (vertical ? 0.64 : 0.68);
+  const progress = t / s.duration;
+  const zoom = (s.camera === "yakin" ? 1.3 : 1) + progress * 0.05;
+  let shakeX = 0;
+  if (s.phase === "kirilma" && t < 0.5) shakeX = Math.sin(t * 90) * 16;
+  const slide = s.transition === "kayma" && index > 0 ? Math.max(0, 1 - t / 0.3) * W : 0;
+
+  ctx.save();
+  ctx.translate(W / 2 + shakeX + slide, ground - 100);
+  ctx.scale(zoom, zoom);
+  ctx.translate(-W / 2, -(ground - 100));
+
+  box(W * 0.76, ground - 500, 80, 80, "#fff3bd");
+  town(W, ground, s, t);
+  box(-W, ground, W * 3, H, "#394a3c");
+  box(-W, ground + 45, W * 3, 80, "#6b6670");
+
+  const bob = Math.sin(t * 7) * 5;
+  const scared = s.phase === "kirilma";
+  const mid = W / 2;
+  character(mid - 145, ground + 80, "#e85d75", bob, scared);
+  character(mid + 145, ground + 80, "#3aa7a0", -bob, scared);
+
+  if (s.phase === "acilis") {
+    box(mid - 105, ground - 230, 210, 80, "#fff");
+    label("psst...", mid, ground - 190, 42, "#7c5cff");
+  } else if (s.phase === "kanit") {
+    box(mid - 85, ground - 240 + bob, 170, 190, "#fff");
+    box(mid - 68, ground - 223 + bob, 136, 120, "#45526b");
+    box(mid - 22, ground - 185 + bob, 44, 82, "#11151f");
+    label("KANIT", mid, ground - 76 + bob, 32, "#ff6b81");
+  } else if (s.phase === "kirilma") {
+    box(mid - 38, ground - 170, 76, 250, "#090a10");
+    box(mid - 22, ground - 135, 14, 10, "#ff334f");
+    box(mid + 8, ground - 135, 14, 10, "#ff334f");
+    label("?!", mid, ground - 255, 110, "#ffdf3d");
+  } else {
+    label(draft.tempo === "komik" ? "MİYAV!" : "DEVAM EDECEK", mid, ground - 220, 56, "#ffdf3d");
+  }
+  ctx.restore();
+
+  if (s.phase === "kirilma" && t < 0.18) box(0, 0, W, H, "rgba(255,40,70,.45)");
+
+  label("BU KASABADA BÖYLE OLAYLAR OLDU", W / 2, H * (vertical ? 0.085 : 0.07), 33, "#fff");
+  label(PHASES[s.phase].name.toLocaleUpperCase("tr"), W / 2, H * (vertical ? 0.125 : 0.14), 27, "#ffdf3d");
+
+  if (s.subtitle !== "yok") {
+    const big = s.subtitle === "büyük";
+    let size = big ? (vertical ? 54 : 44) : (vertical ? 40 : 34);
+    const width = W - 100;
+    const room = H * (vertical ? 0.2 : 0.25);
+    let lines;
+    do {
+      ctx.font = "900 " + size + "px system-ui, sans-serif";
+      lines = wrap(s.text, width);
+      size -= 2;
+    } while (lines.length * (size + 2) * 1.25 > room && size > 20);
+    size += 2;
+    const step = size * 1.25;
+    const center = H * (vertical ? 0.78 : 0.83);
+    const top = center - (lines.length - 1) * step / 2;
+    box(30, top - step * 0.75, W - 60, step * (lines.length + 0.5), "rgba(0,0,0,.65)");
+    lines.forEach((line, i) => label(line, W / 2, top + i * step, size, big ? "#ffdf3d" : "#fff"));
+  }
+
+  if (s.transition === "yumusak" && index > 0 && t < 0.35) {
+    box(0, 0, W, H, "rgba(0,0,0," + (1 - t / 0.35) + ")");
+  }
 }
 
+/* ---------- Ses ---------- */
+
+function prepareAudio() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!audio) {
+      audio = new AC();
+      if (audio.createMediaStreamDestination) audioDest = audio.createMediaStreamDestination();
+    }
+    if (audio.state === "suspended") audio.resume().catch(() => {});
+  } catch (e) { audio = null; audioDest = null; }
+}
+
+function playSfx(type) {
+  if (!audio || type === "yok") return;
+  const now = audio.currentTime;
+  const osc = audio.createOscillator();
+  const gain = audio.createGain();
+  const hit = type === "darbe";
+  osc.type = hit ? "sawtooth" : "square";
+  osc.frequency.setValueAtTime(hit ? 180 : 620, now);
+  osc.frequency.exponentialRampToValueAtTime(hit ? 45 : 900, now + (hit ? 0.55 : 0.12));
+  gain.gain.setValueAtTime(hit ? 0.3 : 0.12, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + (hit ? 0.6 : 0.18));
+  osc.connect(gain);
+  gain.connect(audio.destination);
+  if (audioDest) gain.connect(audioDest);
+  osc.start(now);
+  osc.stop(now + 0.65);
+}
+
+/* ---------- Oynatma ve kayıt ---------- */
+
+function pickMime() {
+  if (!window.MediaRecorder || !canvas.captureStream || !MediaRecorder.isTypeSupported) return "";
+  return [
+    "video/mp4;codecs=avc1.640028,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp9,opus",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ].find(type => MediaRecorder.isTypeSupported(type)) || "";
+}
+
+const mime = pickMime();
+
+function setBusy(busy) {
+  $("settings").disabled = busy;
+  $("play").disabled = busy || !scenes.length;
+  $("record").disabled = busy || !scenes.length || !mime;
+  $("cancel").hidden = !busy;
+  $("reset").disabled = busy;
+  document.querySelectorAll("#tags button, #scenes button, .block").forEach(b => b.disabled = busy);
+}
+
+function highlight(index) {
+  [...$("timeline").children].forEach((b, i) => b.classList.toggle("active", i === index));
+  [...$("scenes").children].forEach((c, i) => c.classList.toggle("active", i === index));
+}
+
+function run(recording) {
+  const current = { recording, recorder: null, stream: null, cancelled: false, raf: 0, last: -1 };
+  prepareAudio();
+  drawScene(0, 0);
+
+  if (recording) {
+    try {
+      const chunks = [];
+      current.stream = canvas.captureStream(30);
+      const tracks = [...current.stream.getVideoTracks()];
+      if (audioDest) tracks.push(...audioDest.stream.getAudioTracks());
+      const recorder = new MediaRecorder(new MediaStream(tracks), {
+        mimeType: mime,
+        videoBitsPerSecond: $("quality").value === "1080" ? 8000000 : 4000000
+      });
+      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      recorder.onerror = () => {
+        current.cancelled = true;
+        finish(current);
+        $("status").textContent = "Kayıt hatası. 720p ile tekrar dene.";
+      };
+      recorder.onstop = () => {
+        current.stream.getTracks().forEach(track => track.stop());
+        if (!current.cancelled) saveVideo(chunks, recorder.mimeType || mime);
+      };
+      recorder.start(500);
+      current.recorder = recorder;
+    } catch (e) {
+      if (current.stream) current.stream.getTracks().forEach(track => track.stop());
+      toast("Bu cihazda kayıt başlatılamadı. 720p veya güncel Chrome dene.");
+      return;
+    }
+    $("download").hidden = true;
+  }
+
+  session = current;
+  setBusy(true);
+  const total = totalTime();
+  const start = performance.now();
+
+  function tick() {
+    if (session !== current) return;
+    const passed = Math.max(0, (performance.now() - start) / 1000);
+    let index = 0;
+    let before = 0;
+    while (index < scenes.length - 1 && passed >= before + scenes[index].duration) {
+      before += scenes[index].duration;
+      index++;
+    }
+    if (index !== current.last) {
+      current.last = index;
+      frame = index;
+      highlight(index);
+      playSfx(scenes[index].sfx);
+    }
+    drawScene(index, Math.min(passed - before, scenes[index].duration));
+    const ratio = Math.min(passed / total, 1);
+    $("progress").value = ratio;
+    $("status").textContent = (recording ? "Kaydediliyor" : "Oynatılıyor") + ": %" + Math.round(ratio * 100) +
+      " · Sahne " + (index + 1) + "/" + scenes.length;
+    if (ratio >= 1) { finish(current); return; }
+    current.raf = requestAnimationFrame(tick);
+  }
+  tick();
+}
+
+function finish(current) {
+  if (session !== current) return;
+  session = null;
+  cancelAnimationFrame(current.raf);
+  if (current.recorder) {
+    setTimeout(() => {
+      if (current.recorder.state !== "inactive") current.recorder.stop();
+    }, current.cancelled ? 0 : 200);
+  }
+  setBusy(false);
+  if (current.cancelled) {
+    $("status").textContent = "Durduruldu.";
+    $("progress").value = 0;
+  } else {
+    $("status").textContent = current.recording ? "Video hazırlanıyor..." : "Oynatma bitti.";
+  }
+}
+
+function cancelRun() {
+  if (!session) return;
+  session.cancelled = true;
+  finish(session);
+}
+
+function saveVideo(chunks, type) {
+  const blob = new Blob(chunks, { type });
+  if (!blob.size) {
+    $("status").textContent = "Video boş oluştu. 720p ile tekrar dene.";
+    return;
+  }
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = URL.createObjectURL(blob);
+  const ext = type.includes("mp4") ? "mp4" : "webm";
+  const link = $("download");
+  link.href = videoUrl;
+  link.download = "kasaba-hikayesi." + ext;
+  link.textContent = "⬇ Videoyu İndir (" + ext.toUpperCase() + ")";
+  link.hidden = false;
+  $("status").textContent = "Video hazır. İndir düğmesine dokun.";
+}
+
+/* ---------- Arayüz ---------- */
+
 function renderTags() {
-  const box = $("tags");
-  box.replaceChildren();
+  const box_ = $("tags");
+  box_.replaceChildren();
   if (!memory.length) {
-    box.append(el("span", "Henüz kural yok.", "muted"));
+    box_.append(el("span", "Henüz kural yok.", "muted"));
     return;
   }
   memory.forEach(id => {
@@ -245,35 +624,43 @@ function renderTags() {
     tag.onclick = () => {
       memory = memory.filter(other => other !== id);
       saveRules();
-      renderTags();
+      refresh();
     };
-    box.append(tag);
+    box_.append(tag);
   });
 }
 
+function learn(id) {
+  if (has(id)) { toast("Bu kural zaten hafızada."); return; }
+  const group = RULES[id].group;
+  if (group) memory = memory.filter(other => RULES[other].group !== group);
+  memory.push(id);
+  const saved = saveRules();
+  refresh();
+  toast(saved ? "Öğrenildi ve plana uygulandı." : "Kaydedilemedi; kural sayfa kapanana kadar geçerli.");
+}
+
 function renderScenes() {
-  const box = $("scenes");
-  box.replaceChildren();
+  const list = $("scenes");
+  list.replaceChildren();
   scenes.forEach((s, i) => {
     const card = el("article", "", "scene");
     const head = el("h3");
-    head.append(el("span", (i + 1) + ". " + s.beat), el("span", s.duration + " sn", "muted"));
-
-    const details = "Çekim: " + s.shot + " · Geçiş: " + s.transition + " · Ses: " + s.sound +
-      (s.extras.length ? " · Ek: " + s.extras.join(", ") : "");
-
+    head.append(el("span", (i + 1) + ". " + PHASES[s.phase].name), el("span", s.duration + " sn", "muted"));
+    const details = (s.camera === "yakin" ? "Yakın çekim" : "Geniş açı") + " · " +
+      TRANSITIONS[s.transition] + " · Altyazı: " + s.subtitle + " · Efekt: " + s.sfx;
     const row = el("div", "", "learn");
     const select = el("select");
     select.setAttribute("aria-label", "Öğrenilecek kural");
     Object.entries(RULES).forEach(([id, rule]) => select.add(new Option(rule.label, id)));
-    select.value = s.suggested;
+    select.value = PHASES[s.phase].suggested;
     const button = el("button", "Bunu Öğren");
     button.onclick = () => learn(select.value);
     row.append(select, button);
-
     card.append(head, el("p", s.text), el("p", details, "muted"), row);
-    box.append(card);
+    list.append(card);
   });
+  $("sceneCard").hidden = !scenes.length;
 }
 
 function renderTimeline() {
@@ -282,87 +669,121 @@ function renderTimeline() {
   scenes.forEach((s, i) => {
     const block = el("button", String(i + 1), "block");
     block.style.flexGrow = s.duration;
-    block.title = s.beat + " (" + s.duration + " sn)";
-    block.onclick = () => {
-      stop();
-      show(i);
-    };
+    block.onclick = () => showStill(i);
     line.append(block);
   });
-  const total = scenes.reduce((sum, s) => sum + s.duration, 0);
-  $("total").textContent = "Toplam: " + total + " sn";
 }
 
-function show(i) {
-  current = i;
-  const s = scenes[i];
-  $("screen").replaceChildren(
-    el("strong", (i + 1) + ". " + s.beat),
-    el("p", s.text),
-    el("small", s.shot + " · " + s.duration + " sn", "muted")
-  );
-  [...$("timeline").children].forEach((b, n) => b.classList.toggle("active", n === i));
-  [...$("scenes").children].forEach((c, n) => c.classList.toggle("active", n === i));
+function showStill(index) {
+  frame = index;
+  drawScene(index, scenes[index].duration / 2);
+  highlight(index);
 }
 
-function stop() {
-  clearInterval(timer);
-  timer = null;
-  $("play").textContent = "▶ Oynat";
-  $("bar").style.width = "0";
+function invalidateVideo() {
+  $("download").hidden = true;
+  $("progress").value = 0;
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = null;
 }
 
-function play() {
-  if (timer) {
-    stop();
-    return;
+function refresh() {
+  buildScenes();
+  renderTags();
+  renderScenes();
+  renderTimeline();
+  invalidateVideo();
+  setBusy(false);
+  if (scenes.length) {
+    showStill(Math.min(frame, scenes.length - 1));
+    $("status").textContent = scenes.length + " sahne · Toplam " + totalTime().toFixed(1) + " sn";
+  } else {
+    drawScene(0, 0);
   }
-  const total = scenes.reduce((sum, s) => sum + s.duration, 0);
-  const start = Date.now();
-  show(0);
-  $("play").textContent = "■ Durdur";
-  timer = setInterval(() => {
-    const passed = (Date.now() - start) / 1000;
-    if (passed >= total) {
-      stop();
-      return;
-    }
-    let end = 0;
-    const index = scenes.findIndex(s => (end += s.duration) > passed);
-    if (index !== current) show(index);
-    $("bar").style.width = (passed / total * 100) + "%";
-  }, 100);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const area = el("textarea");
+    area.value = text;
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) {}
+    area.remove();
+    return ok;
+  }
 }
 
 $("generate").onclick = () => {
-  const topic = $("topic").value.trim();
+  const topic = $("topic").value.trim().replace(/[.!?]+$/, "");
   if (!topic) {
-    toast("Önce bir video konusu yaz.");
+    toast("Önce kasabada ne olduğunu yaz.");
     $("topic").focus();
     return;
   }
-  stop();
-  const tempo = document.querySelector('input[name="tempo"]:checked').value;
-  scenes = buildScenes(topic, tempo);
-  $("previewCard").hidden = false;
-  $("sceneCard").hidden = false;
-  renderScenes();
-  renderTimeline();
-  show(0);
-  $("previewCard").scrollIntoView({ behavior: "smooth" });
+  draft = createDraft(topic, $("tempo").value, Number($("count").value));
+  frame = 0;
+  refresh();
+  canvas.scrollIntoView({ behavior: "smooth", block: "center" });
 };
 
-$("play").onclick = play;
+$("format").onchange = $("quality").onchange = () => {
+  resizeCanvas();
+  refresh();
+};
+
+$("play").onclick = () => run(false);
+$("record").onclick = () => run(true);
+$("cancel").onclick = cancelRun;
 
 $("reset").onclick = () => {
   if (!confirm("Tüm öğrenilen kurallar silinsin mi?")) return;
   memory = [];
   try { localStorage.removeItem(KEY); } catch (e) {}
-  renderTags();
+  refresh();
   toast("Hafıza sıfırlandı.");
 };
 
-renderTags();
+$("copy").onclick = async () => {
+  const ok = await copyText(scenes.map(promptFor).join("\n\n"));
+  toast(ok ? "Promptlar kopyalandı." : "Kopyalanamadı. JSON indirmeyi dene.");
+};
+
+$("json").onclick = () => {
+  const data = {
+    olay: draft.topic,
+    format: $("format").value === "dikey" ? "9:16" : "16:9",
+    toplamSure: Number(totalTime().toFixed(1)),
+    sahneler: scenes.map((s, i) => ({ no: i + 1, ...s, prompt: promptFor(s, i) }))
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  const a = el("a");
+  a.href = url;
+  a.download = "kasaba-sahneleri.json";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && session) {
+    cancelRun();
+    toast("Sekmeden çıkıldığı için durduruldu. Kayıt sırasında sayfada kal.");
+  }
+});
+
+if (!mime) {
+  $("support").textContent = "Bu cihaz/tarayıcı video kaydını desteklemiyor. Önizleme ve promptlar çalışır; video için güncel Chrome, Edge veya Safari dene.";
+  $("support").hidden = false;
+}
+
+resizeCanvas();
+refresh();
 </script>
 </body>
 </html>
