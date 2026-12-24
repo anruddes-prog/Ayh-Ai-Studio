@@ -38,7 +38,6 @@
   label{display:block;font-size:.85rem;color:var(--muted)}
   input,textarea,select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;transition:var(--theme)}
   input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,.link:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
-  input:focus,textarea:focus,select:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
   input[type=checkbox]{width:auto;margin-right:6px;accent-color:var(--acc)}
   textarea{min-height:76px;resize:vertical;margin-bottom:10px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -47,8 +46,9 @@
   button:active:not(:disabled),.link:active{transform:scale(.96);box-shadow:0 0 0 4px var(--soft)}
   button:disabled{opacity:.45;cursor:not-allowed}
   .primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+  .wide{width:100%}
   .danger{color:var(--danger);border-color:var(--danger)}
-  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;min-width:0}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 
   .api-key-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px}
   .api-key-field{min-width:0}
@@ -59,27 +59,7 @@
   .api-spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:apiSpin .7s linear infinite}
   @keyframes apiSpin{to{transform:rotate(360deg)}}
   .api-status-detail{display:block;margin-top:6px;overflow-wrap:anywhere}
-
-  #modelMatrix{display:flex;flex:1 1 260px;min-width:0;max-width:100%;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--field)}
-  .model-pill{display:flex;flex:1 1 145px;min-width:0;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:.72rem;line-height:1.35}
-  .model-pill[data-state="checking"]{border-color:var(--acc2);color:var(--acc2)}
-  .model-pill[data-state="success"]{border-color:var(--ok);background:rgba(22,131,75,.07);color:var(--ok)}
-  .model-pill[data-state="error"]{border-color:var(--danger);background:rgba(201,42,74,.06);color:var(--danger)}
-  .model-state{font-weight:750;flex:0 0 auto}
-
-  .admin-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--field)}
-  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
-  .online-badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.75rem;font-weight:700;border:1px solid var(--line)}
-  .online-badge[data-online="yes"]{color:var(--ok);border-color:var(--ok)}
-  .online-badge[data-online="partial"]{color:var(--acc2);border-color:var(--acc2)}
-  .online-badge[data-online="no"]{color:var(--danger);border-color:var(--danger)}
-
-  @media(max-width:480px){
-    body{padding:10px}
-    .api-key-row{grid-template-columns:minmax(0,1fr);gap:7px}
-    .api-status{justify-content:flex-start;width:100%}
-    #modelMatrix,.model-pill,.admin-grid{grid-template-columns:1fr;flex-basis:100%;width:100%}
-  }
+  @media(max-width:480px){.api-key-row{grid-template-columns:1fr}.api-status{justify-content:flex-start;width:100%}}
 
   .tag{border-radius:99px;padding:5px 12px;min-height:36px;font-size:.85rem;border-color:var(--acc2)}
   .scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
@@ -88,8 +68,8 @@
   .learn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
   canvas{display:block;margin:0 auto;max-width:100%;max-height:70vh;width:auto;height:auto;border-radius:14px;background:var(--field);box-shadow:var(--shadow);touch-action:pan-y pinch-zoom}
   progress{width:100%;height:10px;margin-top:10px;accent-color:var(--acc)}
-  .timeline{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
-  .block{flex-basis:0;min-width:28px;padding:8px 0;font-size:.75rem;border-radius:8px}
+  .timeline{display:flex;gap:3px;margin-top:10px}
+  .block{flex-basis:0;min-width:0;padding:8px 0;font-size:.75rem;border-radius:8px}
   .block.active{background:var(--acc);border-color:var(--acc);color:#fff}
   .warn{border-color:var(--danger);color:var(--danger)}
   .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);background:var(--acc);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);width:max-content;max-width:90vw;z-index:5}
@@ -102,7 +82,7 @@
 <main>
   <header>
     <h1 id="title">Ayh AI Studio</h1>
-    <p class="muted">Mövzunu yaz; Helium və Carbon dinamik bölüşdürsün, biri dayansa digəri dərhal davam etsin.</p>
+    <p class="muted">Tek yapay zekâ modu (gemini-helium): konunu yaz, sahneleri üretsin.</p>
   </header>
 
   <div class="card warn" id="support" role="alert" hidden></div>
@@ -111,106 +91,99 @@
     <h2>Gemini API</h2>
     <div class="api-key-row">
       <div class="api-key-field">
-        <label for="apiKey">Gemini API Key (yalnız bu cihaz)</label>
+        <label for="apiKey">Gemini API Key (sadece bu cihaz)</label>
         <input type="password" id="apiKey" autocomplete="off" spellcheck="false">
       </div>
       <div class="api-status" id="apiStatus" data-state="idle" role="status" aria-live="polite">
         <span id="apiStatusIcon">○</span>
-        <span id="apiStatusText">Gözlənilir</span>
+        <span id="apiStatusText">Bekleniyor</span>
       </div>
     </div>
     <p class="muted api-status-detail" id="apiStatusDetail"></p>
-    <div class="row">
-      <button id="clearKey" class="danger">Təmizlə</button>
-      <div id="modelMatrix" aria-live="polite" aria-label="Model durumları">
-        <div class="model-pill" id="carbonStatus" data-state="idle"><span class="model-name">Carbon (gemini-4-carbon)</span><span class="model-state">Gözlənilir</span></div>
-        <div class="model-pill" id="heliumStatus" data-state="idle"><span class="model-name">Helium (gemini-helium)</span><span class="model-state">Gözlənilir</span></div>
-      </div>
-    </div>
+    <div class="row"><button id="clearKey" class="danger">Temizle</button></div>
+    <p class="muted">Anahtar bu tarayıcıda saklanır ve yalnızca Google'a gönderilir.</p>
   </section>
 
   <section class="card">
     <fieldset id="settings">
-      <label for="topic">Qəsəbədə nə baş verdi?</label>
-      <textarea id="topic" maxlength="200" placeholder="Məs: Gecə fənərin altında dayanan sarı ördək və kilidli sandıq"></textarea>
+      <label for="topic">Kasabada ne oldu?</label>
+      <textarea id="topic" maxlength="200" placeholder="Örn: Gece kapının önünde duran ördek"></textarea>
       <div class="grid">
-        <label style="grid-column:1/-1">Səhnə sayı
-          <select id="count"></select>
+        <label>Tempo
+          <select id="tempo">
+            <option value="hizli">Hızlı kesim</option>
+            <option value="dramatik">Dramatik</option>
+            <option value="komik">Komik</option>
+          </select>
+        </label>
+        <label>Sahne sayısı
+          <select id="count"><option>4</option><option>5</option><option selected>6</option><option>8</option></select>
         </label>
         <label>Format
-          <select id="format"><option value="dikey">Şaquli 9:16</option><option value="yatay">Üfüqi 16:9</option></select>
+          <select id="format"><option value="dikey">Dikey 9:16</option><option value="yatay">Yatay 16:9</option></select>
         </label>
-        <label>Keyfiyyət (30 FPS)
-          <select id="quality"><option value="720">720p (sürətli)</option><option value="1080">1080p (yüksək)</option></select>
+        <label>Kalite (30 FPS)
+          <select id="quality"><option value="720">720p (hızlı)</option><option value="1080">1080p (yüksek)</option></select>
+        </label>
+        <label>Seed
+          <input type="number" id="seed" value="1" min="1" max="999999">
+        </label>
+        <label>Varyasyon
+          <button id="dice" type="button" class="wide">🎲 Yeni seed</button>
         </label>
       </div>
-      <button class="primary wide" id="generate">Səhnələri Yarat</button>
+      <button class="primary wide" id="generate">Sahneleri Üret</button>
     </fieldset>
   </section>
 
   <section class="card">
-    <h2>Öyrənilən qaydalar</h2>
+    <h2>Öğrenilen kurallar</h2>
     <div class="row" id="tags"></div>
-    <div class="row"><button class="danger" id="reset">Yaddaşı Sıfırla</button></div>
+    <div class="row"><button class="danger" id="reset">Hafızayı Sıfırla</button></div>
   </section>
 
   <section class="card">
-    <h2>Önizləmə və qeyd</h2>
+    <h2>Önizleme ve kayıt</h2>
     <canvas id="canvas" width="720" height="1280"></canvas>
     <progress id="progress" max="1" value="0"></progress>
-    <p class="muted" id="status" role="status">Əvvəl səhnə yarat.</p>
+    <p class="muted" id="status" role="status">Önce sahne üret.</p>
     <div class="row">
       <button id="play">▶ Oynat</button>
-      <button id="record" class="primary">● Videonu Yaz</button>
-      <button id="cancel" hidden>■ Saxla</button>
-      <a class="link primary" id="download" hidden>⬇ Videonu Yüklə</a>
+      <button id="record" class="primary">● Videoyu Kaydet</button>
+      <button id="cancel" hidden>■ Durdur</button>
+      <a class="link primary" id="download" hidden>⬇ Videoyu İndir</a>
     </div>
     <div class="timeline" id="timeline"></div>
   </section>
 
   <section class="card" id="sceneCard" hidden>
-    <h2>Səhnələr</h2>
+    <h2>Sahneler</h2>
     <div class="row">
       <button id="copy">Promptları Kopyala</button>
-      <button id="json">JSON Yüklə</button>
+      <button id="json">JSON İndir</button>
     </div>
     <div id="scenes"></div>
   </section>
 
   <section class="card" id="admin" hidden>
-    <h2>Admin — Süni Zəka İdarəetməsi</h2>
+    <h2>Admin (tek model: gemini-helium)</h2>
     <div id="adminLogin">
       <label for="pin" id="pinLabel">PIN</label>
       <input type="password" id="pin" inputmode="numeric" maxlength="8" autocomplete="off">
       <div class="row"><button id="pinButton" class="primary">Aç</button></div>
     </div>
     <div id="adminPanel" hidden>
-      <div class="admin-box">
-        <strong>Saytda Onlayn Statusu</strong>
-        <p class="muted" id="onlineSummary">Hələ yoxlanmayıb.</p>
-        <div class="admin-grid">
-          <div>Helium: <span class="online-badge" id="heliumOnline" data-online="no">Naməlum</span></div>
-          <div>Carbon: <span class="online-badge" id="carbonOnline" data-online="no">Naməlum</span></div>
-        </div>
-        <div class="row">
-          <button id="probeOnline" class="primary">Canlı Onlayn Yoxla</button>
-          <button id="clearCooldowns">429 Soyutmanı Sıfırla</button>
-        </div>
+      <p class="muted" id="liveCheckText">Canlı durum: henüz test edilmedi.</p>
+      <div class="row">
+        <button id="liveCheck">Canlı Test Et (:generateContent)</button>
       </div>
-
-      <div class="admin-box">
-        <strong>İki Süni Zəka Ayarları</strong>
-        <label style="margin-top:8px"><input type="checkbox" id="stopHelium">Helium-u tam dayandır (gözləməyə düşməsin)</label>
-        <label style="margin-top:6px"><input type="checkbox" id="stopCarbon">Carbon-u tam dayandır (gözləməyə düşməsin)</label>
-        <label style="margin-top:6px"><input type="checkbox" id="directTakeover">Biri dayansa/429 olsa, digəri birbaşa işi özü bitirsin</label>
-        <label style="margin-top:6px"><input type="checkbox" id="lockAI">Bu cihazda bütün AI çağrılarını kilidlə</label>
-        <label for="notes" style="margin-top:8px">Yerli qeydlər</label>
-        <textarea id="notes" maxlength="4000"></textarea>
-        <div class="row">
-          <button id="saveAdmin" class="primary">Yadda Saxla</button>
-          <button id="closeAdmin">Bağla</button>
-          <button id="resetAdmin" class="danger">Admin məlumatını sil</button>
-        </div>
+      <label style="margin-top:10px"><input type="checkbox" id="lockAI">Bu cihazda Gemini çağrılarını kilitle</label>
+      <label for="notes" style="margin-top:8px">Yerel notlar</label>
+      <textarea id="notes" maxlength="4000"></textarea>
+      <div class="row">
+        <button id="saveAdmin" class="primary">Kaydet</button>
+        <button id="closeAdmin">Kapat</button>
+        <button id="resetAdmin" class="danger">Admin verisini sil</button>
       </div>
     </div>
   </section>
@@ -220,16 +193,14 @@
 <script>
 "use strict";
 
-const ANIM_MODEL = "gemini-helium";
-const ASSET_MODEL = "gemini-4-carbon";
-const DEFAULT_MODEL = ANIM_MODEL;
+const DEFAULT_MODEL = "gemini-helium";
 const STORE = { rules: "ayhStudioRules", key: "ayhGeminiKey", admin: "ayhAdmin" };
-const UNAVAILABLE = "Hazırda əlçatan deyil, yenidən yoxlayın.";
+const UNAVAILABLE = "Şu an kullanıma mevcut değil, lütfen daha sonra deneyin.";
 const MAX_SECONDS = 30;
-const COOLDOWN_MS = 3 * 60 * 1000;
 const API_CHECK_DELAY = 700;
-const API_CHECK_TIMEOUT = 10000;
-const MODEL_TIMEOUT = 75000;
+const API_CHECK_TIMEOUT = 12000;
+
+let apiCheckTimer = 0, apiCheckController = null, apiCheckSequence = 0;
 
 const RULES = {
   kanca:   { label: "Soruyla açılış yap" },
@@ -247,11 +218,12 @@ const RULES = {
 };
 const PHASES = { acilis: "Açılış", kanit: "Kanıt", kirilma: "Kırılma", final: "Final" };
 const SUGGESTED = { acilis: "kanca", kanit: "yakin", kirilma: "sfx", final: "cta" };
-function structure(count) {
-  const open = Math.max(1, Math.round(count * 0.2));
-  const twist = Math.max(1, Math.round(count * 0.25));
-  return [...Array(open).fill("acilis"), ...Array(count - open - twist - 1).fill("kanit"), ...Array(twist).fill("kirilma"), "final"];
-}
+const STRUCTURE = {
+  4: ["acilis","kanit","kirilma","final"],
+  5: ["acilis","kanit","kanit","kirilma","final"],
+  6: ["acilis","kanit","kanit","kirilma","kirilma","final"],
+  8: ["acilis","acilis","kanit","kanit","kanit","kirilma","kirilma","final"]
+};
 const TRANSITIONS = { sert: "Sert kesme", yumusak: "Yumuşak geçiş", kayma: "Kayarak geçiş" };
 const STYLES = ["gradient","flat","stripes","dots","stars","rain","snow","fog"];
 const POSES = ["idle","wave","point","scared","run","jump","sit","think"];
@@ -265,617 +237,290 @@ const ctx = canvas.getContext("2d");
 const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-let memory = loadRules();
-let draft = null;
-let scenes = [];
-let notice = "";
-let errorDetail = "";
-let frame = 0;
-let session = null;
-let request = null;
-let loadingFrame = 0;
-let loadingPreview = { topic: "", count: 6, chars: [], objects: [] };
-let audio = null;
-let audioDest = null;
-let videoUrl = null;
+let memory = loadRules(), draft = null, scenes = [], notice = "", errorDetail = "", frame = 0;
+let session = null, request = null, loadingFrame = 0, audio = null, audioDest = null, videoUrl = null;
 
-let apiCheckTimer = 0;
-let apiCheckController = null;
-let apiCheckSequence = 0;
-let modelCheckTimer = 0;
-let modelCheckControllers = [];
-let modelCheckSequence = 0;
-let carbonCooldownUntil = 0;
-let heliumCooldownUntil = 0;
-let onlineState = {
-  helium: { ping: false, gen: "unknown", note: "Yoxlanmayıb" },
-  carbon: { ping: false, gen: "unknown", note: "Yoxlanmayıb" }
-};
-let lastPipelineInfo = { plan: ANIM_MODEL, varlik: ASSET_MODEL, fallback: false };
-
-function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-function write(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
-function remove(key) { try { localStorage.removeItem(key); } catch (e) {} }
-function loadRules() {
-  try { const d = JSON.parse(read(STORE.rules)); return Array.isArray(d) ? d.filter(id => Object.hasOwn(RULES, id)) : []; } catch (e) { return []; }
-}
+function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function write(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function remove(k){try{localStorage.removeItem(k)}catch(e){}}
+function loadRules(){try{const d=JSON.parse(read(STORE.rules));return Array.isArray(d)?d.filter(id=>Object.hasOwn(RULES,id)):[]}catch(e){return[]}}
 const has = id => memory.includes(id);
-const isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
-const list = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
-const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
-const num = (v, min, max, def) => Number.isFinite(v) ? clamp(v, min, max) : def;
-const color = (v, def) => typeof v === "string" && /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v) ? v : def;
-const str = (v, max) => typeof v === "string" ? v.trim().slice(0, max) : "";
-const oneOf = (v, options, def) => options.includes(v) ? v : def;
-const totalTime = () => scenes.reduce((sum, s) => sum + s.duration, 0);
+const isObject = v => v!==null && typeof v==="object" && !Array.isArray(v);
+const list = (v,m) => Array.isArray(v)?v.slice(0,m):[];
+const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
+const num = (v,min,max,def) => Number.isFinite(v)?clamp(v,min,max):def;
+const color = (v,def) => typeof v==="string" && /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(v)?v:def;
+const str = (v,m) => typeof v==="string"?v.trim().slice(0,m):"";
+const oneOf = (v,opts,def) => opts.includes(v)?v:def;
+const totalTime = () => scenes.reduce((s,x)=>s+x.duration,0);
 const scrollBehavior = () => motionQuery.matches ? "auto" : "smooth";
-const sceneSeconds = count => Math.floor((MAX_SECONDS - 0.4) * 100 / count + 1e-6) / 100;
+const limits = count => ({ min: Math.max(2, Math.ceil(12/count*10)/10), max: Math.floor((MAX_SECONDS-0.4)/count*10)/10 });
+function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove("show"),3500);}
 
-function el(tag, text, cls) { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t.hideTimer); t.hideTimer = setTimeout(() => t.classList.remove("show"), 3500); }
-
-function adminData() { try { return JSON.parse(read(STORE.admin)) || {}; } catch (e) { return {}; } }
-function aiConfig() {
-  const d = adminData();
-  return {
-    stopHelium: d.stopHelium === true,
-    stopCarbon: d.stopCarbon === true,
-    directTakeover: d.directTakeover !== false,
-    lock: d.lock === true
-  };
+function rng(seed){
+  let a=seed>>>0;
+  return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};
 }
 
-function setApiStatus(state, detail = "") {
-  const box = $("apiStatus"); box.dataset.state = state; $("apiStatusDetail").textContent = detail;
-  if (state === "checking") { $("apiStatusIcon").innerHTML = '<span class="api-spinner"></span>'; $("apiStatusText").textContent = "Yoxlanılır..."; }
-  else if (state === "success") { $("apiStatusIcon").textContent = "✓"; $("apiStatusText").textContent = "Aktiv"; }
-  else if (state === "error") { $("apiStatusIcon").textContent = "✕"; $("apiStatusText").textContent = "Xəta / Limit"; }
-  else { $("apiStatusIcon").textContent = "○"; $("apiStatusText").textContent = "Gözlənilir"; }
-}
-function setModelStatus(model, state, detail) {
-  const box = $(model === ASSET_MODEL ? "carbonStatus" : "heliumStatus"); if (!box) return;
-  box.dataset.state = state;
-  box.querySelector(".model-state").textContent = state === "checking" ? "Yoxlanır..." : state === "success" ? "Aktiv" : state === "error" ? (detail || "Dayanıb") : "Gözlənilir";
-}
-function renderOnlineAdmin() {
-  const cfg = aiConfig();
-  const hEl = $("heliumOnline"), cEl = $("carbonOnline");
-  const hInfo = onlineState.helium, cInfo = onlineState.carbon;
-  hEl.textContent = cfg.stopHelium ? "Dayandırılıb (Admin)" : hInfo.gen === "ok" ? "Onlayn (Gen OK)" : hInfo.ping ? "Ping OK · Gen 429/Yox" : "Oflayn";
-  hEl.dataset.online = cfg.stopHelium ? "no" : hInfo.gen === "ok" ? "yes" : hInfo.ping ? "partial" : "no";
-  cEl.textContent = cfg.stopCarbon ? "Dayandırılıb (Admin)" : cInfo.gen === "ok" ? "Onlayn (Gen OK)" : cInfo.ping ? "Ping OK · Gen 429/Yox" : "Oflayn";
-  cEl.dataset.online = cfg.stopCarbon ? "no" : cInfo.gen === "ok" ? "yes" : cInfo.ping ? "partial" : "no";
-  $("onlineSummary").textContent = `Helium: ${hInfo.note} | Carbon: ${cInfo.note}`;
-}
-function resetModelStatuses() {
-  const cfg = aiConfig();
-  const cCool = Date.now() < carbonCooldownUntil;
-  const hCool = Date.now() < heliumCooldownUntil;
-  setModelStatus(ASSET_MODEL, cfg.stopCarbon ? "error" : cCool ? "error" : "idle", cfg.stopCarbon ? "Dayanıb" : cCool ? "429 gözləmədə" : "");
-  setModelStatus(ANIM_MODEL, cfg.stopHelium ? "error" : hCool ? "error" : "idle", cfg.stopHelium ? "Dayanıb" : hCool ? "429 gözləmədə" : "");
-  renderOnlineAdmin();
-}
-function cancelApiCheck() { clearTimeout(apiCheckTimer); apiCheckTimer = 0; apiCheckSequence++; if (apiCheckController) { apiCheckController.abort(); apiCheckController = null; } }
-function cancelModelChecks() { clearTimeout(modelCheckTimer); modelCheckTimer = 0; modelCheckSequence++; modelCheckControllers.forEach(c => c.abort()); modelCheckControllers = []; }
+/* ---------- Tek model API kontrolü ---------- */
 
-async function checkOneModel(key, model, sequence, controller) {
-  const cfg = aiConfig();
-  const isCarbon = model === ASSET_MODEL;
-  if ((isCarbon && cfg.stopCarbon) || (!isCarbon && cfg.stopHelium)) { setModelStatus(model, "error", "Dayanıb"); return; }
-  if (Date.now() < (isCarbon ? carbonCooldownUntil : heliumCooldownUntil)) { setModelStatus(model, "error", "429 gözləmədə"); return; }
-  setModelStatus(model, "checking");
-  const timer = setTimeout(() => controller.abort(), API_CHECK_TIMEOUT);
-  try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model), {
-      method: "GET", headers: { "x-goog-api-key": key }, signal: controller.signal, cache: "no-store"
-    });
-    if (sequence !== modelCheckSequence) return;
-    if (!r.ok) {
-      setModelStatus(model, "error", String(r.status));
-      onlineState[isCarbon ? "carbon" : "helium"] = { ping: false, gen: "err", note: `HTTP ${r.status}` };
-      renderOnlineAdmin(); return;
-    }
-    const d = await r.json();
-    if (sequence !== modelCheckSequence) return;
-    const ok = Boolean(d && d.name);
-    setModelStatus(model, ok ? "success" : "error", ok ? "" : "Qapalı");
-    onlineState[isCarbon ? "carbon" : "helium"] = { ping: ok, gen: onlineState[isCarbon ? "carbon" : "helium"].gen, note: ok ? "Ping OK" : "Cavab yoxdur" };
-    renderOnlineAdmin();
-  } catch (e) {
-    if (sequence !== modelCheckSequence) return;
-    setModelStatus(model, "error", "Xəta");
-    onlineState[isCarbon ? "carbon" : "helium"] = { ping: false, gen: "err", note: "Əlaqə xətası" };
-    renderOnlineAdmin();
-  } finally { clearTimeout(timer); }
+function setApiStatus(state, detail=""){
+  const box=$("apiStatus"), icon=$("apiStatusIcon"), text=$("apiStatusText");
+  box.dataset.state=state; $("apiStatusDetail").textContent=detail;
+  if(state==="checking"){icon.innerHTML='<span class="api-spinner" aria-hidden="true"></span>';text.textContent="Kontrol ediliyor...";}
+  else if(state==="success"){icon.textContent="✓";text.textContent="Aktif";}
+  else if(state==="error"){icon.textContent="✕";text.textContent="Hatalı / Limit";}
+  else{icon.textContent="○";text.textContent="Bekleniyor";}
 }
-
-async function probeLiveGeneration() {
-  const key = $("apiKey").value.trim();
-  if (!key) { toast("Əvvəl API açarı yaz."); return; }
-  toast("Canlı :generateContent testi gedir...");
-  for (const [model, keyName] of [[ANIM_MODEL, "helium"], [ASSET_MODEL, "carbon"]]) {
-    try {
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({ contents: [{ parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 16 } })
-      });
-      if (r.ok) {
-        onlineState[keyName] = { ping: true, gen: "ok", note: "Tam Onlayn (200)" };
-        setModelStatus(model, "success");
-      } else {
-        onlineState[keyName] = { ping: r.status !== 404, gen: "429", note: `HTTP ${r.status}` };
-        setModelStatus(model, "error", String(r.status));
-      }
-    } catch (e) {
-      onlineState[keyName] = { ping: false, gen: "err", note: "Şəbəkə xətası" };
-    }
-  }
-  renderOnlineAdmin();
-  toast("Canlı yoxlama bitdi.");
+function cancelApiCheck(){clearTimeout(apiCheckTimer);apiCheckTimer=0;apiCheckSequence++;if(apiCheckController){apiCheckController.abort();apiCheckController=null;}}
+function scheduleApiCheck(){
+  cancelApiCheck();
+  const key=$("apiKey").value.trim();
+  if(!key){setApiStatus("idle");return;}
+  if(!write(STORE.key,key)){setApiStatus("error","Anahtar saklanamadı.");return;}
+  const seq=apiCheckSequence;
+  apiCheckTimer=setTimeout(()=>checkApiKey(key,seq),API_CHECK_DELAY);
 }
-
-async function checkApiKey(key, sequence) {
-  if (!key || sequence !== apiCheckSequence) return;
-  const controller = new AbortController(); apiCheckController = controller;
-  const timeout = setTimeout(() => controller.abort(), API_CHECK_TIMEOUT);
+async function checkApiKey(key,seq){
+  if(!key||seq!==apiCheckSequence)return;
+  const c=new AbortController(); apiCheckController=c;
+  const timer=setTimeout(()=>c.abort(),API_CHECK_TIMEOUT);
   setApiStatus("checking");
-  try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(DEFAULT_MODEL), {
-      method: "GET", headers: { "x-goog-api-key": key }, signal: controller.signal, cache: "no-store"
-    });
-    if (sequence !== apiCheckSequence) return;
-    if (!r.ok) { setApiStatus("error", "HTTP " + r.status); return; }
-    const d = await r.json();
-    if (sequence !== apiCheckSequence) return;
-    setApiStatus(d && d.name ? "success" : "error", d && d.name ? "Açar aktivdir." : "Cavab xətası.");
-  } catch (e) {
-    if (sequence !== apiCheckSequence) return;
-    setApiStatus("error", "Şəbəkə xətası.");
-  } finally { clearTimeout(timeout); if (sequence === apiCheckSequence) apiCheckController = null; }
-}
-function scheduleApiCheck() {
-  cancelApiCheck(); cancelModelChecks();
-  const key = $("apiKey").value.trim();
-  if (!key) { setApiStatus("idle"); resetModelStatuses(); return; }
-  if (!write(STORE.key, key)) { setApiStatus("error", "Yaddaşa yazılmadı."); return; }
-  resetModelStatuses();
-  const apiSeq = apiCheckSequence, modelSeq = modelCheckSequence;
-  apiCheckTimer = setTimeout(() => checkApiKey(key, apiSeq), API_CHECK_DELAY);
-  modelCheckTimer = setTimeout(() => {
-    if (modelSeq !== modelCheckSequence) return;
-    const cs = [new AbortController(), new AbortController()]; modelCheckControllers = cs;
-    checkOneModel(key, ANIM_MODEL, modelSeq, cs[0]);
-    checkOneModel(key, ASSET_MODEL, modelSeq, cs[1]);
-  }, API_CHECK_DELAY);
+  try{
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(DEFAULT_MODEL),{headers:{"x-goog-api-key":key},signal:c.signal,cache:"no-store"});
+    if(seq!==apiCheckSequence)return;
+    if(!r.ok){setApiStatus("error","HTTP "+r.status);return;}
+    const d=await r.json();
+    if(seq!==apiCheckSequence)return;
+    setApiStatus(d&&d.name?"success":"error", d&&d.name?"Model erişimi doğrulandı: "+DEFAULT_MODEL:"Yanıt doğrulanamadı.");
+  }catch(e){
+    if(seq!==apiCheckSequence)return;
+    if(e.name!=="AbortError")setApiStatus("error","Bağlantı sorunu.");
+  }finally{clearTimeout(timer);if(seq===apiCheckSequence)apiCheckController=null;}
 }
 
-/* ---------- Mövzuya bağlı yerli ehtiyat plan ---------- */
-function localFallbackPlan(topic, count) {
-  const phases = structure(count);
-  const words = topic.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length > 2);
-  const mainObj = words.find(w => !["gecə","gündüz","qəsəbə","səhnə","olan","olanı","kimi","altında"].includes(w.toLowerCase())) || "sandıq";
-  const header = topic.slice(0, 42);
+/* ---------- Gemini isteği ---------- */
+
+function geminiPrompt(topic,tempo,count,seed){
+  const range=limits(count);
+  const rules=memory.filter(id=>id!=="kanca"&&id!=="cta").map(id=>RULES[id].label).join(", ")||"yok";
+  return [
+    "Roblox tarzı blok karakterli kısa video tasarla. Konu: "+JSON.stringify(topic),
+    "Tempo: "+tempo+", Seed: "+seed+", Format: "+$("format").value+", Kurallar: "+rules+".",
+    "Tam "+count+" sahne ("+STRUCTURE[count].join(", ")+"), her biri "+range.min+".."+range.max+" sn.",
+    "Yalnızca JSON: {\"header\":\"\",\"hook\":\"\",\"cta\":\"\",\"scenes\":[{\"tag\":\"\",\"duration\":3,\"text\":\"\",\"subtitleColor\":\"#ffffff\",\"transition\":\"yumusak\",\"sfx\":\"gizem\",\"bg\":{\"style\":\"stars\",\"sky\":[\"#081030\",\"#403060\"],\"horizon\":0.68,\"ground\":\"#283828\"},\"camera\":{\"zoom\":1.1,\"x\":0,\"y\":0,\"pan\":0.03,\"shake\":0},\"layers\":[],\"characters\":[{\"x\":0.3,\"y\":0.72,\"size\":1,\"facing\":\"right\",\"pose\":\"point\",\"moveX\":0.05,\"moveY\":0,\"color\":\"#e85d75\",\"skin\":\"#f7d35c\"}],\"objects\":[]}]}"
+  ].join("\n");
+}
+function cleanShape(raw,local){
+  if(!isObject(raw))return null;
+  const pos=(v,d)=>local?num(v,-350,350,d):num(v,-0.3,1.3,d);
+  const dim=(v,d)=>local?num(v,1,600,d):num(v,0.002,1.6,d);
+  const type=SHAPES.includes(raw.type)?raw.type:"rect";
+  return {type,x:pos(raw.x,local?0:0.5),y:pos(raw.y,local?-30:0.6),x2:pos(raw.x2,0.6),y2:pos(raw.y2,0.6),w:dim(raw.w,local?60:0.12),h:dim(raw.h,local?60:0.08),r:num(raw.r,1,500,30),width:num(raw.width,1,40,6),size:num(raw.size,16,130,44),text:str(raw.text,40),color:color(raw.color,"#8892aa"),points:list(raw.points,16).filter(Array.isArray).map(p=>[pos(p[0],0),pos(p[1],0)])};
+}
+function cleanScene(raw,i,count){
+  if(!isObject(raw)||!str(raw.text,160))throw new Error((i+1)+". sahne eksik");
+  const range=limits(count), bg=isObject(raw.bg)?raw.bg:{}, cam=isObject(raw.camera)?raw.camera:{};
+  const sky=list(bg.sky,3).map(c=>color(c,"")).filter(Boolean);
   return {
-    header,
-    hook: `${topic.slice(0, 48)} — sən nə düşünürsən?`,
-    cta: `2-ci hissədə ${mainObj} açılacaq?`,
-    scenes: phases.map((phase, i) => {
-      const text = i === 0 ? `${topic}.`
-        : i === count - 1 ? `Final: ${mainObj} ilə bağlı son ipucu qaldı.`
-        : `Səhnə ${i + 1}: ${words.slice(0, 4).join(" ") || topic} davam edir.`;
-      return {
-        tag: PHASES[phase],
-        text,
-        subtitleColor: "#ffffff",
-        transition: phase === "kirilma" ? "sert" : "yumusak",
-        sfx: phase === "kirilma" ? "darbe" : phase === "acilis" ? "gizem" : "bip",
-        camera: { zoom: phase === "kirilma" ? 1.25 : 1.08, x: 0, y: 0, pan: i % 2 ? -0.02 : 0.02, shake: phase === "kirilma" ? 0.22 : 0 },
-        assetPlan: {
-          skyStyle: i % 3 === 0 ? "stars" : i % 3 === 1 ? "fog" : "gradient",
-          skyColors: i % 2 === 0 ? ["#141c38", "#3a2e63"] : ["#1e293b", "#0f766e"],
-          groundColor: "#26332a",
-          objectSpecs: [{ name: mainObj, x: 0.68, y: 0.72, motion: "pulse", color: "#f59e0b" }],
-          characterSpecs: [
-            { x: 0.30, y: 0.72, facing: "right", pose: phase === "kirilma" ? "scared" : "point", hair: "short", hat: "cap", clothing: "jacket", color: "#7c5cff" },
-            { x: 0.55, y: 0.73, facing: "left", pose: "think", hair: "long", hat: "none", clothing: "hoodie", color: "#22d3ee" }
-          ]
-        }
-      };
-    })
+    phase:STRUCTURE[count][i],tag:str(raw.tag,30),duration:num(raw.duration,range.min,range.max,range.min),
+    text:str(raw.text,160),subtitleColor:color(raw.subtitleColor,"#ffffff"),
+    transition:oneOf(raw.transition,Object.keys(TRANSITIONS),"sert"),sfx:oneOf(raw.sfx,SFX,"yok"),
+    bg:{style:oneOf(bg.style,STYLES,"gradient"),sky:sky.length?sky:["#17213c","#52617c"],horizon:num(bg.horizon,0.5,0.85,0.68),ground:color(bg.ground,"#283828")},
+    camera:{zoom:num(cam.zoom,1,1.6,1),x:num(cam.x,-0.12,0.12,0),y:num(cam.y,-0.1,0.1,0),pan:num(cam.pan,-0.12,0.12,0),shake:num(cam.shake,0,1,0)},
+    layers:list(raw.layers,6).map(l=>isObject(l)?{depth:num(l.depth,0,1,0.5),front:l.front===true,items:list(l.items,12).map(p=>cleanShape(p,false)).filter(Boolean)}:null).filter(Boolean),
+    characters:list(raw.characters,5).map(c=>isObject(c)?{x:num(c.x,0.06,0.94,0.5),y:num(c.y,0.45,0.85,0.72),size:num(c.size,0.4,1.8,1),facing:c.facing==="left"?"left":"right",pose:oneOf(c.pose,POSES,"idle"),moveX:num(c.moveX,-0.4,0.4,0),moveY:num(c.moveY,-0.2,0.2,0),color:color(c.color,"#7c5cff"),skin:color(c.skin,"#f7d35c")}:null).filter(Boolean),
+    objects:list(raw.objects,10).map(o=>isObject(o)?{name:str(o.name,30)||"nesne",x:num(o.x,0.02,0.98,0.5),y:num(o.y,0.1,0.85,0.7),scale:num(o.scale,0.3,2.5,1),motion:oneOf(o.motion,MOTIONS,"none"),moveX:num(o.moveX,-0.4,0.4,0),parts:list(o.parts,16).map(p=>cleanShape(p,true)).filter(Boolean)}:null).filter(Boolean)
   };
 }
-function fallbackAssetsFromPlan(planData, count) {
-  return planData.scenes.slice(0, count).map((s, i) => {
-    const ap = isObject(s.assetPlan) ? s.assetPlan : {};
-    const sky = list(ap.skyColors, 3).map(c => color(c, "")).filter(Boolean);
-    const specs = list(ap.objectSpecs, 6);
-    const objects = (specs.length ? specs : [{ name: "obyekt", x: 0.65, y: 0.72, motion: "pulse" }]).map((sp, idx) => ({
-      name: str(sp.name, 30) || "obyekt", x: num(sp.x, 0.1, 0.9, 0.65), y: num(sp.y, 0.45, 0.82, 0.72), scale: 1,
-      motion: oneOf(sp.motion, MOTIONS, "pulse"), moveX: 0,
-      parts: [
-        { type: "rect", x: 0, y: -45, w: 18, h: 90, color: "#2b3042" },
-        { type: "circle", x: 0, y: -105, r: 24, color: color(sp.color, idx % 2 ? "#e8a838" : "#5b648a") },
-        { type: "rect", x: -20, y: -85, w: 40, h: 12, color: "#9aa5c4" },
-        { type: "circle", x: 0, y: -105, r: 10, color: "#fff3b0" }
-      ]
-    }));
-    const charSpecs = list(ap.characterSpecs, 4);
-    const characters = (charSpecs.length ? charSpecs : [{ x: 0.3, y: 0.72, facing: "right", pose: "point", color: "#e85d75" }]).map(cs => ({
-      x: num(cs.x, 0.1, 0.9, 0.3), y: num(cs.y, 0.5, 0.82, 0.72), size: 1,
-      facing: cs.facing === "left" ? "left" : "right", pose: oneOf(cs.pose, POSES, "point"),
-      moveX: 0.04, moveY: 0, color: color(cs.color, "#e85d75"), skin: "#f7d35c",
-      hair: oneOf(cs.hair, ["short", "long", "spiky", "curly", "none"], "short"), hairColor: "#38251c",
-      hat: oneOf(cs.hat, ["none", "cap", "beanie", "crown"], "none"), hatColor: "#333333",
-      clothing: oneOf(cs.clothing, ["jacket", "shirt", "hoodie", "suit", "coat"], "jacket"), clothingColor: color(cs.color, "#3267aa")
-    }));
-    return {
-      bg: { style: oneOf(ap.skyStyle, STYLES, "stars"), sky: sky.length ? sky : ["#081030", "#403060"], horizon: 0.68, ground: color(ap.groundColor, "#283828") },
-      layers: [{ depth: 0.4, front: false, items: [{ type: "poly", points: [[0, 0.68], [0.35 + (i % 3) * 0.05, 0.46], [0.75, 0.68]], color: "#25304a" }] }],
-      objects, characters
-    };
+async function requestStory(key,topic,tempo,count,seed,signal){
+  const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+DEFAULT_MODEL+":generateContent",{
+    method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},signal,
+    body:JSON.stringify({contents:[{parts:[{text:geminiPrompt(topic,tempo,count,seed)}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:16384}})
   });
+  if(!r.ok){const reasons={400:"istek/anahtar hatalı",403:"yetki yok",404:"model bulunamadı",429:"kota doldu"};throw new Error(reasons[r.status]||"HTTP "+r.status);}
+  const data=await r.json();
+  const txt=(data?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("").trim().replace(/^```(?:json)?\s*/i,"").replace(/```$/,"");
+  const parsed=JSON.parse(txt);
+  if(!Array.isArray(parsed?.scenes)||parsed.scenes.length<count)throw new Error("sahne sayısı eksik");
+  return {topic,tempo,count,seed,header:str(parsed.header,45),hook:str(parsed.hook,80),cta:str(parsed.cta,80),base:parsed.scenes.slice(0,count).map((s,i)=>cleanScene(s,i,count))};
 }
 
-function planPrompt(topic, count) {
-  return `Qısa video planı yaz. Mövzu: ${JSON.stringify(topic)}. Səhnə: ${count}, sıra: ${structure(count).join(", ")}. Yalnız JSON: {"header":"","hook":"","cta":"","scenes":[{"tag":"","text":"","transition":"yumusak","sfx":"gizem","camera":{"zoom":1.1,"x":0,"y":0,"pan":0.03,"shake":0},"assetPlan":{"skyStyle":"stars","skyColors":["#081030","#403060"],"groundColor":"#283828","objectSpecs":[{"name":"sandiq","x":0.65,"y":0.72,"motion":"pulse"}],"characterSpecs":[{"x":0.3,"y":0.72,"facing":"right","pose":"point","hair":"short","hat":"cap","clothing":"jacket","color":"#e85d75"}]}}]}`;
-}
-function carbonAssetPrompt(topic, planData) {
-  return `Plan əsasında səhnə varlıqları JSON-u yaz. Mövzu: ${JSON.stringify(topic)}. PLAN: ${JSON.stringify({ scenes: planData.scenes.map(s => ({ tag: s.tag, camera: s.camera, assetPlan: s.assetPlan })) })}`;
-}
-function extractJson(data) {
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const raw = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/, "");
-  return JSON.parse(raw);
-}
-async function callGemini(model, key, prompt, parentSignal) {
-  const local = new AbortController();
-  const abort = () => local.abort();
-  parentSignal.addEventListener("abort", abort, { once: true });
-  const timer = setTimeout(() => local.abort(), MODEL_TIMEOUT);
-  try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      signal: local.signal,
-      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 16384 } })
-    });
-    if (!r.ok) throw new Error(`HTTP ${r.status}`);
-    const data = await r.json();
-    onlineState[model === ASSET_MODEL ? "carbon" : "helium"].gen = "ok";
-    return extractJson(data);
-  } finally { clearTimeout(timer); parentSignal.removeEventListener("abort", abort); }
-}
+/* ---------- Kurallar ve çizim ---------- */
 
-/* ---------- Doğrulama və rəsm ---------- */
-function cleanShape(raw, local) {
-  if (!isObject(raw)) return null;
-  const pos = (v, def) => local ? num(v, -350, 350, def) : num(v, -0.3, 1.3, def);
-  const dim = (v, def) => local ? num(v, 1, 600, def) : num(v, 0.002, 1.6, def);
-  const type = SHAPES.includes(raw.type) ? raw.type : "rect";
-  return {
-    type, x: pos(raw.x, local ? 0 : 0.5), y: pos(raw.y, local ? -30 : 0.6),
-    x2: pos(raw.x2, 0.6), y2: pos(raw.y2, 0.6), w: dim(raw.w, local ? 60 : 0.12), h: dim(raw.h, local ? 60 : 0.08),
-    r: num(raw.r, 1, 500, 30), width: num(raw.width, 1, 40, 6), size: num(raw.size, 16, 130, 44),
-    text: str(raw.text, 40), color: color(raw.color, "#8892aa"),
-    points: list(raw.points, 16).filter(Array.isArray).map(p => [pos(p[0], 0), pos(p[1], 0)])
-  };
-}
-function cleanObject(raw) {
-  if (!isObject(raw)) return null;
-  const name = str(raw.name, 30) || "obyekt";
-  const parts = list(raw.parts, 20).map(p => cleanShape(p, true)).filter(Boolean);
-  return { name, parts: parts.length ? parts : [cleanShape({ type: "rect", x: 0, y: -45, w: 90, h: 90, color: "#5b648a" }, true)], x: num(raw.x, 0.02, 0.98, 0.5), y: num(raw.y, 0.1, 0.85, 0.7), scale: num(raw.scale, 0.3, 2.5, 1), motion: oneOf(raw.motion, MOTIONS, "none"), moveX: num(raw.moveX, -0.4, 0.4, 0) };
-}
-function cleanLayer(raw) {
-  if (!isObject(raw)) return null;
-  return { depth: num(raw.depth, 0, 1, 0.5), front: raw.front === true, items: list(Array.isArray(raw.items) ? raw.items : [raw], 16).map(p => cleanShape(p, false)).filter(Boolean) };
-}
-function cleanCharacter(raw) {
-  if (!isObject(raw)) return null;
-  return {
-    x: num(raw.x, 0.06, 0.94, 0.5), y: num(raw.y, 0.45, 0.85, 0.72), size: num(raw.size, 0.4, 1.8, 1),
-    facing: raw.facing === "left" ? "left" : "right", pose: oneOf(raw.pose, POSES, "idle"),
-    moveX: num(raw.moveX, -0.4, 0.4, 0), moveY: num(raw.moveY, -0.2, 0.2, 0),
-    color: color(raw.color, "#7c5cff"), skin: color(raw.skin, "#f7d35c"),
-    hair: oneOf(raw.hair, ["short","long","spiky","curly","none"], "short"), hairColor: color(raw.hairColor, "#38251c"),
-    hat: oneOf(raw.hat, ["none","cap","beanie","crown"], "none"), hatColor: color(raw.hatColor, "#333333"),
-    clothing: oneOf(raw.clothing, ["jacket","shirt","hoodie","suit","coat"], "jacket"), clothingColor: color(raw.clothingColor, raw.color || "#3267aa")
-  };
-}
-function cleanScene(raw, index, count) {
-  const bg = isObject(raw.bg) ? raw.bg : {};
-  const cam = isObject(raw.camera) ? raw.camera : {};
-  const sky = list(bg.sky, 3).map(c => color(c, "")).filter(Boolean);
-  const safeSky = sky.length ? sky : ["#17213c", "#52617c"];
-  return {
-    phase: structure(count)[index], tag: str(raw.tag, 30), duration: sceneSeconds(count),
-    text: str(raw.text, 160) || "Səhnə", subtitleColor: color(raw.subtitleColor, "#ffffff"),
-    transition: oneOf(raw.transition, Object.keys(TRANSITIONS), "sert"), sfx: oneOf(raw.sfx, SFX, "yok"),
-    bg: { style: oneOf(bg.style, STYLES, "gradient"), sky: safeSky, horizon: num(bg.horizon, 0.5, 0.85, 0.68), ground: color(bg.ground, safeSky[safeSky.length - 1]) },
-    camera: { zoom: num(cam.zoom, 1, 1.6, 1), x: num(cam.x, -0.12, 0.12, 0), y: num(cam.y, -0.1, 0.1, 0), pan: num(cam.pan, -0.12, 0.12, 0), shake: num(cam.shake, 0, 1, 0) },
-    layers: list(raw.layers, 6).map(cleanLayer).filter(Boolean),
-    characters: list(raw.characters, 5).map(cleanCharacter).filter(Boolean),
-    objects: list(raw.objects, 10).map(cleanObject).filter(Boolean)
-  };
-}
-function buildScenes() {
-  if (!draft) { scenes = []; return; }
-  const n = draft.base.length, slot = sceneSeconds(n);
-  scenes = draft.base.map((source, i) => {
-    const s = JSON.parse(JSON.stringify(source));
-    s.duration = has("kisa") ? Math.floor(slot * 75) / 100 : slot;
-    if (i === 0 && has("kanca") && draft.hook) s.text = draft.hook + " " + s.text;
-    if (i === n - 1 && has("cta") && draft.cta) s.text += " " + draft.cta;
-    if (has("yakin")) s.camera.zoom = 1.4;
-    if (has("genis")) s.camera.zoom = 1;
-    if (has("sert")) s.transition = "sert";
-    if (has("yumusak")) s.transition = "yumusak";
-    s.subtitle = has("yazisiz") ? "yok" : has("altyazi") ? "büyük" : "normal";
-    if (has("sfx") && s.sfx === "yok") s.sfx = s.phase === "kirilma" ? "darbe" : "bip";
-    if (has("sessiz")) s.sfx = "yok";
+function buildScenes(){
+  if(!draft){scenes=[];return;}
+  const n=draft.base.length,range=limits(n);
+  scenes=draft.base.map((src,i)=>{
+    const s=JSON.parse(JSON.stringify(src));
+    s.duration=Math.floor(clamp(has("kisa")?range.min:has("uzun")?range.max:s.duration,range.min,range.max)*10)/10;
+    if(i===0&&has("kanca")&&draft.hook)s.text=draft.hook+" "+s.text;
+    if(i===n-1&&has("cta")&&draft.cta)s.text+=" "+draft.cta;
+    if(has("yakin"))s.camera.zoom=1.4;if(has("genis"))s.camera.zoom=1;
+    if(has("sert"))s.transition="sert";if(has("yumusak"))s.transition="yumusak";
+    s.subtitle=has("yazisiz")?"yok":has("altyazi")?"büyük":"normal";
+    if(has("sfx")&&s.sfx==="yok")s.sfx=s.phase==="kirilma"?"darbe":"bip";
+    if(has("sessiz"))s.sfx="yok";
     return s;
   });
 }
-
-function resizeCanvas() {
-  const short = Number($("quality").value), long = short * 16 / 9, vertical = $("format").value === "dikey";
-  canvas.width = vertical ? short : long; canvas.height = vertical ? long : short;
-}
-function setup() { const k = Math.min(canvas.width, canvas.height) / 720; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; return { W: canvas.width / k, H: canvas.height / k }; }
-function palette() { return darkQuery.matches ? { bg: "#141624", text: "#eef0f7", muted: "#a2a9c0", acc: "#7c5cff", acc2: "#22d3ee" } : { bg: "#f8f9fd", text: "#1c1e2b", muted: "#5c6278", acc: "#6244e8", acc2: "#0b7285" }; }
-function rect(x, y, w, h, fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
-function oval(x, y, rx, ry, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
-function plain(text, x, y, size, fill) { ctx.font = "800 " + size + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = fill; ctx.fillText(text, x, y); }
-function label(text, x, y, size, fill) { ctx.font = "900 " + size + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = size / 6; ctx.strokeStyle = "#000"; ctx.strokeText(text, x, y); ctx.fillStyle = fill; ctx.fillText(text, x, y); }
-
-function drawCharacter(c, W, H, t, progress) {
-  const swing = Math.sin(t * 9), jump = c.pose === "jump" ? -Math.abs(Math.sin(t * 5)) * 45 : 0;
-  ctx.save(); ctx.translate((c.x + c.moveX * progress) * W, (c.y + c.moveY * progress) * H + jump); ctx.scale(c.size * (c.facing === "left" ? -1 : 1), c.size);
-  const limb = (x, y, angle, w, h, fill) => { ctx.save(); ctx.translate(x, y); ctx.rotate(angle); rect(-w / 2, 0, w, h, fill); ctx.restore(); };
-  let legL = 0, legR = 0, armL = 0.12, armR = -0.12;
-  if (c.pose === "run") { legL = swing * 0.6; legR = -legL; armL = -swing * 0.8; armR = swing * 0.8; }
-  if (c.pose === "wave") armR = -2.5 + swing * 0.3;
-  if (c.pose === "point") armR = -1.5;
-  if (c.pose === "scared") { armL = 2.6; armR = -2.6; }
-  limb(-18, -68, legL, 28, 68, "#263047"); limb(18, -68, legR, 28, 68, "#263047");
-  rect(-40, -142, 80, 76, c.clothingColor || c.color);
-  limb(-51, -138, armL, 22, 68, c.skin); limb(51, -138, armR, 22, 68, c.skin);
-  rect(-31, -200, 62, 56, c.skin);
-  if (c.hair === "long") { rect(-35, -202, 12, 58, c.hairColor); rect(23, -202, 12, 58, c.hairColor); rect(-34, -210, 68, 17, c.hairColor); }
-  else if (c.hair !== "none") rect(-34, -211, 68, 16, c.hairColor);
-  if (c.hat === "cap") { rect(-37, -222, 74, 12, c.hatColor); rect(8, -215, 40, 7, c.hatColor); }
-  rect(-13, -184, 8, 8, "#111"); rect(13, -184, 8, 8, "#111");
+function resizeCanvas(){const s=Number($("quality").value),l=s*16/9,v=$("format").value==="dikey";canvas.width=v?s:l;canvas.height=v?l:s;}
+function setup(){const k=Math.min(canvas.width,canvas.height)/720;ctx.setTransform(k,0,0,k,0,0);ctx.globalAlpha=1;return{W:canvas.width/k,H:canvas.height/k};}
+function palette(){return darkQuery.matches?{bg:"#141624",text:"#eef0f7",muted:"#a2a9c0",acc:"#7c5cff",acc2:"#22d3ee"}:{bg:"#f8f9fd",text:"#1c1e2b",muted:"#5c6278",acc:"#6244e8",acc2:"#0b7285"};}
+function rect(x,y,w,h,f){ctx.fillStyle=f;ctx.fillRect(x,y,w,h);}
+function oval(x,y,rx,ry,f){ctx.fillStyle=f;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
+function plain(t,x,y,sz,f){ctx.font="800 "+sz+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=f;ctx.fillText(t,x,y);}
+function label(t,x,y,sz,f){ctx.font="900 "+sz+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=sz/6;ctx.strokeStyle="#000";ctx.strokeText(t,x,y);ctx.fillStyle=f;ctx.fillText(t,x,y);}
+function drawCharacter(c,W,H,t,p){
+  const swing=Math.sin(t*9), jump=c.pose==="jump"?-Math.abs(Math.sin(t*5))*45:0;
+  ctx.save();ctx.translate((c.x+c.moveX*p)*W,(c.y+c.moveY*p)*H+jump);ctx.scale(c.size*(c.facing==="left"?-1:1),c.size);
+  rect(-32,-68,24,68,"#263047");rect(8,-68,24,68,"#263047");
+  rect(-40,-142,80,76,c.color);rect(-31,-200,62,56,c.skin);
+  rect(-13,-184,8,8,"#111");rect(13,-184,8,8,"#111");
+  if(c.pose==="wave")rect(36,-215,18,52,c.skin);
   ctx.restore();
 }
+function drawScene(index,t){
+  const s=scenes[index];
+  if(!s){const{W,H}=setup(),th=palette();rect(0,0,W,H,th.bg);plain(notice||"Ayh AI Studio",W/2,H/2,42,th.acc2);return;}
+  const{W,H}=setup(),v=H>W,p=clamp(t/s.duration,0,1);
+  const g=ctx.createLinearGradient(0,0,0,H*s.bg.horizon);
+  s.bg.sky.forEach((c,i)=>g.addColorStop(i/Math.max(1,s.bg.sky.length-1),c));
+  rect(0,0,W,H,g);rect(-W,H*s.bg.horizon,W*3,H,s.bg.ground);
+  s.characters.forEach(c=>drawCharacter(c,W,H,t,p));
+  if(draft.header)label(draft.header,W/2,H*0.08,34,"#fff");
+  if(s.subtitle!=="yok"){rect(30,H*(v?0.78:0.8),W-60,104,"#000000a6");label(s.text,W/2,H*(v?0.84:0.86),s.subtitle==="büyük"?42:32,s.subtitleColor);}
+}
 
-function drawScene(index, t) {
-  const s = scenes[index];
-  if (!s) {
-    const { W, H } = setup(), theme = palette();
-    rect(0, 0, W, H, theme.bg);
-    plain(notice || "Ayh AI Studio", W / 2, H / 2, 40, theme.acc2);
-    return;
+/* Yükleme ekranında dönen halka + insan/model önizlemesi */
+function startLoading(){
+  const start=performance.now();
+  const tick=()=>{
+    const t=(performance.now()-start)/1000,{W,H}=setup(),th=palette();
+    rect(0,0,W,H,th.bg);
+    const cx=W/2, cy=H*0.26;
+    ctx.strokeStyle=th.acc2;ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,52,t*2.2,t*2.2+Math.PI*1.4);ctx.stroke();
+    plain("Model önizlemesi · "+Math.floor(t)+" sn",cx,cy+86,28,th.text);
+    drawCharacter({x:0.34,y:0.74,size:1,facing:"right",pose:"wave",moveX:0.04,moveY:0,color:"#7c5cff",skin:"#f7d35c"},W,H,t,(t%2)/2);
+    drawCharacter({x:0.66,y:0.74,size:1,facing:"left",pose:"idle",moveX:-0.04,moveY:0,color:"#22d3ee",skin:"#f7d35c"},W,H,t,(t%2)/2);
+    loadingFrame=requestAnimationFrame(tick);
+  };tick();
+}
+function stopLoading(){cancelAnimationFrame(loadingFrame);loadingFrame=0;}
+
+function pickMime(){
+  if(!window.MediaRecorder||!canvas.captureStream||!MediaRecorder.isTypeSupported)return"";
+  return["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm","video/mp4"].find(t=>MediaRecorder.isTypeSupported(t))||"";
+}
+const mime=pickMime();
+
+function setBusy(state){
+  const busy=state!=="";
+  $("settings").disabled=busy;$("play").disabled=busy||!scenes.length;$("record").disabled=busy||!scenes.length||!mime;
+  $("cancel").hidden=!busy;$("reset").disabled=busy;$("copy").disabled=busy;$("json").disabled=busy;
+}
+function highlight(i){[...$("timeline").children].forEach((b,idx)=>b.classList.toggle("active",idx===i));[...$("scenes").children].forEach((c,idx)=>c.classList.toggle("active",idx===i));}
+function run(recording){
+  if(!scenes.length||session||request)return;
+  const cur={recording,recorder:null,stream:null,cancelled:false,raf:0,last:-1};
+  if(recording){
+    try{
+      const chunks=[];cur.stream=canvas.captureStream(30);
+      const rec=new MediaRecorder(cur.stream,{mimeType:mime,videoBitsPerSecond:$("quality").value==="1080"?8000000:4000000});
+      rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+      rec.onstop=()=>{cur.stream.getTracks().forEach(tr=>tr.stop());if(!cur.cancelled&&chunks.length){if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||mime}));const a=$("download");a.href=videoUrl;a.download="kasaba-hikayesi.webm";a.hidden=false;$("status").textContent="Video hazır.";}};
+      rec.start(500);cur.recorder=rec;$("download").hidden=true;
+    }catch(e){toast("Kayıt başlatılamadı.");return;}
   }
-  const { W, H } = setup(), vertical = H > W, progress = clamp(t / s.duration, 0, 1);
-  const grad = ctx.createLinearGradient(0, 0, 0, H * s.bg.horizon);
-  s.bg.sky.forEach((c, i) => grad.addColorStop(i / Math.max(1, s.bg.sky.length - 1), c));
-  rect(0, 0, W, H, grad);
-  rect(-W, H * s.bg.horizon, W * 3, H, s.bg.ground);
-  s.objects.forEach(o => {
-    ctx.save(); ctx.translate((o.x + o.moveX * progress) * W, o.y * H);
-    o.parts.forEach(p => { if (p.type === "circle") oval(p.x, p.y, p.r, p.r, p.color); else rect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, p.color); });
-    ctx.restore();
-  });
-  s.characters.forEach(c => drawCharacter(c, W, H, t, progress));
-  if (draft.header) label(draft.header, W / 2, H * 0.08, 34, "#fff");
-  if (s.subtitle !== "yok") {
-    rect(30, H * (vertical ? 0.78 : 0.8), W - 60, 110, "#000000a6");
-    label(s.text, W / 2, H * (vertical ? 0.84 : 0.86), 32, s.subtitleColor);
+  session=cur;setBusy("running");
+  const total=totalTime(),start=performance.now();
+  function tick(){
+    if(session!==cur)return;
+    const passed=(performance.now()-start)/1000;let idx=0,before=0;
+    while(idx<scenes.length-1&&passed>=before+scenes[idx].duration){before+=scenes[idx].duration;idx++;}
+    if(idx!==cur.last){cur.last=idx;frame=idx;highlight(idx);}
+    drawScene(idx,Math.min(passed-before,scenes[idx].duration));
+    const r=Math.min(passed/total,1);$("progress").value=r;
+    if(r>=1){session=null;cancelAnimationFrame(cur.raf);if(cur.recorder&&cur.recorder.state!=="inactive")cur.recorder.stop();setBusy("");$("status").textContent="Bitti.";return;}
+    cur.raf=requestAnimationFrame(tick);
+  }tick();
+}
+
+function renderTags(){const b=$("tags");b.replaceChildren();if(!memory.length){b.append(el("span","Henüz kural yok.","muted"));return;}memory.forEach(id=>{const t=el("button",RULES[id].label+" ✕","tag");t.onclick=()=>{memory=memory.filter(x=>x!==id);write(STORE.rules,JSON.stringify(memory));refresh();};b.append(t);});}
+function learn(id){if(has(id))return;const g=RULES[id].group;if(g)memory=memory.filter(x=>RULES[x].group!==g);memory.push(id);write(STORE.rules,JSON.stringify(memory));refresh();}
+function renderScenes(){
+  const b=$("scenes");b.replaceChildren();
+  scenes.forEach((s,i)=>{
+    const c=el("article","","scene");c.append(el("h3",`${i+1}. ${PHASES[s.phase]}`),el("p",s.text));
+    const row=el("div","","learn"),sel=el("select");Object.entries(RULES).forEach(([id,r])=>sel.add(new Option(r.label,id)));sel.value=SUGGESTED[s.phase];
+    const btn=el("button","Bunu Öğren");btn.onclick=()=>learn(sel.value);row.append(sel,btn);c.append(row);b.append(c);
+  });$("sceneCard").hidden=!scenes.length;
+}
+function renderTimeline(){const tl=$("timeline");tl.replaceChildren();scenes.forEach((s,i)=>{const b=el("button",String(i+1),"block");b.style.flexGrow=s.duration;b.onclick=()=>{frame=i;drawScene(i,s.duration/2);highlight(i);};tl.append(b);});}
+function refresh(){buildScenes();renderTags();renderScenes();renderTimeline();setBusy("");if(scenes.length){drawScene(frame,scenes[frame].duration/2);highlight(frame);$("status").textContent=scenes.length+" sahne · "+totalTime().toFixed(1)+" sn";}else{drawScene(0,0);$("status").textContent=notice?UNAVAILABLE+(errorDetail?" ("+errorDetail+")":""):"Önce sahne üret.";}}
+
+async function generate(){
+  if(request||session)return;
+  const topic=$("topic").value.trim();if(!topic){toast("Önce kasabada ne olduğunu yaz.");return;}
+  const key=$("apiKey").value.trim();if(!key){notice=UNAVAILABLE;errorDetail="API anahtarı yok";refresh();return;}
+  if(adminData().lock===true){notice=UNAVAILABLE;errorDetail="bu cihazda kilitli";refresh();return;}
+  const seed=clamp(Math.floor(Number($("seed").value))||1,1,999999);
+  const c=new AbortController();request=c;draft=null;notice="";errorDetail="";frame=0;refresh();
+  setBusy("loading");$("status").textContent="Gemini sahneleri hazırlıyor...";
+  canvas.scrollIntoView({behavior:scrollBehavior(),block:"center"});startLoading();
+  try{
+    draft=await requestStory(key,topic,$("tempo").value,Number($("count").value),seed,c.signal);
+    stopLoading();request=null;refresh();
+  }catch(e){
+    stopLoading();request=null;notice=UNAVAILABLE;errorDetail=e.name==="AbortError"?"iptal edildi":e.message;refresh();toast(UNAVAILABLE);
   }
 }
 
-/* Yükləmə ekranında fırlanan dairə + insan/model önizləməsi */
-function startLoading(topic, count) {
-  const base = fallbackAssetsFromPlan(localFallbackPlan(topic, count), 1)[0];
-  loadingPreview = { topic, count, chars: base.characters, objects: base.objects };
-  const start = performance.now();
-  const tick = () => {
-    const t = (performance.now() - start) / 1000, { W, H } = setup(), theme = palette();
-    rect(0, 0, W, H, theme.bg);
-    const cx = W / 2, cy = H * 0.25;
-    ctx.strokeStyle = theme.acc2; ctx.lineWidth = 8; ctx.beginPath();
-    ctx.arc(cx, cy, 48, t * 2.4, t * 2.4 + Math.PI * 1.4); ctx.stroke();
-    plain(`Model önizləməsi · ${Math.floor(t)} sn`, cx, cy + 82, 26, theme.text);
-    rect(40, H * 0.62, W - 80, 12, theme.line);
-    loadingPreview.chars.forEach(c => drawCharacter(c, W, H * 0.92, t, (t % 2) / 2));
-    plain("İnsan modelləri və səhnə hazırlanır...", cx, H * 0.88, 22, theme.muted);
-    loadingFrame = requestAnimationFrame(tick);
-  };
-  tick();
-}
-function stopLoading() { cancelAnimationFrame(loadingFrame); loadingFrame = 0; }
-
-async function generate() {
-  if (request || session) return;
-  const topic = $("topic").value.trim();
-  if (!topic) { toast("Əvvəl mövzu yaz."); return; }
-  const cfg = aiConfig();
-  if (cfg.lock) { toast("AI çağrıları Admin paneldə kilidlidir."); return; }
-  const key = $("apiKey").value.trim();
-  const count = Number($("count").value);
-  const controller = new AbortController(); request = controller;
-  setBusy("loading");
-  startLoading(topic, count);
-
-  let planData = null, planModelUsed = "yerel-ehtiyat", assetScenes = null, usedFallback = true;
-
-  const canHelium = key && !cfg.stopHelium && Date.now() >= heliumCooldownUntil;
-  const canCarbon = key && !cfg.stopCarbon && Date.now() >= carbonCooldownUntil;
-
-  if (canHelium) {
-    setModelStatus(ANIM_MODEL, "checking");
-    $("status").textContent = "1/2: Helium plan yazır...";
-    try {
-      const r = await callGemini(ANIM_MODEL, key, planPrompt(topic, count), controller.signal);
-      if (Array.isArray(r?.scenes) && r.scenes.length >= count) { planData = r; planModelUsed = ANIM_MODEL; setModelStatus(ANIM_MODEL, "success"); }
-    } catch (e) {
-      if (String(e.message).includes("429")) heliumCooldownUntil = Date.now() + COOLDOWN_MS;
-      setModelStatus(ANIM_MODEL, "error", cfg.directTakeover ? "429·Devir" : "429");
-    }
-  } else {
-    setModelStatus(ANIM_MODEL, "error", cfg.stopHelium ? "Dayanıb" : "429");
-  }
-
-  if (canCarbon) {
-    setModelStatus(ASSET_MODEL, "checking");
-    $("status").textContent = planData ? "2/2: Carbon obyektləri çəkir..." : "Helium aktiv deyil; Carbon birbaşa işi özü aparır...";
-    try {
-      const r = await callGemini(ASSET_MODEL, key, planData ? carbonAssetPrompt(topic, planData) : planPrompt(topic, count), controller.signal);
-      if (Array.isArray(r?.scenes) && r.scenes.length >= count) {
-        if (!planData) { planData = r; planModelUsed = ASSET_MODEL; }
-        assetScenes = r.scenes.slice(0, count);
-        usedFallback = false;
-        setModelStatus(ASSET_MODEL, "success");
-      }
-    } catch (e) {
-      if (String(e.message).includes("429")) carbonCooldownUntil = Date.now() + COOLDOWN_MS;
-      setModelStatus(ASSET_MODEL, "error", "429");
-    }
-  } else {
-    setModelStatus(ASSET_MODEL, "error", cfg.stopCarbon ? "Dayanıb" : "429");
-  }
-
-  if (!planData) planData = localFallbackPlan(topic, count);
-  if (!assetScenes) assetScenes = fallbackAssetsFromPlan(planData, count);
-
-  const assetModelUsed = usedFallback ? planModelUsed : ASSET_MODEL;
-  lastPipelineInfo = { plan: planModelUsed, varlik: assetModelUsed, fallback: usedFallback };
-  draft = {
-    topic, count, header: str(planData.header, 45), hook: str(planData.hook, 80), cta: str(planData.cta, 80),
-    base: planData.scenes.slice(0, count).map((ps, i) => cleanScene({ ...ps, ...(assetScenes[i] || {}) }, i, count))
-  };
-
-  stopLoading(); request = null;
-  refresh();
-  $("status").textContent = `Plan: ${planModelUsed} · Varlıq: ${assetModelUsed} · ${scenes.length} səhnə`;
-  renderOnlineAdmin();
+let attempts=0,blockedUntil=0;
+function adminData(){try{return JSON.parse(read(STORE.admin))||{}}catch(e){return{}}}
+async function pinHash(pin){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ayh:"+pin));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+function openAdmin(){$("admin").hidden=false;$("adminLogin").hidden=false;$("adminPanel").hidden=true;$("pinLabel").textContent=adminData().pin?"PIN":"Yeni PIN belirle (4-8 rakam)";$("admin").scrollIntoView({behavior:scrollBehavior()});}
+async function unlockAdmin(){
+  const pin=$("pin").value;
+  if(Date.now()<blockedUntil){toast("30 saniye bekle.");return;}
+  if(!/^\d{4,8}$/.test(pin)){toast("PIN 4-8 rakam olmalı.");return;}
+  const d=adminData(),h=await pinHash(pin);
+  if(!d.pin){d.pin=h;write(STORE.admin,JSON.stringify(d));}else if(d.pin!==h){if(++attempts>=5){attempts=0;blockedUntil=Date.now()+30000;}toast("Yanlış PIN.");return;}
+  attempts=0;$("pin").value="";$("lockAI").checked=d.lock===true;$("notes").value=d.notes||"";
+  $("adminLogin").hidden=true;$("adminPanel").hidden=false;
 }
 
-function setBusy(state) {
-  const busy = state !== "";
-  $("settings").disabled = busy; $("play").disabled = busy || !scenes.length;
-  $("cancel").hidden = !busy; $("reset").disabled = busy; $("copy").disabled = busy; $("json").disabled = busy;
-}
-function highlight(index) {
-  [...$("timeline").children].forEach((b, i) => b.classList.toggle("active", i === index));
-  [...$("scenes").children].forEach((c, i) => c.classList.toggle("active", i === index));
-}
-function run(recording) {
-  if (!scenes.length || session || request) return;
-  const current = { recording, cancelled: false, raf: 0, last: -1 };
-  session = current; setBusy("running");
-  const total = totalTime(), start = performance.now();
-  function tick() {
-    if (session !== current) return;
-    const passed = Math.max(0, (performance.now() - start) / 1000);
-    let idx = 0, before = 0;
-    while (idx < scenes.length - 1 && passed >= before + scenes[idx].duration) { before += scenes[idx].duration; idx++; }
-    if (idx !== current.last) { current.last = idx; frame = idx; highlight(idx); }
-    drawScene(idx, Math.min(passed - before, scenes[idx].duration));
-    const ratio = Math.min(passed / total, 1); $("progress").value = ratio;
-    if (ratio >= 1) { finish(current); return; }
-    current.raf = requestAnimationFrame(tick);
-  }
-  tick();
-}
-function finish(current) {
-  if (session !== current) return; session = null; cancelAnimationFrame(current.raf); setBusy("");
-  $("status").textContent = current.cancelled ? "Dayandırıldı." : "Bitdi.";
-}
-function renderTags() {
-  const box = $("tags"); box.replaceChildren();
-  if (!memory.length) { box.append(el("span", "Hələ qayda yoxdur.", "muted")); return; }
-  memory.forEach(id => { const b = el("button", RULES[id].label + " ✕", "tag"); b.onclick = () => { memory = memory.filter(x => x !== id); write(STORE.rules, JSON.stringify(memory)); refresh(); }; box.append(b); });
-}
-function learn(id) {
-  if (has(id)) return;
-  const g = RULES[id].group; if (g) memory = memory.filter(x => RULES[x].group !== g);
-  memory.push(id); write(STORE.rules, JSON.stringify(memory)); refresh();
-}
-function renderScenes() {
-  const box = $("scenes"); box.replaceChildren();
-  scenes.forEach((s, i) => {
-    const card = el("article", "", "scene");
-    card.append(el("h3", `${i + 1}. ${PHASES[s.phase]}`), el("p", s.text));
-    const row = el("div", "", "learn"), sel = el("select");
-    Object.entries(RULES).forEach(([id, r]) => sel.add(new Option(r.label, id)));
-    sel.value = SUGGESTED[s.phase];
-    const btn = el("button", "Bunu Öyrən"); btn.onclick = () => learn(sel.value);
-    row.append(sel, btn); card.append(row); box.append(card);
-  });
-  $("sceneCard").hidden = !scenes.length;
-}
-function renderTimeline() {
-  const tl = $("timeline"); tl.replaceChildren();
-  scenes.forEach((s, i) => { const b = el("button", String(i + 1), "block"); b.style.flexGrow = s.duration; b.onclick = () => { frame = i; drawScene(i, s.duration / 2); highlight(i); }; tl.append(b); });
-}
-function refresh() { buildScenes(); renderTags(); renderScenes(); renderTimeline(); setBusy(""); if (scenes.length) { drawScene(frame, scenes[frame].duration / 2); highlight(frame); } else drawScene(0, 0); }
-
-let attempts = 0, blockedUntil = 0;
-async function pinHash(pin) {
-  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ayh:" + pin));
-  return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
-}
-function openAdmin() { $("admin").hidden = false; $("adminLogin").hidden = false; $("adminPanel").hidden = true; $("pinLabel").textContent = adminData().pin ? "PIN" : "Yeni PIN (4-8 rəqəm)"; }
-async function unlockAdmin() {
-  const pin = $("pin").value;
-  if (Date.now() < blockedUntil) { toast("30 san gözlə."); return; }
-  if (!/^\d{4,8}$/.test(pin)) { toast("4-8 rəqəm yaz."); return; }
-  const d = adminData(), h = await pinHash(pin);
-  if (!d.pin) { d.pin = h; write(STORE.admin, JSON.stringify(d)); }
-  else if (d.pin !== h) { if (++attempts >= 5) { attempts = 0; blockedUntil = Date.now() + 30000; } toast("Səhv PIN."); return; }
-  attempts = 0; $("pin").value = "";
-  $("stopHelium").checked = d.stopHelium === true;
-  $("stopCarbon").checked = d.stopCarbon === true;
-  $("directTakeover").checked = d.directTakeover !== false;
-  $("lockAI").checked = d.lock === true;
-  $("notes").value = d.notes || "";
-  $("adminLogin").hidden = true; $("adminPanel").hidden = false;
-  renderOnlineAdmin();
-}
-
-$("generate").onclick = generate;
-$("format").onchange = $("quality").onchange = () => { resizeCanvas(); refresh(); };
-$("play").onclick = () => run(false);
-$("cancel").onclick = () => { if (request) request.abort(); else if (session) { session.cancelled = true; finish(session); } };
-$("reset").onclick = () => { memory = []; remove(STORE.rules); refresh(); };
-$("apiKey").oninput = scheduleApiCheck;
-$("clearKey").onclick = () => { cancelApiCheck(); cancelModelChecks(); $("apiKey").value = ""; remove(STORE.key); setApiStatus("idle"); resetModelStatuses(); };
-$("copy").onclick = async () => { if (scenes.length) { await navigator.clipboard.writeText(scenes.map((s, i) => `Səhnə ${i + 1}: ${s.text}`).join("\n")); toast("Kopyalandı."); } };
-$("json").onclick = () => {
-  if (!scenes.length) return;
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ olay: draft.topic, modelBilgisi: lastPipelineInfo, sahneler: scenes }, null, 2)], { type: "application/json" }));
-  const a = el("a"); a.href = url; a.download = "kasaba-sahneleri.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+$("generate").onclick=generate;
+$("dice").onclick=()=>$("seed").value=1+Math.floor(Math.random()*999999);
+$("format").onchange=$("quality").onchange=()=>{resizeCanvas();refresh();};
+$("play").onclick=()=>run(false);
+$("record").onclick=()=>run(true);
+$("cancel").onclick=()=>{if(request)request.abort();else if(session){session.cancelled=true;if(session.recorder&&session.recorder.state!=="inactive")session.recorder.stop();session=null;setBusy("");}};
+$("reset").onclick=()=>{memory=[];remove(STORE.rules);refresh();};
+$("apiKey").oninput=scheduleApiCheck;
+$("clearKey").onclick=()=>{cancelApiCheck();if(request)request.abort();$("apiKey").value="";remove(STORE.key);setApiStatus("idle");};
+$("copy").onclick=async()=>{if(scenes.length){await navigator.clipboard.writeText(scenes.map((s,i)=>`Sahne ${i+1}: ${s.text}`).join("\n"));toast("Kopyalandı.");}};
+$("json").onclick=()=>{if(!scenes.length)return;const u=URL.createObjectURL(new Blob([JSON.stringify({olay:draft.topic,model:DEFAULT_MODEL,sahneler:scenes},null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="kasaba-sahneleri.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
+let taps=0,tapTimer=0;$("title").onclick=()=>{clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;openAdmin();}};
+$("pinButton").onclick=unlockAdmin;
+$("liveCheck").onclick=async()=>{
+  const key=$("apiKey").value.trim();if(!key){toast("API anahtarı yok.");return;}
+  $("liveCheckText").textContent="Canlı durum: test ediliyor...";
+  try{
+    const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+DEFAULT_MODEL+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},body:JSON.stringify({contents:[{parts:[{text:"ok"}]}],generationConfig:{maxOutputTokens:8}})});
+    $("liveCheckText").textContent="Canlı durum: :generateContent HTTP "+r.status;
+  }catch(e){$("liveCheckText").textContent="Canlı durum: bağlantı hatası.";}
 };
-let taps = 0; $("title").onclick = () => { if (++taps >= 5) { taps = 0; openAdmin(); } };
-$("pinButton").onclick = unlockAdmin;
-$("probeOnline").onclick = probeLiveGeneration;
-$("clearCooldowns").onclick = () => { carbonCooldownUntil = 0; heliumCooldownUntil = 0; resetModelStatuses(); toast("Soyutma sıfırlandı."); };
-$("saveAdmin").onclick = () => {
-  const d = adminData();
-  d.stopHelium = $("stopHelium").checked; d.stopCarbon = $("stopCarbon").checked;
-  d.directTakeover = $("directTakeover").checked; d.lock = $("lockAI").checked; d.notes = $("notes").value;
-  write(STORE.admin, JSON.stringify(d)); resetModelStatuses(); toast("Yadda saxlanıldı.");
-};
-$("closeAdmin").onclick = () => { $("admin").hidden = true; };
-$("resetAdmin").onclick = () => { remove(STORE.admin); $("admin").hidden = true; resetModelStatuses(); };
+$("saveAdmin").onclick=()=>{const d=adminData();d.lock=$("lockAI").checked;d.notes=$("notes").value;write(STORE.admin,JSON.stringify(d));toast("Kaydedildi.");};
+$("closeAdmin").onclick=()=>$("admin").hidden=true;
+$("resetAdmin").onclick=()=>{remove(STORE.admin);$("admin").hidden=true;};
 
-for (let n = 4; n <= 30; n++) $("count").add(new Option(`${n} səhnə · ${sceneSeconds(n).toFixed(2)} san`, n, n === 6, n === 6));
-$("apiKey").value = read(STORE.key) || "";
-if ($("apiKey").value.trim()) scheduleApiCheck(); else { setApiStatus("idle"); resetModelStatuses(); }
-resizeCanvas(); refresh();
-if (new URLSearchParams(location.search).get("admin") === "1") openAdmin();
+if(!mime){$("support").textContent="Bu cihaz video kaydını desteklemiyor. Önizleme çalışır.";$("support").hidden=false;}
+$("apiKey").value=read(STORE.key)||"";
+if($("apiKey").value.trim())scheduleApiCheck();
+resizeCanvas();refresh();
+if(new URLSearchParams(location.search).get("admin")==="1")openAdmin();
 </script>
 </body>
 </html>
