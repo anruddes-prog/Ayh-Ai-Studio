@@ -12,14 +12,14 @@
   :root{
     color-scheme:light dark;
     --bg:#f4f5fb;--card:#ffffff;--field:#f8f9fd;--line:#dde0ee;--text:#1c1e2b;--muted:#5c6278;
-    --acc:#6244e8;--acc2:#0b7285;--danger:#c92a4a;--soft:rgba(98,68,232,.12);--shadow:0 6px 20px rgba(40,45,90,.08);
+    --acc:#6244e8;--acc2:#0b7285;--danger:#c92a4a;--ok:#16834b;--soft:rgba(98,68,232,.12);--shadow:0 6px 20px rgba(40,45,90,.08);
     --ease:cubic-bezier(.2,.8,.2,1);
     --theme:background-color .4s,color .4s,border-color .4s,box-shadow .25s;
   }
   @media (prefers-color-scheme:dark){
     :root{
       --bg:#12131f;--card:#1b1d2d;--field:#141624;--line:#2e3148;--text:#eef0f7;--muted:#a2a9c0;
-      --acc:#7c5cff;--acc2:#22d3ee;--danger:#ff6b81;--soft:rgba(124,92,255,.22);--shadow:0 8px 28px rgba(8,6,30,.35);
+      --acc:#7c5cff;--acc2:#22d3ee;--danger:#ff6b81;--ok:#22c55e;--soft:rgba(124,92,255,.22);--shadow:0 8px 28px rgba(8,6,30,.35);
     }
     body::before{opacity:1}
   }
@@ -34,9 +34,6 @@
   h3{font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
   .muted{color:var(--muted);font-size:.85rem;transition:color .4s}
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow);transition:var(--theme);animation:rise .45s var(--ease) backwards}
-  .card:nth-of-type(2){animation-delay:.06s}
-  .card:nth-of-type(3){animation-delay:.12s}
-  .card:nth-of-type(4){animation-delay:.18s}
   fieldset{border:0;min-width:0}
   label{display:block;font-size:.85rem;color:var(--muted)}
   input,textarea,select{width:100%;background:var(--field);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px;transition:var(--theme)}
@@ -50,77 +47,62 @@
   button:active:not(:disabled),.link:active{transform:scale(.96);box-shadow:0 0 0 4px var(--soft)}
   button:disabled{opacity:.45;cursor:not-allowed}
   .primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-  .primary:active:not(:disabled){box-shadow:0 0 18px var(--acc)}
-  @media (hover:hover){
-    button:hover:not(:disabled),.link:hover{border-color:var(--acc);filter:brightness(1.06)}
-    .scene:hover{border-color:var(--acc)}
-  }
-  .wide{width:100%}
   .danger{color:var(--danger);border-color:var(--danger)}
   .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;min-width:0}
 
   .api-key-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px}
   .api-key-field{min-width:0}
-  .api-status{min-height:42px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--muted);font-size:.82rem;font-weight:650;white-space:nowrap;transition:var(--theme)}
+  .api-status{min-height:42px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--muted);font-size:.82rem;font-weight:650;white-space:nowrap}
   .api-status[data-state="checking"]{color:var(--acc2);border-color:var(--acc2)}
-  .api-status[data-state="success"]{color:#16834b;border-color:#16834b;background:rgba(22,131,75,.08)}
+  .api-status[data-state="success"]{color:var(--ok);border-color:var(--ok);background:rgba(22,131,75,.08)}
   .api-status[data-state="error"]{color:var(--danger);border-color:var(--danger);background:rgba(201,42,74,.07)}
-  .api-status-icon{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:1rem;line-height:1}
   .api-spinner{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:apiSpin .7s linear infinite}
   @keyframes apiSpin{to{transform:rotate(360deg)}}
-  .api-status-detail{display:block;margin-top:6px;min-height:0;overflow-wrap:anywhere}
+  .api-status-detail{display:block;margin-top:6px;overflow-wrap:anywhere}
 
   #modelMatrix{display:flex;flex:1 1 260px;min-width:0;max-width:100%;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--line);border-radius:11px;background:var(--field)}
   .model-pill{display:flex;flex:1 1 145px;min-width:0;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:.72rem;line-height:1.35}
-  .model-pill .model-name{min-width:0;overflow-wrap:anywhere}
-  .model-pill .model-state{flex:0 0 auto;font-weight:750;color:var(--muted)}
-  .model-pill[data-state="checking"]{border-color:var(--acc2)}
-  .model-pill[data-state="checking"] .model-state{color:var(--acc2)}
-  .model-pill[data-state="success"]{border-color:#16834b;background:rgba(22,131,75,.07)}
-  .model-pill[data-state="success"] .model-state{color:#16834b}
-  .model-pill[data-state="error"]{border-color:var(--danger);background:rgba(201,42,74,.06)}
-  .model-pill[data-state="error"] .model-state{color:var(--danger)}
+  .model-pill[data-state="checking"]{border-color:var(--acc2);color:var(--acc2)}
+  .model-pill[data-state="success"]{border-color:var(--ok);background:rgba(22,131,75,.07);color:var(--ok)}
+  .model-pill[data-state="error"]{border-color:var(--danger);background:rgba(201,42,74,.06);color:var(--danger)}
+  .model-state{font-weight:750;flex:0 0 auto}
+
+  .admin-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--field)}
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+  .online-badge{display:inline-block;padding:2px 8px;border-radius:99px;font-size:.75rem;font-weight:700;border:1px solid var(--line)}
+  .online-badge[data-online="yes"]{color:var(--ok);border-color:var(--ok)}
+  .online-badge[data-online="partial"]{color:var(--acc2);border-color:var(--acc2)}
+  .online-badge[data-online="no"]{color:var(--danger);border-color:var(--danger)}
 
   @media(max-width:480px){
     body{padding:10px}
     .api-key-row{grid-template-columns:minmax(0,1fr);gap:7px}
-    .api-status{justify-content:flex-start;width:100%;min-height:38px}
-    #modelMatrix{flex-basis:100%;width:100%}
-    .model-pill{flex-basis:100%}
+    .api-status{justify-content:flex-start;width:100%}
+    #modelMatrix,.model-pill,.admin-grid{grid-template-columns:1fr;flex-basis:100%;width:100%}
   }
 
-  .tag{border-radius:99px;padding:5px 12px;min-height:36px;font-size:.85rem;border-color:var(--acc2);animation:pop .3s var(--ease) backwards}
-  .scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;transition:var(--theme),transform .25s var(--ease);animation:rise .4s var(--ease) backwards}
-  .scene.active{border-color:var(--acc2);box-shadow:0 0 18px var(--soft);transform:translateY(-2px)}
+  .tag{border-radius:99px;padding:5px 12px;min-height:36px;font-size:.85rem;border-color:var(--acc2)}
+  .scene{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px}
+  .scene.active{border-color:var(--acc2);box-shadow:0 0 18px var(--soft)}
   .scene p{margin:6px 0;overflow-wrap:anywhere}
   .learn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-  canvas{display:block;margin:0 auto;max-width:100%;max-height:70vh;width:auto;height:auto;border-radius:14px;background:var(--field);box-shadow:var(--shadow);touch-action:pan-y pinch-zoom;transition:var(--theme)}
+  canvas{display:block;margin:0 auto;max-width:100%;max-height:70vh;width:auto;height:auto;border-radius:14px;background:var(--field);box-shadow:var(--shadow);touch-action:pan-y pinch-zoom}
   progress{width:100%;height:10px;margin-top:10px;accent-color:var(--acc)}
   .timeline{display:flex;flex-wrap:wrap;gap:3px;margin-top:10px}
-  .block{flex-basis:0;min-width:28px;padding:8px 0;font-size:.75rem;border-radius:8px;animation:pop .3s var(--ease) backwards}
-  .block.active{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:0 0 14px var(--soft)}
+  .block{flex-basis:0;min-width:28px;padding:8px 0;font-size:.75rem;border-radius:8px}
+  .block.active{background:var(--acc);border-color:var(--acc);color:#fff}
   .warn{border-color:var(--danger);color:var(--danger)}
   .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,12px);background:var(--acc);color:#fff;padding:10px 16px;border-radius:12px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s var(--ease);width:max-content;max-width:90vw;z-index:5}
   .toast.show{opacity:1;transform:translate(-50%,0)}
-  .ripple{position:absolute;overflow:hidden;pointer-events:none;z-index:4}
-  .ripple span{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.55),rgba(124,92,255,.3) 60%,transparent 70%);transform:scale(0);animation:wave .5s ease-out forwards}
   [hidden]{display:none!important}
   @keyframes rise{from{opacity:0;transform:translateY(10px)}}
-  @keyframes pop{from{opacity:0;transform:scale(.85)}}
-  @keyframes wave{to{transform:scale(1);opacity:0}}
-  @media (prefers-reduced-motion:reduce){
-    *,*::before,*::after{animation:none!important;transition:none!important}
-    button:active:not(:disabled),.link:active,.scene.active{transform:none}
-    .toast,.toast.show{transform:translate(-50%,0)}
-    .ripple{display:none}
-  }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1 id="title">Ayh AI Studio</h1>
-    <p class="muted">Konunu yaz; önce Helium planlasın, 429'da Carbon devreye girsin.</p>
+    <p class="muted">Mövzunu yaz; Helium və Carbon dinamik bölüşdürsün, biri dayansa digəri dərhal davam etsin.</p>
   </header>
 
   <div class="card warn" id="support" role="alert" hidden></div>
@@ -129,89 +111,106 @@
     <h2>Gemini API</h2>
     <div class="api-key-row">
       <div class="api-key-field">
-        <label for="apiKey">Gemini API Key (sadece bu cihaz)</label>
+        <label for="apiKey">Gemini API Key (yalnız bu cihaz)</label>
         <input type="password" id="apiKey" autocomplete="off" spellcheck="false">
       </div>
       <div class="api-status" id="apiStatus" data-state="idle" role="status" aria-live="polite">
-        <span class="api-status-icon" id="apiStatusIcon">○</span>
-        <span id="apiStatusText">Bekleniyor</span>
+        <span id="apiStatusIcon">○</span>
+        <span id="apiStatusText">Gözlənilir</span>
       </div>
     </div>
     <p class="muted api-status-detail" id="apiStatusDetail"></p>
     <div class="row">
-      <button id="clearKey" class="danger">Temizle</button>
+      <button id="clearKey" class="danger">Təmizlə</button>
       <div id="modelMatrix" aria-live="polite" aria-label="Model durumları">
-        <div class="model-pill" id="carbonStatus" data-state="idle"><span class="model-name">Carbon (gemini-4-carbon)</span><span class="model-state">Bekleniyor</span></div>
-        <div class="model-pill" id="heliumStatus" data-state="idle"><span class="model-name">Helium (gemini-helium)</span><span class="model-state">Bekleniyor</span></div>
+        <div class="model-pill" id="carbonStatus" data-state="idle"><span class="model-name">Carbon (gemini-4-carbon)</span><span class="model-state">Gözlənilir</span></div>
+        <div class="model-pill" id="heliumStatus" data-state="idle"><span class="model-name">Helium (gemini-helium)</span><span class="model-state">Gözlənilir</span></div>
       </div>
     </div>
-    <p class="muted">Anahtar bu tarayıcıda saklanır ve yalnızca Google'a gönderilir.</p>
   </section>
 
   <section class="card">
     <fieldset id="settings">
-      <label for="topic">Kasabada ne oldu?</label>
-      <textarea id="topic" maxlength="200" placeholder="Örn: Gece kapının önünde duran ördek"></textarea>
+      <label for="topic">Qəsəbədə nə baş verdi?</label>
+      <textarea id="topic" maxlength="200" placeholder="Məs: Gecə fənərin altında dayanan sarı ördək və kilidli sandıq"></textarea>
       <div class="grid">
-        <label style="grid-column:1/-1">Sahne sayısı (her sahnenin süresi)
+        <label style="grid-column:1/-1">Səhnə sayı
           <select id="count"></select>
         </label>
         <label>Format
-          <select id="format"><option value="dikey">Dikey 9:16</option><option value="yatay">Yatay 16:9</option></select>
+          <select id="format"><option value="dikey">Şaquli 9:16</option><option value="yatay">Üfüqi 16:9</option></select>
         </label>
-        <label>Kalite (30 FPS)
-          <select id="quality"><option value="720">720p (hızlı)</option><option value="1080">1080p (yüksek)</option></select>
+        <label>Keyfiyyət (30 FPS)
+          <select id="quality"><option value="720">720p (sürətli)</option><option value="1080">1080p (yüksək)</option></select>
         </label>
       </div>
-      <button class="primary wide" id="generate">Sahneleri Üret</button>
+      <button class="primary wide" id="generate">Səhnələri Yarat</button>
     </fieldset>
   </section>
 
   <section class="card">
-    <h2>Öğrenilen kurallar</h2>
+    <h2>Öyrənilən qaydalar</h2>
     <div class="row" id="tags"></div>
-    <div class="row"><button class="danger" id="reset">Hafızayı Sıfırla</button></div>
+    <div class="row"><button class="danger" id="reset">Yaddaşı Sıfırla</button></div>
   </section>
 
   <section class="card">
-    <h2>Önizleme ve kayıt</h2>
+    <h2>Önizləmə və qeyd</h2>
     <canvas id="canvas" width="720" height="1280"></canvas>
     <progress id="progress" max="1" value="0"></progress>
-    <p class="muted" id="status" role="status">Önce sahne üret.</p>
+    <p class="muted" id="status" role="status">Əvvəl səhnə yarat.</p>
     <div class="row">
       <button id="play">▶ Oynat</button>
-      <button id="record" class="primary">● Videoyu Kaydet</button>
-      <button id="cancel" hidden>■ Durdur</button>
-      <a class="link primary" id="download" hidden>⬇ Videoyu İndir</a>
+      <button id="record" class="primary">● Videonu Yaz</button>
+      <button id="cancel" hidden>■ Saxla</button>
+      <a class="link primary" id="download" hidden>⬇ Videonu Yüklə</a>
     </div>
     <div class="timeline" id="timeline"></div>
   </section>
 
   <section class="card" id="sceneCard" hidden>
-    <h2>Sahneler</h2>
+    <h2>Səhnələr</h2>
     <div class="row">
       <button id="copy">Promptları Kopyala</button>
-      <button id="json">JSON İndir</button>
+      <button id="json">JSON Yüklə</button>
     </div>
     <div id="scenes"></div>
   </section>
 
   <section class="card" id="admin" hidden>
-    <h2>Admin (yalnızca bu tarayıcı)</h2>
-    <p class="muted">Bu gerçek bir güvenlik değildir. Kullanıcı takibi veya ban yapmaz.</p>
+    <h2>Admin — Süni Zəka İdarəetməsi</h2>
     <div id="adminLogin">
       <label for="pin" id="pinLabel">PIN</label>
       <input type="password" id="pin" inputmode="numeric" maxlength="8" autocomplete="off">
       <div class="row"><button id="pinButton" class="primary">Aç</button></div>
     </div>
     <div id="adminPanel" hidden>
-      <label><input type="checkbox" id="lockAI">Bu cihazda Gemini çağrılarını kilitle</label>
-      <label for="notes" style="margin-top:8px">Yerel notlar</label>
-      <textarea id="notes" maxlength="4000"></textarea>
-      <div class="row">
-        <button id="saveAdmin" class="primary">Kaydet</button>
-        <button id="closeAdmin">Kapat</button>
-        <button id="resetAdmin" class="danger">Admin verisini sil</button>
+      <div class="admin-box">
+        <strong>Saytda Onlayn Statusu</strong>
+        <p class="muted" id="onlineSummary">Hələ yoxlanmayıb.</p>
+        <div class="admin-grid">
+          <div>Helium: <span class="online-badge" id="heliumOnline" data-online="no">Naməlum</span></div>
+          <div>Carbon: <span class="online-badge" id="carbonOnline" data-online="no">Naməlum</span></div>
+        </div>
+        <div class="row">
+          <button id="probeOnline" class="primary">Canlı Onlayn Yoxla</button>
+          <button id="clearCooldowns">429 Soyutmanı Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="admin-box">
+        <strong>İki Süni Zəka Ayarları</strong>
+        <label style="margin-top:8px"><input type="checkbox" id="stopHelium">Helium-u tam dayandır (gözləməyə düşməsin)</label>
+        <label style="margin-top:6px"><input type="checkbox" id="stopCarbon">Carbon-u tam dayandır (gözləməyə düşməsin)</label>
+        <label style="margin-top:6px"><input type="checkbox" id="directTakeover">Biri dayansa/429 olsa, digəri birbaşa işi özü bitirsin</label>
+        <label style="margin-top:6px"><input type="checkbox" id="lockAI">Bu cihazda bütün AI çağrılarını kilidlə</label>
+        <label for="notes" style="margin-top:8px">Yerli qeydlər</label>
+        <textarea id="notes" maxlength="4000"></textarea>
+        <div class="row">
+          <button id="saveAdmin" class="primary">Yadda Saxla</button>
+          <button id="closeAdmin">Bağla</button>
+          <button id="resetAdmin" class="danger">Admin məlumatını sil</button>
+        </div>
       </div>
     </div>
   </section>
@@ -225,22 +224,12 @@ const ANIM_MODEL = "gemini-helium";
 const ASSET_MODEL = "gemini-4-carbon";
 const DEFAULT_MODEL = ANIM_MODEL;
 const STORE = { rules: "ayhStudioRules", key: "ayhGeminiKey", admin: "ayhAdmin" };
-const UNAVAILABLE = "Şu an kullanıma mevcut değil, lütfen daha sonra deneyin.";
+const UNAVAILABLE = "Hazırda əlçatan deyil, yenidən yoxlayın.";
 const MAX_SECONDS = 30;
 const COOLDOWN_MS = 3 * 60 * 1000;
-
 const API_CHECK_DELAY = 700;
-const API_CHECK_TIMEOUT = 12000;
-const MODEL_TIMEOUT = 90000;
-
-let apiCheckTimer = 0;
-let apiCheckController = null;
-let apiCheckSequence = 0;
-let modelCheckTimer = 0;
-let modelCheckControllers = [];
-let modelCheckSequence = 0;
-let carbonCooldownUntil = 0;
-let heliumCooldownUntil = 0;
+const API_CHECK_TIMEOUT = 10000;
+const MODEL_TIMEOUT = 75000;
 
 const RULES = {
   kanca:   { label: "Soruyla açılış yap" },
@@ -256,18 +245,12 @@ const RULES = {
   sessiz:  { label: "Sessiz video", group: "ses" },
   cta:     { label: "Finalde 2. bölüm sorusu" }
 };
-
 const PHASES = { acilis: "Açılış", kanit: "Kanıt", kirilma: "Kırılma", final: "Final" };
 const SUGGESTED = { acilis: "kanca", kanit: "yakin", kirilma: "sfx", final: "cta" };
 function structure(count) {
   const open = Math.max(1, Math.round(count * 0.2));
   const twist = Math.max(1, Math.round(count * 0.25));
-  return [
-    ...Array(open).fill("acilis"),
-    ...Array(count - open - twist - 1).fill("kanit"),
-    ...Array(twist).fill("kirilma"),
-    "final"
-  ];
+  return [...Array(open).fill("acilis"), ...Array(count - open - twist - 1).fill("kanit"), ...Array(twist).fill("kirilma"), "final"];
 }
 const TRANSITIONS = { sert: "Sert kesme", yumusak: "Yumuşak geçiş", kayma: "Kayarak geçiş" };
 const STYLES = ["gradient","flat","stripes","dots","stars","rain","snow","fog"];
@@ -291,22 +274,31 @@ let frame = 0;
 let session = null;
 let request = null;
 let loadingFrame = 0;
+let loadingPreview = { topic: "", count: 6, chars: [], objects: [] };
 let audio = null;
 let audioDest = null;
 let videoUrl = null;
+
+let apiCheckTimer = 0;
+let apiCheckController = null;
+let apiCheckSequence = 0;
+let modelCheckTimer = 0;
+let modelCheckControllers = [];
+let modelCheckSequence = 0;
+let carbonCooldownUntil = 0;
+let heliumCooldownUntil = 0;
+let onlineState = {
+  helium: { ping: false, gen: "unknown", note: "Yoxlanmayıb" },
+  carbon: { ping: false, gen: "unknown", note: "Yoxlanmayıb" }
+};
 let lastPipelineInfo = { plan: ANIM_MODEL, varlik: ASSET_MODEL, fallback: false };
 
 function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 function write(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
 function remove(key) { try { localStorage.removeItem(key); } catch (e) {} }
-
 function loadRules() {
-  try {
-    const data = JSON.parse(read(STORE.rules));
-    return Array.isArray(data) ? data.filter(id => Object.hasOwn(RULES, id)) : [];
-  } catch (e) { return []; }
+  try { const d = JSON.parse(read(STORE.rules)); return Array.isArray(d) ? d.filter(id => Object.hasOwn(RULES, id)) : []; } catch (e) { return []; }
 }
-
 const has = id => memory.includes(id);
 const isObject = v => v !== null && typeof v === "object" && !Array.isArray(v);
 const list = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
@@ -319,268 +311,178 @@ const totalTime = () => scenes.reduce((sum, s) => sum + s.duration, 0);
 const scrollBehavior = () => motionQuery.matches ? "auto" : "smooth";
 const sceneSeconds = count => Math.floor((MAX_SECONDS - 0.4) * 100 / count + 1e-6) / 100;
 
-function rng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6D2B79F5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+function el(tag, text, cls) { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t.hideTimer); t.hideTimer = setTimeout(() => t.classList.remove("show"), 3500); }
+
+function adminData() { try { return JSON.parse(read(STORE.admin)) || {}; } catch (e) { return {}; } }
+function aiConfig() {
+  const d = adminData();
+  return {
+    stopHelium: d.stopHelium === true,
+    stopCarbon: d.stopCarbon === true,
+    directTakeover: d.directTakeover !== false,
+    lock: d.lock === true
   };
 }
-function el(tag, text, cls) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  if (cls) node.className = cls;
-  return node;
-}
-function toast(message) {
-  const t = $("toast");
-  t.textContent = message;
-  t.classList.add("show");
-  clearTimeout(t.hideTimer);
-  t.hideTimer = setTimeout(() => t.classList.remove("show"), 3500);
-}
 
-/* ---------- API ve model durumları ---------- */
 function setApiStatus(state, detail = "") {
-  const box = $("apiStatus");
-  box.dataset.state = state;
-  $("apiStatusDetail").textContent = detail;
-  if (state === "checking") {
-    $("apiStatusIcon").innerHTML = '<span class="api-spinner" aria-hidden="true"></span>';
-    $("apiStatusText").textContent = "Kontrol ediliyor...";
-  } else if (state === "success") {
-    $("apiStatusIcon").textContent = "✓";
-    $("apiStatusText").textContent = "Aktif";
-  } else if (state === "error") {
-    $("apiStatusIcon").textContent = "✕";
-    $("apiStatusText").textContent = "Hatalı API veya ulaşılamıyor";
-  } else {
-    $("apiStatusIcon").textContent = "○";
-    $("apiStatusText").textContent = "Bekleniyor";
-  }
+  const box = $("apiStatus"); box.dataset.state = state; $("apiStatusDetail").textContent = detail;
+  if (state === "checking") { $("apiStatusIcon").innerHTML = '<span class="api-spinner"></span>'; $("apiStatusText").textContent = "Yoxlanılır..."; }
+  else if (state === "success") { $("apiStatusIcon").textContent = "✓"; $("apiStatusText").textContent = "Aktiv"; }
+  else if (state === "error") { $("apiStatusIcon").textContent = "✕"; $("apiStatusText").textContent = "Xəta / Limit"; }
+  else { $("apiStatusIcon").textContent = "○"; $("apiStatusText").textContent = "Gözlənilir"; }
 }
 function setModelStatus(model, state, detail) {
-  const box = $(model === ASSET_MODEL ? "carbonStatus" : "heliumStatus");
-  if (!box) return;
+  const box = $(model === ASSET_MODEL ? "carbonStatus" : "heliumStatus"); if (!box) return;
   box.dataset.state = state;
-  const labelText = state === "checking" ? "Kontrol..." : state === "success" ? "Aktif" : state === "error" ? (detail || "Kapalı") : "Bekleniyor";
-  box.querySelector(".model-state").textContent = labelText;
-  box.title = detail || model;
+  box.querySelector(".model-state").textContent = state === "checking" ? "Yoxlanır..." : state === "success" ? "Aktiv" : state === "error" ? (detail || "Dayanıb") : "Gözlənilir";
+}
+function renderOnlineAdmin() {
+  const cfg = aiConfig();
+  const hEl = $("heliumOnline"), cEl = $("carbonOnline");
+  const hInfo = onlineState.helium, cInfo = onlineState.carbon;
+  hEl.textContent = cfg.stopHelium ? "Dayandırılıb (Admin)" : hInfo.gen === "ok" ? "Onlayn (Gen OK)" : hInfo.ping ? "Ping OK · Gen 429/Yox" : "Oflayn";
+  hEl.dataset.online = cfg.stopHelium ? "no" : hInfo.gen === "ok" ? "yes" : hInfo.ping ? "partial" : "no";
+  cEl.textContent = cfg.stopCarbon ? "Dayandırılıb (Admin)" : cInfo.gen === "ok" ? "Onlayn (Gen OK)" : cInfo.ping ? "Ping OK · Gen 429/Yox" : "Oflayn";
+  cEl.dataset.online = cfg.stopCarbon ? "no" : cInfo.gen === "ok" ? "yes" : cInfo.ping ? "partial" : "no";
+  $("onlineSummary").textContent = `Helium: ${hInfo.note} | Carbon: ${cInfo.note}`;
 }
 function resetModelStatuses() {
+  const cfg = aiConfig();
   const cCool = Date.now() < carbonCooldownUntil;
   const hCool = Date.now() < heliumCooldownUntil;
-  setModelStatus(ASSET_MODEL, cCool ? "error" : "idle", cCool ? "429 beklemede" : "");
-  setModelStatus(ANIM_MODEL, hCool ? "error" : "idle", hCool ? "429 beklemede" : "");
+  setModelStatus(ASSET_MODEL, cfg.stopCarbon ? "error" : cCool ? "error" : "idle", cfg.stopCarbon ? "Dayanıb" : cCool ? "429 gözləmədə" : "");
+  setModelStatus(ANIM_MODEL, cfg.stopHelium ? "error" : hCool ? "error" : "idle", cfg.stopHelium ? "Dayanıb" : hCool ? "429 gözləmədə" : "");
+  renderOnlineAdmin();
 }
-function cancelApiCheck() {
-  clearTimeout(apiCheckTimer); apiCheckTimer = 0; apiCheckSequence++;
-  if (apiCheckController) { apiCheckController.abort(); apiCheckController = null; }
-}
-function cancelModelChecks() {
-  clearTimeout(modelCheckTimer); modelCheckTimer = 0; modelCheckSequence++;
-  modelCheckControllers.forEach(c => c.abort()); modelCheckControllers = [];
-}
-function statusForHttp(code) {
-  if (code === 404) return "404";
-  if (code === 429) return "429";
-  if (code === 403) return "403";
-  if (code === 401) return "401";
-  return "Kapalı";
-}
+function cancelApiCheck() { clearTimeout(apiCheckTimer); apiCheckTimer = 0; apiCheckSequence++; if (apiCheckController) { apiCheckController.abort(); apiCheckController = null; } }
+function cancelModelChecks() { clearTimeout(modelCheckTimer); modelCheckTimer = 0; modelCheckSequence++; modelCheckControllers.forEach(c => c.abort()); modelCheckControllers = []; }
+
 async function checkOneModel(key, model, sequence, controller) {
-  const coolUntil = model === ASSET_MODEL ? carbonCooldownUntil : heliumCooldownUntil;
-  if (Date.now() < coolUntil) {
-    setModelStatus(model, "error", "429 beklemede");
-    return;
-  }
+  const cfg = aiConfig();
+  const isCarbon = model === ASSET_MODEL;
+  if ((isCarbon && cfg.stopCarbon) || (!isCarbon && cfg.stopHelium)) { setModelStatus(model, "error", "Dayanıb"); return; }
+  if (Date.now() < (isCarbon ? carbonCooldownUntil : heliumCooldownUntil)) { setModelStatus(model, "error", "429 gözləmədə"); return; }
   setModelStatus(model, "checking");
   const timer = setTimeout(() => controller.abort(), API_CHECK_TIMEOUT);
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model), {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model), {
       method: "GET", headers: { "x-goog-api-key": key }, signal: controller.signal, cache: "no-store"
     });
     if (sequence !== modelCheckSequence) return;
-    if (!response.ok) { setModelStatus(model, "error", statusForHttp(response.status)); return; }
-    const data = await response.json();
+    if (!r.ok) {
+      setModelStatus(model, "error", String(r.status));
+      onlineState[isCarbon ? "carbon" : "helium"] = { ping: false, gen: "err", note: `HTTP ${r.status}` };
+      renderOnlineAdmin(); return;
+    }
+    const d = await r.json();
     if (sequence !== modelCheckSequence) return;
-    setModelStatus(model, data && data.name ? "success" : "error", data && data.name ? "" : "Kapalı");
+    const ok = Boolean(d && d.name);
+    setModelStatus(model, ok ? "success" : "error", ok ? "" : "Qapalı");
+    onlineState[isCarbon ? "carbon" : "helium"] = { ping: ok, gen: onlineState[isCarbon ? "carbon" : "helium"].gen, note: ok ? "Ping OK" : "Cavab yoxdur" };
+    renderOnlineAdmin();
   } catch (e) {
     if (sequence !== modelCheckSequence) return;
-    setModelStatus(model, "error", e.name === "AbortError" ? "Zaman aşımı" : "Kapalı");
+    setModelStatus(model, "error", "Xəta");
+    onlineState[isCarbon ? "carbon" : "helium"] = { ping: false, gen: "err", note: "Əlaqə xətası" };
+    renderOnlineAdmin();
   } finally { clearTimeout(timer); }
 }
+
+async function probeLiveGeneration() {
+  const key = $("apiKey").value.trim();
+  if (!key) { toast("Əvvəl API açarı yaz."); return; }
+  toast("Canlı :generateContent testi gedir...");
+  for (const [model, keyName] of [[ANIM_MODEL, "helium"], [ASSET_MODEL, "carbon"]]) {
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({ contents: [{ parts: [{ text: "ping" }] }], generationConfig: { maxOutputTokens: 16 } })
+      });
+      if (r.ok) {
+        onlineState[keyName] = { ping: true, gen: "ok", note: "Tam Onlayn (200)" };
+        setModelStatus(model, "success");
+      } else {
+        onlineState[keyName] = { ping: r.status !== 404, gen: "429", note: `HTTP ${r.status}` };
+        setModelStatus(model, "error", String(r.status));
+      }
+    } catch (e) {
+      onlineState[keyName] = { ping: false, gen: "err", note: "Şəbəkə xətası" };
+    }
+  }
+  renderOnlineAdmin();
+  toast("Canlı yoxlama bitdi.");
+}
+
 async function checkApiKey(key, sequence) {
   if (!key || sequence !== apiCheckSequence) return;
   const controller = new AbortController(); apiCheckController = controller;
-  let timedOut = false;
-  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, API_CHECK_TIMEOUT);
+  const timeout = setTimeout(() => controller.abort(), API_CHECK_TIMEOUT);
   setApiStatus("checking");
   try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(DEFAULT_MODEL), {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(DEFAULT_MODEL), {
       method: "GET", headers: { "x-goog-api-key": key }, signal: controller.signal, cache: "no-store"
     });
     if (sequence !== apiCheckSequence) return;
-    if (!response.ok) {
-      let detail = "";
-      try { const d = await response.json(); detail = d?.error?.message || ""; } catch (e) {}
-      const reasons = { 400: "İstek veya API anahtarı hatalı.", 401: "API anahtarı doğrulanamadı.", 403: "API anahtarının erişim izni yok.", 404: "Model bulunamadı veya erişilemiyor.", 429: "İstek sınırına ulaşıldı." };
-      setApiStatus("error", reasons[response.status] || detail.slice(0, 140) || ("HTTP " + response.status));
-      return;
-    }
-    const data = await response.json();
+    if (!r.ok) { setApiStatus("error", "HTTP " + r.status); return; }
+    const d = await r.json();
     if (sequence !== apiCheckSequence) return;
-    setApiStatus(data && data.name ? "success" : "error", data && data.name ? "Model erişimi doğrulandı: " + DEFAULT_MODEL : "Model yanıtı doğrulanamadı.");
+    setApiStatus(d && d.name ? "success" : "error", d && d.name ? "Açar aktivdir." : "Cavab xətası.");
   } catch (e) {
     if (sequence !== apiCheckSequence) return;
-    if (e.name === "AbortError") { if (timedOut) setApiStatus("error", "Kontrol zaman aşımına uğradı."); return; }
-    setApiStatus("error", e instanceof TypeError ? "Bağlantı veya ağ erişimi sorunu." : String(e.message || "Bilinmeyen hata").slice(0, 140));
+    setApiStatus("error", "Şəbəkə xətası.");
   } finally { clearTimeout(timeout); if (sequence === apiCheckSequence) apiCheckController = null; }
 }
 function scheduleApiCheck() {
   cancelApiCheck(); cancelModelChecks();
   const key = $("apiKey").value.trim();
   if (!key) { setApiStatus("idle"); resetModelStatuses(); return; }
-  if (!write(STORE.key, key)) { setApiStatus("error", "Anahtar tarayıcıda saklanamadı."); return; }
-  setApiStatus("idle", "Kontrol başlatılması bekleniyor..."); resetModelStatuses();
+  if (!write(STORE.key, key)) { setApiStatus("error", "Yaddaşa yazılmadı."); return; }
+  resetModelStatuses();
   const apiSeq = apiCheckSequence, modelSeq = modelCheckSequence;
   apiCheckTimer = setTimeout(() => checkApiKey(key, apiSeq), API_CHECK_DELAY);
   modelCheckTimer = setTimeout(() => {
     if (modelSeq !== modelCheckSequence) return;
-    const controllers = [new AbortController(), new AbortController()]; modelCheckControllers = controllers;
-    checkOneModel(key, ANIM_MODEL, modelSeq, controllers[0]);
-    checkOneModel(key, ASSET_MODEL, modelSeq, controllers[1]);
+    const cs = [new AbortController(), new AbortController()]; modelCheckControllers = cs;
+    checkOneModel(key, ANIM_MODEL, modelSeq, cs[0]);
+    checkOneModel(key, ASSET_MODEL, modelSeq, cs[1]);
   }, API_CHECK_DELAY);
 }
 
-/* ---------- Dokunma dalgası ---------- */
-function ripple(event) {
-  const target = event.target.closest("button, .link");
-  if (!target || target.disabled || motionQuery.matches) return;
-  const box = target.getBoundingClientRect(), layer = el("div", "", "ripple");
-  layer.setAttribute("aria-hidden", "true");
-  layer.style.left = box.left + window.scrollX + "px"; layer.style.top = box.top + window.scrollY + "px";
-  layer.style.width = box.width + "px"; layer.style.height = box.height + "px";
-  layer.style.borderRadius = getComputedStyle(target).borderRadius;
-  const size = Math.max(box.width, box.height) * 2, wave = el("span");
-  const x = event.detail ? event.clientX - box.left : box.width / 2;
-  const y = event.detail ? event.clientY - box.top : box.height / 2;
-  wave.style.width = wave.style.height = size + "px"; wave.style.left = x - size / 2 + "px"; wave.style.top = y - size / 2 + "px";
-  layer.append(wave); document.body.append(layer); setTimeout(() => layer.remove(), 550);
-}
-
-/* ---------- Ters sıralı Gemini hattı + çift yönlü 429 fallback ---------- */
-function planPrompt(topic, count) {
-  const seconds = sceneSeconds(count);
-  const maxChars = Math.round(clamp(seconds * 22, 25, 110));
-  const rules = memory.filter(id => id !== "kanca" && id !== "cta").map(id => RULES[id].label).join(", ") || "yok";
-  return [
-    "Sen kısa video yönetmeni ve sahne planlayıcısısın. Hikâyeyi, sahne kurgusunu ve varlık tariflerini yaz.",
-    "Olay: " + JSON.stringify(topic),
-    "Format: " + $("format").value + ". Kullanıcı kuralları: " + rules + ".",
-    "Tam " + count + " sahne, sırasıyla: " + structure(count).join(", ") + ".",
-    "Her sahne " + seconds + " sn; altyazı en fazla " + maxChars + " karakter olsun.",
-    "YALNIZCA geçerli JSON döndür. Şema: " + JSON.stringify({
-      header: "Kasaba Gizemi",
-      hook: "Bu gece ne oldu?",
-      cta: "2. bölümde ne çıkacak?",
-      scenes: [{
-        tag: "Gece nöbeti",
-        text: "Kasabada beklenmedik bir olay başladı.",
-        subtitleColor: "#ffffff",
-        transition: "yumusak",
-        sfx: "gizem",
-        camera: { zoom: 1.1, x: 0, y: 0, pan: 0.03, shake: 0 },
-        assetPlan: {
-          mood: "gece gizemi",
-          skyStyle: "stars",
-          skyColors: ["#081030", "#403060"],
-          groundColor: "#283828",
-          objectSpecs: [{ name: "fener", x: 0.65, y: 0.72, motion: "pulse", partsHint: "direk, ışık küresi, şapka, parıltı" }],
-          characterSpecs: [{ x: 0.3, y: 0.72, facing: "right", pose: "point", hair: "short", hat: "none", clothing: "jacket", color: "#e85d75" }]
-        }
-      }]
-    })
-  ].join("\n");
-}
-function carbonAssetPrompt(topic, planData) {
-  const count = planData.scenes.length;
-  const detail = count > 12
-    ? "En fazla 2 katman, 3 karakter, 4 nesne; nesne başına 4-6 parça."
-    : "En fazla 4 katman, 4 karakter, 8 nesne; nesne başına 4-8 parça.";
-  return [
-    "Sen görsel varlık ve model üretim motorusun. Planlanan sahnelere göre bg, layers, objects ve characters JSON'u üret.",
-    "Konu: " + JSON.stringify(topic) + ". " + detail,
-    "Her nesnenin parts dizisinde en az 4-8 ayrı çizilebilir parça olsun (type, x, y, w/h veya r, color).",
-    "Karakterlerde x,y,size,facing,pose,moveX,moveY,color,skin,hair,hairColor,hat,hatColor,clothing,clothingColor alanları olsun.",
-    "Koordinatlar 0..1 (katmanlar), piksel (nesne parts). Yalnızca JSON döndür.",
-    "PLAN JSON:\n" + JSON.stringify({ scenes: planData.scenes.map(s => ({ tag: s.tag, camera: s.camera, assetPlan: s.assetPlan })) })
-  ].join("\n");
-}
-function extractJson(data) {
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const output = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim()
-    .replace(/^```(?:json)?\s*/i, "").replace(/```$/, "");
-  try { return JSON.parse(output); } catch (e) { throw new Error("geçersiz JSON"); }
-}
-async function callGemini(model, key, prompt, parentSignal) {
-  const local = new AbortController();
-  let timedOut = false;
-  const abort = () => local.abort();
-  if (parentSignal.aborted) throw new DOMException("İptal", "AbortError");
-  parentSignal.addEventListener("abort", abort, { once: true });
-  const timer = setTimeout(() => { timedOut = true; local.abort(); }, MODEL_TIMEOUT);
-  try {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      signal: local.signal,
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: "application/json", maxOutputTokens: 32768 }
-      })
-    });
-    if (!response.ok) {
-      const reasons = { 400: "istek veya anahtar hatalı", 401: "API anahtarı doğrulanamadı", 403: "403 erişim izni yok", 404: "404 model bulunamadı", 429: "429 hız/kota sınırı" };
-      let extra = "";
-      try { const d = await response.json(); extra = d?.error?.message || ""; } catch (e) {}
-      throw new Error(reasons[response.status] || ("HTTP " + response.status + (extra ? ": " + extra.slice(0, 90) : "")));
-    }
-    const data = await response.json();
-    if (parentSignal.aborted) throw new DOMException("İptal", "AbortError");
-    return extractJson(data);
-  } catch (e) {
-    if (parentSignal.aborted) throw new DOMException("İptal", "AbortError");
-    if (timedOut) throw new Error("zaman aşımı");
-    throw e;
-  } finally { clearTimeout(timer); parentSignal.removeEventListener("abort", abort); }
-}
+/* ---------- Mövzuya bağlı yerli ehtiyat plan ---------- */
 function localFallbackPlan(topic, count) {
   const phases = structure(count);
-  const words = topic.split(/\s+/).filter(Boolean);
-  const shortTopic = words.slice(0, 5).join(" ") || "Kasaba olayı";
+  const words = topic.replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(w => w.length > 2);
+  const mainObj = words.find(w => !["gecə","gündüz","qəsəbə","səhnə","olan","olanı","kimi","altında"].includes(w.toLowerCase())) || "sandıq";
+  const header = topic.slice(0, 42);
   return {
-    header: shortTopic.slice(0, 40),
-    hook: shortTopic + " neden oldu?",
-    cta: "2. bölümde ne ortaya çıkacak?",
-    scenes: phases.map((phase, i) => ({
-      tag: PHASES[phase],
-      text: i === 0 ? shortTopic + " kasabayı şaşırttı." : i === count - 1 ? "Gizem henüz çözülmedi." : (i + 1) + ". sahnede izler belirdi.",
-      subtitleColor: "#ffffff",
-      transition: phase === "kirilma" ? "sert" : "yumusak",
-      sfx: phase === "kirilma" ? "darbe" : phase === "acilis" ? "gizem" : "bip",
-      camera: { zoom: phase === "kirilma" ? 1.25 : 1.08, x: 0, y: 0, pan: (i % 2 ? -0.02 : 0.02), shake: phase === "kirilma" ? 0.25 : 0 },
-      assetPlan: {
-        mood: "kasaba",
-        skyStyle: i % 3 === 0 ? "stars" : i % 3 === 1 ? "fog" : "gradient",
-        skyColors: i % 2 === 0 ? ["#141c38", "#3a2e63"] : ["#1e293b", "#0f766e"],
-        groundColor: "#26332a",
-        objectSpecs: [{ name: "fener", x: 0.68, y: 0.72, motion: "pulse", color: "#f59e0b" }],
-        characterSpecs: [{ x: 0.32, y: 0.72, facing: "right", pose: phase === "kirilma" ? "scared" : "point", hair: "short", hat: "cap", clothing: "jacket", color: "#7c5cff" }]
-      }
-    }))
+    header,
+    hook: `${topic.slice(0, 48)} — sən nə düşünürsən?`,
+    cta: `2-ci hissədə ${mainObj} açılacaq?`,
+    scenes: phases.map((phase, i) => {
+      const text = i === 0 ? `${topic}.`
+        : i === count - 1 ? `Final: ${mainObj} ilə bağlı son ipucu qaldı.`
+        : `Səhnə ${i + 1}: ${words.slice(0, 4).join(" ") || topic} davam edir.`;
+      return {
+        tag: PHASES[phase],
+        text,
+        subtitleColor: "#ffffff",
+        transition: phase === "kirilma" ? "sert" : "yumusak",
+        sfx: phase === "kirilma" ? "darbe" : phase === "acilis" ? "gizem" : "bip",
+        camera: { zoom: phase === "kirilma" ? 1.25 : 1.08, x: 0, y: 0, pan: i % 2 ? -0.02 : 0.02, shake: phase === "kirilma" ? 0.22 : 0 },
+        assetPlan: {
+          skyStyle: i % 3 === 0 ? "stars" : i % 3 === 1 ? "fog" : "gradient",
+          skyColors: i % 2 === 0 ? ["#141c38", "#3a2e63"] : ["#1e293b", "#0f766e"],
+          groundColor: "#26332a",
+          objectSpecs: [{ name: mainObj, x: 0.68, y: 0.72, motion: "pulse", color: "#f59e0b" }],
+          characterSpecs: [
+            { x: 0.30, y: 0.72, facing: "right", pose: phase === "kirilma" ? "scared" : "point", hair: "short", hat: "cap", clothing: "jacket", color: "#7c5cff" },
+            { x: 0.55, y: 0.73, facing: "left", pose: "think", hair: "long", hat: "none", clothing: "hoodie", color: "#22d3ee" }
+          ]
+        }
+      };
+    })
   };
 }
 function fallbackAssetsFromPlan(planData, count) {
@@ -588,29 +490,24 @@ function fallbackAssetsFromPlan(planData, count) {
     const ap = isObject(s.assetPlan) ? s.assetPlan : {};
     const sky = list(ap.skyColors, 3).map(c => color(c, "")).filter(Boolean);
     const specs = list(ap.objectSpecs, 6);
-    const objects = (specs.length ? specs : [{ name: "nesne", x: 0.65, y: 0.72, motion: "pulse" }]).map((sp, idx) => {
-      const base = color(sp.color, idx % 2 ? "#e8a838" : "#5b648a");
-      return {
-        name: str(sp.name, 30) || "nesne",
-        x: num(sp.x, 0.1, 0.9, 0.65), y: num(sp.y, 0.45, 0.82, 0.72), scale: 1,
-        motion: oneOf(sp.motion, MOTIONS, "pulse"), moveX: 0,
-        parts: [
-          { type: "rect", x: 0, y: -45, w: 18, h: 90, color: "#2b3042" },
-          { type: "circle", x: 0, y: -105, r: 24, color: base },
-          { type: "rect", x: -20, y: -85, w: 40, h: 12, color: "#9aa5c4" },
-          { type: "circle", x: 0, y: -105, r: 10, color: "#fff3b0" }
-        ]
-      };
-    });
+    const objects = (specs.length ? specs : [{ name: "obyekt", x: 0.65, y: 0.72, motion: "pulse" }]).map((sp, idx) => ({
+      name: str(sp.name, 30) || "obyekt", x: num(sp.x, 0.1, 0.9, 0.65), y: num(sp.y, 0.45, 0.82, 0.72), scale: 1,
+      motion: oneOf(sp.motion, MOTIONS, "pulse"), moveX: 0,
+      parts: [
+        { type: "rect", x: 0, y: -45, w: 18, h: 90, color: "#2b3042" },
+        { type: "circle", x: 0, y: -105, r: 24, color: color(sp.color, idx % 2 ? "#e8a838" : "#5b648a") },
+        { type: "rect", x: -20, y: -85, w: 40, h: 12, color: "#9aa5c4" },
+        { type: "circle", x: 0, y: -105, r: 10, color: "#fff3b0" }
+      ]
+    }));
     const charSpecs = list(ap.characterSpecs, 4);
     const characters = (charSpecs.length ? charSpecs : [{ x: 0.3, y: 0.72, facing: "right", pose: "point", color: "#e85d75" }]).map(cs => ({
       x: num(cs.x, 0.1, 0.9, 0.3), y: num(cs.y, 0.5, 0.82, 0.72), size: 1,
       facing: cs.facing === "left" ? "left" : "right", pose: oneOf(cs.pose, POSES, "point"),
       moveX: 0.04, moveY: 0, color: color(cs.color, "#e85d75"), skin: "#f7d35c",
-      hair: oneOf(cs.hair, ["short", "long", "spiky", "curly", "none"], "short"),
-      hairColor: "#38251c", hat: oneOf(cs.hat, ["none", "cap", "beanie", "crown"], "none"),
-      hatColor: "#333333", clothing: oneOf(cs.clothing, ["jacket", "shirt", "hoodie", "suit", "coat"], "jacket"),
-      clothingColor: color(cs.color, "#3267aa")
+      hair: oneOf(cs.hair, ["short", "long", "spiky", "curly", "none"], "short"), hairColor: "#38251c",
+      hat: oneOf(cs.hat, ["none", "cap", "beanie", "crown"], "none"), hatColor: "#333333",
+      clothing: oneOf(cs.clothing, ["jacket", "shirt", "hoodie", "suit", "coat"], "jacket"), clothingColor: color(cs.color, "#3267aa")
     }));
     return {
       bg: { style: oneOf(ap.skyStyle, STYLES, "stars"), sky: sky.length ? sky : ["#081030", "#403060"], horizon: 0.68, ground: color(ap.groundColor, "#283828") },
@@ -619,66 +516,60 @@ function fallbackAssetsFromPlan(planData, count) {
     };
   });
 }
-function validateAssets(parsed, count) {
-  if (!Array.isArray(parsed?.scenes) || parsed.scenes.length < count) throw new Error("geçersiz JSON: varlık sahnesi eksik");
-  return parsed.scenes.slice(0, count).map(s => {
-    if (!isObject(s)) throw new Error("geçersiz JSON: sahne varlığı eksik");
-    const objects = list(s.objects, 10).map(o => {
-      if (!isObject(o)) return o;
-      const parts = list(o.parts, 20);
-      if (parts.length < 4) {
-        const base = color(o.color, "#5b648a");
-        while (parts.length < 4) {
-          const i = parts.length;
-          parts.push(i % 2 ? { type: "circle", x: 0, y: -35 - i * 12, r: 10 + i * 2, color: base } : { type: "rect", x: -12 + i * 5, y: -40 - i * 8, w: 24, h: 12, color: base });
-        }
-      }
-      return { ...o, parts };
+
+function planPrompt(topic, count) {
+  return `Qısa video planı yaz. Mövzu: ${JSON.stringify(topic)}. Səhnə: ${count}, sıra: ${structure(count).join(", ")}. Yalnız JSON: {"header":"","hook":"","cta":"","scenes":[{"tag":"","text":"","transition":"yumusak","sfx":"gizem","camera":{"zoom":1.1,"x":0,"y":0,"pan":0.03,"shake":0},"assetPlan":{"skyStyle":"stars","skyColors":["#081030","#403060"],"groundColor":"#283828","objectSpecs":[{"name":"sandiq","x":0.65,"y":0.72,"motion":"pulse"}],"characterSpecs":[{"x":0.3,"y":0.72,"facing":"right","pose":"point","hair":"short","hat":"cap","clothing":"jacket","color":"#e85d75"}]}}]}`;
+}
+function carbonAssetPrompt(topic, planData) {
+  return `Plan əsasında səhnə varlıqları JSON-u yaz. Mövzu: ${JSON.stringify(topic)}. PLAN: ${JSON.stringify({ scenes: planData.scenes.map(s => ({ tag: s.tag, camera: s.camera, assetPlan: s.assetPlan })) })}`;
+}
+function extractJson(data) {
+  const parts = data?.candidates?.[0]?.content?.parts || [];
+  const raw = parts.filter(p => !p.thought).map(p => p.text || "").join("").trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/, "");
+  return JSON.parse(raw);
+}
+async function callGemini(model, key, prompt, parentSignal) {
+  const local = new AbortController();
+  const abort = () => local.abort();
+  parentSignal.addEventListener("abort", abort, { once: true });
+  const timer = setTimeout(() => local.abort(), MODEL_TIMEOUT);
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+      signal: local.signal,
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", maxOutputTokens: 16384 } })
     });
-    return { ...s, objects };
-  });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const data = await r.json();
+    onlineState[model === ASSET_MODEL ? "carbon" : "helium"].gen = "ok";
+    return extractJson(data);
+  } finally { clearTimeout(timer); parentSignal.removeEventListener("abort", abort); }
 }
 
-/* ---------- Yanıt doğrulama ve çizim ---------- */
+/* ---------- Doğrulama və rəsm ---------- */
 function cleanShape(raw, local) {
   if (!isObject(raw)) return null;
   const pos = (v, def) => local ? num(v, -350, 350, def) : num(v, -0.3, 1.3, def);
   const dim = (v, def) => local ? num(v, 1, 600, def) : num(v, 0.002, 1.6, def);
-  let type = raw.type;
-  if (!SHAPES.includes(type)) {
-    if (Array.isArray(raw.points)) type = "poly";
-    else if (raw.text) type = "label";
-    else if (Number.isFinite(raw.x2)) type = "line";
-    else if (Number.isFinite(raw.r)) type = "circle";
-    else type = "rect";
-  }
-  const shape = {
+  const type = SHAPES.includes(raw.type) ? raw.type : "rect";
+  return {
     type, x: pos(raw.x, local ? 0 : 0.5), y: pos(raw.y, local ? -30 : 0.6),
-    x2: pos(raw.x2, local ? 40 : 0.6), y2: pos(raw.y2, local ? -30 : 0.6),
-    w: dim(raw.w, local ? 60 : 0.12), h: dim(raw.h, local ? 60 : 0.08),
+    x2: pos(raw.x2, 0.6), y2: pos(raw.y2, 0.6), w: dim(raw.w, local ? 60 : 0.12), h: dim(raw.h, local ? 60 : 0.08),
     r: num(raw.r, 1, 500, 30), width: num(raw.width, 1, 40, 6), size: num(raw.size, 16, 130, 44),
     text: str(raw.text, 40), color: color(raw.color, "#8892aa"),
     points: list(raw.points, 16).filter(Array.isArray).map(p => [pos(p[0], 0), pos(p[1], 0)])
   };
-  if (type === "poly" && shape.points.length < 3) shape.type = "rect";
-  return shape;
 }
 function cleanObject(raw) {
   if (!isObject(raw)) return null;
-  const name = str(raw.name, 30) || str(raw.text, 30) || "nesne";
-  let parts = list(raw.parts, 20).map(p => cleanShape(p, true)).filter(Boolean);
-  if (!parts.length) {
-    parts = [
-      cleanShape({ type: "rect", x: 0, y: -45, w: 110, h: 90, color: color(raw.color, "#5b648a") }, true),
-      cleanShape({ type: "label", x: 0, y: -45, text: name, size: 24, color: "#ffffff" }, true)
-    ];
-  }
-  return { name, parts, x: num(raw.x, 0.02, 0.98, 0.5), y: num(raw.y, 0.1, 0.85, 0.7), scale: num(raw.scale, 0.3, 2.5, 1), motion: oneOf(raw.motion, MOTIONS, "none"), moveX: num(raw.moveX, -0.4, 0.4, 0) };
+  const name = str(raw.name, 30) || "obyekt";
+  const parts = list(raw.parts, 20).map(p => cleanShape(p, true)).filter(Boolean);
+  return { name, parts: parts.length ? parts : [cleanShape({ type: "rect", x: 0, y: -45, w: 90, h: 90, color: "#5b648a" }, true)], x: num(raw.x, 0.02, 0.98, 0.5), y: num(raw.y, 0.1, 0.85, 0.7), scale: num(raw.scale, 0.3, 2.5, 1), motion: oneOf(raw.motion, MOTIONS, "none"), moveX: num(raw.moveX, -0.4, 0.4, 0) };
 }
 function cleanLayer(raw) {
   if (!isObject(raw)) return null;
-  const source = Array.isArray(raw.items) ? raw.items : [raw];
-  return { depth: num(raw.depth, 0, 1, 0.5), front: raw.front === true, items: list(source, 16).map(p => cleanShape(p, false)).filter(Boolean) };
+  return { depth: num(raw.depth, 0, 1, 0.5), front: raw.front === true, items: list(Array.isArray(raw.items) ? raw.items : [raw], 16).map(p => cleanShape(p, false)).filter(Boolean) };
 }
 function cleanCharacter(raw) {
   if (!isObject(raw)) return null;
@@ -687,20 +578,19 @@ function cleanCharacter(raw) {
     facing: raw.facing === "left" ? "left" : "right", pose: oneOf(raw.pose, POSES, "idle"),
     moveX: num(raw.moveX, -0.4, 0.4, 0), moveY: num(raw.moveY, -0.2, 0.2, 0),
     color: color(raw.color, "#7c5cff"), skin: color(raw.skin, "#f7d35c"),
-    hair: oneOf(raw.hair, ["short", "long", "spiky", "curly", "none"], "short"), hairColor: color(raw.hairColor, "#38251c"),
-    hat: oneOf(raw.hat, ["none", "cap", "beanie", "crown"], "none"), hatColor: color(raw.hatColor, "#333333"),
-    clothing: oneOf(raw.clothing, ["jacket", "shirt", "hoodie", "suit", "coat"], "jacket"), clothingColor: color(raw.clothingColor, raw.color || "#3267aa")
+    hair: oneOf(raw.hair, ["short","long","spiky","curly","none"], "short"), hairColor: color(raw.hairColor, "#38251c"),
+    hat: oneOf(raw.hat, ["none","cap","beanie","crown"], "none"), hatColor: color(raw.hatColor, "#333333"),
+    clothing: oneOf(raw.clothing, ["jacket","shirt","hoodie","suit","coat"], "jacket"), clothingColor: color(raw.clothingColor, raw.color || "#3267aa")
   };
 }
 function cleanScene(raw, index, count) {
-  if (!isObject(raw)) throw new Error("geçersiz JSON: " + (index + 1) + ". sahne eksik");
-  const bg = isObject(raw.bg) ? raw.bg : { style: "gradient", sky: ["#17213c", "#52617c"], horizon: 0.68, ground: "#283828" };
+  const bg = isObject(raw.bg) ? raw.bg : {};
   const cam = isObject(raw.camera) ? raw.camera : {};
   const sky = list(bg.sky, 3).map(c => color(c, "")).filter(Boolean);
   const safeSky = sky.length ? sky : ["#17213c", "#52617c"];
-  const scene = {
+  return {
     phase: structure(count)[index], tag: str(raw.tag, 30), duration: sceneSeconds(count),
-    text: str(raw.text, 160) || "Kasabada yeni bir olay yaşanıyor.", subtitleColor: color(raw.subtitleColor, "#ffffff"),
+    text: str(raw.text, 160) || "Səhnə", subtitleColor: color(raw.subtitleColor, "#ffffff"),
     transition: oneOf(raw.transition, Object.keys(TRANSITIONS), "sert"), sfx: oneOf(raw.sfx, SFX, "yok"),
     bg: { style: oneOf(bg.style, STYLES, "gradient"), sky: safeSky, horizon: num(bg.horizon, 0.5, 0.85, 0.68), ground: color(bg.ground, safeSky[safeSky.length - 1]) },
     camera: { zoom: num(cam.zoom, 1, 1.6, 1), x: num(cam.x, -0.12, 0.12, 0), y: num(cam.y, -0.1, 0.1, 0), pan: num(cam.pan, -0.12, 0.12, 0), shake: num(cam.shake, 0, 1, 0) },
@@ -708,10 +598,7 @@ function cleanScene(raw, index, count) {
     characters: list(raw.characters, 5).map(cleanCharacter).filter(Boolean),
     objects: list(raw.objects, 10).map(cleanObject).filter(Boolean)
   };
-  if (!scene.characters.length && !scene.objects.length && !scene.layers.length) throw new Error("geçersiz JSON: boş sahne");
-  return scene;
 }
-
 function buildScenes() {
   if (!draft) { scenes = []; return; }
   const n = draft.base.length, slot = sceneSeconds(n);
@@ -737,152 +624,148 @@ function resizeCanvas() {
 }
 function setup() { const k = Math.min(canvas.width, canvas.height) / 720; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.globalAlpha = 1; return { W: canvas.width / k, H: canvas.height / k }; }
 function palette() { return darkQuery.matches ? { bg: "#141624", text: "#eef0f7", muted: "#a2a9c0", acc: "#7c5cff", acc2: "#22d3ee" } : { bg: "#f8f9fd", text: "#1c1e2b", muted: "#5c6278", acc: "#6244e8", acc2: "#0b7285" }; }
-function plain(text, x, y, size, fill) { ctx.font = "800 " + size + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = fill; ctx.fillText(text, x, y); }
 function rect(x, y, w, h, fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
 function oval(x, y, rx, ry, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); }
-function stroke(x1, y1, x2, y2, paint, width) { ctx.strokeStyle = paint; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
-function label(text, x, y, size, fill) { ctx.font = "900 " + size + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round"; ctx.lineWidth = size / 6; ctx.strokeStyle = "#000000"; ctx.strokeText(text, x, y); ctx.fillStyle = fill; ctx.fillText(text, x, y); }
-function drawShape(p, sx, sy) {
-  const x = p.x * sx, y = p.y * sy;
-  if (p.type === "circle") oval(x, y, p.r, p.r, p.color);
-  else if (p.type === "ellipse") oval(x, y, p.w * sx / 2, p.h * sy / 2, p.color);
-  else if (p.type === "line") stroke(x, y, p.x2 * sx, p.y2 * sy, p.color, p.width);
-  else if (p.type === "label") label(p.text, x, y, p.size, p.color);
-  else if (p.type === "poly") { ctx.fillStyle = p.color; ctx.beginPath(); p.points.forEach((pt, i) => ctx[i ? "lineTo" : "moveTo"](pt[0] * sx, pt[1] * sy)); ctx.closePath(); ctx.fill(); }
-  else rect(x - p.w * sx / 2, y - p.h * sy / 2, p.w * sx, p.h * sy, p.color);
-}
-function drawSky(s, W, H, t, index) {
-  const sky = s.bg.sky; let fill = sky[0];
-  if (s.bg.style !== "flat" && sky.length > 1) { fill = ctx.createLinearGradient(0, 0, 0, H * s.bg.horizon); sky.forEach((c, i) => fill.addColorStop(i / (sky.length - 1), c)); }
-  rect(0, 0, W, H, fill); const r = rng(31 + index), style = s.bg.style;
-  if (style === "stripes") { for (let i = 0; i < 12; i += 2) rect(0, i * H / 16, W, H / 32, "#ffffff14"); }
-  else if (style === "dots" || style === "stars") { for (let i = 0; i < 60; i++) { const radius = style === "stars" ? 1 + r() * 2.5 + Math.sin(t * 4 + i) * 0.6 : 5 + r() * 8; oval(r() * W, r() * H * s.bg.horizon, Math.max(0.5, radius), Math.max(0.5, radius), style === "stars" ? "#ffffff" : "#ffffff22"); } }
-}
-function drawWeather(s, W, H, t, index) {
-  const r = rng(53 + index);
-  if (s.bg.style === "rain") { for (let i = 0; i < 90; i++) { const x = r() * W, y = (r() * H + t * 900) % H; stroke(x, y, x - 8, y + 30, "#bcd8ff88", 2); } }
-  else if (s.bg.style === "snow") { for (let i = 0; i < 80; i++) { const x = r() * W + Math.sin(t * 2 + i) * 15, y = (r() * H + t * 90) % H; oval(x, y, 3, 3, "#ffffffcc"); } }
-  else if (s.bg.style === "fog") { for (let i = 0; i < 9; i++) oval((r() * W + t * 30) % W, H * (0.4 + r() * 0.4), 220, 55, "#dfe6f21c"); }
-}
-function drawLayer(layer, s, W, H, progress) {
-  const cam = s.camera, zoom = 1 + (cam.zoom - 1 + progress * 0.04) * (0.4 + layer.depth * 0.6);
-  ctx.save(); ctx.translate(W / 2, H * 0.6); ctx.scale(zoom, zoom); ctx.translate(-W / 2 - (cam.x + cam.pan * progress) * W * layer.depth, -H * 0.6 - cam.y * H * layer.depth);
-  layer.items.forEach(p => drawShape(p, W, H)); ctx.restore();
-}
-function drawObject(o, W, H, t, progress) {
-  ctx.save(); let x = (o.x + o.moveX * progress) * W, y = o.y * H;
-  if (o.motion === "float") y += Math.sin(t * 3) * 14; if (o.motion === "shake") x += Math.sin(t * 40) * 6; if (o.motion === "slide") x += (1 - Math.min(1, t / 0.8)) * W * 0.3;
-  ctx.translate(x, y); const scale = o.scale * (o.motion === "pulse" ? 1 + Math.sin(t * 5) * 0.06 : 1); ctx.scale(scale, scale);
-  if (o.motion === "spin") ctx.rotate(t * 2); o.parts.forEach(p => drawShape(p, 1, 1)); ctx.restore();
-}
+function plain(text, x, y, size, fill) { ctx.font = "800 " + size + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = fill; ctx.fillText(text, x, y); }
+function label(text, x, y, size, fill) { ctx.font = "900 " + size + "px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineWidth = size / 6; ctx.strokeStyle = "#000"; ctx.strokeText(text, x, y); ctx.fillStyle = fill; ctx.fillText(text, x, y); }
+
 function drawCharacter(c, W, H, t, progress) {
   const swing = Math.sin(t * 9), jump = c.pose === "jump" ? -Math.abs(Math.sin(t * 5)) * 45 : 0;
   ctx.save(); ctx.translate((c.x + c.moveX * progress) * W, (c.y + c.moveY * progress) * H + jump); ctx.scale(c.size * (c.facing === "left" ? -1 : 1), c.size);
   const limb = (x, y, angle, w, h, fill) => { ctx.save(); ctx.translate(x, y); ctx.rotate(angle); rect(-w / 2, 0, w, h, fill); ctx.restore(); };
-  let legLeft = 0, legRight = 0, left = 0.12, right = -0.12;
-  if (c.pose === "run") { legLeft = swing * 0.6; legRight = -legLeft; left = -swing * 0.8; right = swing * 0.8; }
-  if (c.pose === "sit") { legLeft = -1.4; legRight = -1.2; }
-  if (c.pose === "wave") right = -2.5 + swing * 0.3; if (c.pose === "point") right = -1.5; if (c.pose === "think") right = -2.9;
-  if (c.pose === "scared" || c.pose === "jump") { left = 2.6; right = -2.6; }
-  limb(-18, -68, legLeft, 28, 68, "#263047"); limb(18, -68, legRight, 28, 68, "#263047");
+  let legL = 0, legR = 0, armL = 0.12, armR = -0.12;
+  if (c.pose === "run") { legL = swing * 0.6; legR = -legL; armL = -swing * 0.8; armR = swing * 0.8; }
+  if (c.pose === "wave") armR = -2.5 + swing * 0.3;
+  if (c.pose === "point") armR = -1.5;
+  if (c.pose === "scared") { armL = 2.6; armR = -2.6; }
+  limb(-18, -68, legL, 28, 68, "#263047"); limb(18, -68, legR, 28, 68, "#263047");
   rect(-40, -142, 80, 76, c.clothingColor || c.color);
-  limb(-51, -138, left, 22, 68, c.skin); limb(51, -138, right, 22, 68, c.skin);
+  limb(-51, -138, armL, 22, 68, c.skin); limb(51, -138, armR, 22, 68, c.skin);
   rect(-31, -200, 62, 56, c.skin);
-  if (c.hair !== "none") {
-    if (c.hair === "long") { rect(-35, -202, 12, 58, c.hairColor); rect(23, -202, 12, 58, c.hairColor); rect(-34, -210, 68, 17, c.hairColor); }
-    else if (c.hair === "spiky") { rect(-34, -214, 68, 16, c.hairColor); for (let i = -2; i <= 2; i++) rect(i * 12 - 4, -226 - Math.abs(i) * 2, 9, 18, c.hairColor); }
-    else if (c.hair === "curly") { rect(-35, -214, 70, 16, c.hairColor); [-25, -8, 10, 27].forEach(x => oval(x, -214, 11, 11, c.hairColor)); }
-    else rect(-34, -211, 68, 16, c.hairColor);
-  }
+  if (c.hair === "long") { rect(-35, -202, 12, 58, c.hairColor); rect(23, -202, 12, 58, c.hairColor); rect(-34, -210, 68, 17, c.hairColor); }
+  else if (c.hair !== "none") rect(-34, -211, 68, 16, c.hairColor);
   if (c.hat === "cap") { rect(-37, -222, 74, 12, c.hatColor); rect(8, -215, 40, 7, c.hatColor); }
-  else if (c.hat === "beanie") { rect(-35, -226, 70, 20, c.hatColor); oval(0, -226, 7, 7, c.hatColor); }
-  else if (c.hat === "crown") { rect(-34, -224, 68, 8, c.hatColor); [-22, 0, 22].forEach(x => { ctx.beginPath(); ctx.moveTo(x - 8, -224); ctx.lineTo(x, -245); ctx.lineTo(x + 8, -224); ctx.fillStyle = c.hatColor; ctx.fill(); }); }
-  const eye = c.pose === "scared" ? 13 : 8; rect(-13, -184, eye, eye, "#111111"); rect(13, -184, eye, eye, "#111111"); rect(-6, -162, 24, c.pose === "scared" ? 13 : 5, "#111111");
+  rect(-13, -184, 8, 8, "#111"); rect(13, -184, 8, 8, "#111");
   ctx.restore();
 }
-function wrap(text, maxWidth) {
-  const lines = []; let current = "";
-  text.split(/\s+/).forEach(word => {
-    const test = current ? current + " " + word : word;
-    if (ctx.measureText(test).width <= maxWidth) { current = test; return; }
-    if (current) lines.push(current); current = "";
-    for (const ch of word) { if (ctx.measureText(current + ch).width > maxWidth) { lines.push(current); current = ""; } current += ch; }
-  });
-  if (current) lines.push(current); return lines;
-}
-function fit(text, width, maxHeight, size) {
-  let lines;
-  for (;;) { ctx.font = "900 " + size + "px system-ui, sans-serif"; lines = wrap(text, width); if (lines.length * size * 1.25 <= maxHeight || size <= 20) return { lines, size }; size -= 2; }
-}
-function drawMessage(message) {
-  const { W, H } = setup(), theme = palette(); rect(0, 0, W, H, theme.bg);
-  if (!message) { plain("Ayh AI Studio", W / 2, H / 2, 52, theme.acc2); return; }
-  const text = fit(message, W * 0.82, H * 0.4, 40); text.lines.forEach((line, i) => plain(line, W / 2, H / 2 + (i - (text.lines.length - 1) / 2) * text.size * 1.35, text.size, theme.text));
-}
+
 function drawScene(index, t) {
-  const s = scenes[index]; if (!s) { drawMessage(notice); return; }
-  const { W, H } = setup(), vertical = H > W, progress = clamp(t / s.duration, 0, 1), horizon = H * s.bg.horizon;
-  drawSky(s, W, H, t, index); ctx.save();
-  const slide = s.transition === "kayma" && index > 0 ? Math.max(0, 1 - t / Math.min(0.3, s.duration * 0.25)) * W : 0, shake = s.camera.shake * 16;
-  ctx.translate(slide + Math.sin(t * 47) * shake, Math.cos(t * 39) * shake);
-  const back = s.layers.filter(l => !l.front).sort((a, b) => a.depth - b.depth);
-  back.filter(l => l.depth < 0.9).forEach(l => drawLayer(l, s, W, H, progress));
-  const zoom = s.camera.zoom + progress * 0.04;
-  const cameraTransform = () => { ctx.translate(W / 2, H * 0.6); ctx.scale(zoom, zoom); ctx.translate(-W / 2 - (s.camera.x + s.camera.pan * progress) * W, -H * 0.6 - s.camera.y * H); };
-  ctx.save(); cameraTransform(); rect(-W, horizon, W * 3, H, s.bg.ground); ctx.restore();
-  back.filter(l => l.depth >= 0.9).forEach(l => drawLayer(l, s, W, H, progress));
-  ctx.save(); cameraTransform(); s.objects.forEach(o => drawObject(o, W, H, t, progress)); s.characters.forEach(c => drawCharacter(c, W, H, t, progress)); ctx.restore();
-  s.layers.filter(l => l.front).forEach(l => drawLayer(l, s, W, H, progress)); ctx.restore(); drawWeather(s, W, H, t, index);
-  if (draft.header) { const head = fit(draft.header, W - 60, 90, 34); head.lines.forEach((line, i) => label(line, W / 2, H * 0.075 + i * head.size * 1.2, head.size, "#ffffff")); }
-  if (s.tag) label(s.tag, W / 2, H * (vertical ? 0.14 : 0.19), 26, "#ffdf3d");
-  if (s.subtitle !== "yok") {
-    const big = s.subtitle === "büyük", text = fit(s.text, W - 100, H * (vertical ? 0.19 : 0.22), big ? (vertical ? 54 : 44) : (vertical ? 40 : 34)), step = text.size * 1.25, top = H * (vertical ? 0.82 : 0.85) - (text.lines.length - 1) * step / 2;
-    rect(30, top - step * 0.75, W - 60, step * (text.lines.length + 0.5), "#000000a6");
-    text.lines.forEach((line, i) => label(line, W / 2, top + i * step, text.size, big ? "#ffdf3d" : s.subtitleColor));
+  const s = scenes[index];
+  if (!s) {
+    const { W, H } = setup(), theme = palette();
+    rect(0, 0, W, H, theme.bg);
+    plain(notice || "Ayh AI Studio", W / 2, H / 2, 40, theme.acc2);
+    return;
   }
-  if (s.transition === "yumusak" && index > 0) { const fade = Math.min(0.35, s.duration * 0.25); if (t < fade) rect(0, 0, W, H, "rgba(0,0,0," + (1 - t / fade) + ")"); }
+  const { W, H } = setup(), vertical = H > W, progress = clamp(t / s.duration, 0, 1);
+  const grad = ctx.createLinearGradient(0, 0, 0, H * s.bg.horizon);
+  s.bg.sky.forEach((c, i) => grad.addColorStop(i / Math.max(1, s.bg.sky.length - 1), c));
+  rect(0, 0, W, H, grad);
+  rect(-W, H * s.bg.horizon, W * 3, H, s.bg.ground);
+  s.objects.forEach(o => {
+    ctx.save(); ctx.translate((o.x + o.moveX * progress) * W, o.y * H);
+    o.parts.forEach(p => { if (p.type === "circle") oval(p.x, p.y, p.r, p.r, p.color); else rect(p.x - p.w / 2, p.y - p.h / 2, p.w, p.h, p.color); });
+    ctx.restore();
+  });
+  s.characters.forEach(c => drawCharacter(c, W, H, t, progress));
+  if (draft.header) label(draft.header, W / 2, H * 0.08, 34, "#fff");
+  if (s.subtitle !== "yok") {
+    rect(30, H * (vertical ? 0.78 : 0.8), W - 60, 110, "#000000a6");
+    label(s.text, W / 2, H * (vertical ? 0.84 : 0.86), 32, s.subtitleColor);
+  }
 }
 
-function startLoading() {
+/* Yükləmə ekranında fırlanan dairə + insan/model önizləməsi */
+function startLoading(topic, count) {
+  const base = fallbackAssetsFromPlan(localFallbackPlan(topic, count), 1)[0];
+  loadingPreview = { topic, count, chars: base.characters, objects: base.objects };
   const start = performance.now();
   const tick = () => {
-    const t = (performance.now() - start) / 1000, move = motionQuery.matches ? 0 : t, { W, H } = setup(), theme = palette(), cx = W / 2, cy = H / 2 - 30;
-    rect(0, 0, W, H, theme.bg); const breath = 1 + Math.sin(move * 2.2) * 0.08;
-    [[90, 1.8, theme.acc, 9], [62, -2.6, theme.acc2, 6], [36, 3.4, theme.text, 3]].forEach(([radius, speed, paint, width]) => {
-      ctx.strokeStyle = paint; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(cx, cy, radius * breath, move * speed, move * speed + Math.PI * 1.4); ctx.stroke();
-    });
-    const dots = motionQuery.matches ? "..." : ".".repeat(Math.floor(t * 2) % 4);
-    plain("Sahneler üretiliyor" + dots, cx, cy + 165, 34, theme.text); plain(Math.floor(t) + " sn", cx, cy + 215, 24, theme.muted);
+    const t = (performance.now() - start) / 1000, { W, H } = setup(), theme = palette();
+    rect(0, 0, W, H, theme.bg);
+    const cx = W / 2, cy = H * 0.25;
+    ctx.strokeStyle = theme.acc2; ctx.lineWidth = 8; ctx.beginPath();
+    ctx.arc(cx, cy, 48, t * 2.4, t * 2.4 + Math.PI * 1.4); ctx.stroke();
+    plain(`Model önizləməsi · ${Math.floor(t)} sn`, cx, cy + 82, 26, theme.text);
+    rect(40, H * 0.62, W - 80, 12, theme.line);
+    loadingPreview.chars.forEach(c => drawCharacter(c, W, H * 0.92, t, (t % 2) / 2));
+    plain("İnsan modelləri və səhnə hazırlanır...", cx, H * 0.88, 22, theme.muted);
     loadingFrame = requestAnimationFrame(tick);
-  }; tick();
+  };
+  tick();
 }
 function stopLoading() { cancelAnimationFrame(loadingFrame); loadingFrame = 0; }
 
-function prepareAudio() {
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  try { if (!audio) { audio = new AC(); if (audio.createMediaStreamDestination) audioDest = audio.createMediaStreamDestination(); } if (audio.state === "suspended") audio.resume().catch(() => {}); } catch (e) { audio = null; audioDest = null; }
-}
-function playSfx(type) {
-  const settings = { bip: ["square", 620, 900, 0.18, 0.1], darbe: ["sawtooth", 180, 45, 0.6, 0.3], gizem: ["sine", 330, 220, 1.1, 0.25], komik: ["triangle", 250, 760, 0.35, 0.25] }[type];
-  if (!audio || !settings) return;
-  const [wave, from, to, length, volume] = settings, now = audio.currentTime, osc = audio.createOscillator(), gain = audio.createGain();
-  osc.type = wave; osc.frequency.setValueAtTime(from, now); osc.frequency.exponentialRampToValueAtTime(to, now + length);
-  gain.gain.setValueAtTime(volume, now); gain.gain.exponentialRampToValueAtTime(0.001, now + length);
-  osc.connect(gain); gain.connect(audio.destination); if (audioDest) gain.connect(audioDest); osc.start(now); osc.stop(now + length + 0.05);
-}
+async function generate() {
+  if (request || session) return;
+  const topic = $("topic").value.trim();
+  if (!topic) { toast("Əvvəl mövzu yaz."); return; }
+  const cfg = aiConfig();
+  if (cfg.lock) { toast("AI çağrıları Admin paneldə kilidlidir."); return; }
+  const key = $("apiKey").value.trim();
+  const count = Number($("count").value);
+  const controller = new AbortController(); request = controller;
+  setBusy("loading");
+  startLoading(topic, count);
 
-function pickMime() {
-  if (!window.MediaRecorder || !canvas.captureStream || !MediaRecorder.isTypeSupported) return "";
-  return ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"].find(type => MediaRecorder.isTypeSupported(type)) || "";
+  let planData = null, planModelUsed = "yerel-ehtiyat", assetScenes = null, usedFallback = true;
+
+  const canHelium = key && !cfg.stopHelium && Date.now() >= heliumCooldownUntil;
+  const canCarbon = key && !cfg.stopCarbon && Date.now() >= carbonCooldownUntil;
+
+  if (canHelium) {
+    setModelStatus(ANIM_MODEL, "checking");
+    $("status").textContent = "1/2: Helium plan yazır...";
+    try {
+      const r = await callGemini(ANIM_MODEL, key, planPrompt(topic, count), controller.signal);
+      if (Array.isArray(r?.scenes) && r.scenes.length >= count) { planData = r; planModelUsed = ANIM_MODEL; setModelStatus(ANIM_MODEL, "success"); }
+    } catch (e) {
+      if (String(e.message).includes("429")) heliumCooldownUntil = Date.now() + COOLDOWN_MS;
+      setModelStatus(ANIM_MODEL, "error", cfg.directTakeover ? "429·Devir" : "429");
+    }
+  } else {
+    setModelStatus(ANIM_MODEL, "error", cfg.stopHelium ? "Dayanıb" : "429");
+  }
+
+  if (canCarbon) {
+    setModelStatus(ASSET_MODEL, "checking");
+    $("status").textContent = planData ? "2/2: Carbon obyektləri çəkir..." : "Helium aktiv deyil; Carbon birbaşa işi özü aparır...";
+    try {
+      const r = await callGemini(ASSET_MODEL, key, planData ? carbonAssetPrompt(topic, planData) : planPrompt(topic, count), controller.signal);
+      if (Array.isArray(r?.scenes) && r.scenes.length >= count) {
+        if (!planData) { planData = r; planModelUsed = ASSET_MODEL; }
+        assetScenes = r.scenes.slice(0, count);
+        usedFallback = false;
+        setModelStatus(ASSET_MODEL, "success");
+      }
+    } catch (e) {
+      if (String(e.message).includes("429")) carbonCooldownUntil = Date.now() + COOLDOWN_MS;
+      setModelStatus(ASSET_MODEL, "error", "429");
+    }
+  } else {
+    setModelStatus(ASSET_MODEL, "error", cfg.stopCarbon ? "Dayanıb" : "429");
+  }
+
+  if (!planData) planData = localFallbackPlan(topic, count);
+  if (!assetScenes) assetScenes = fallbackAssetsFromPlan(planData, count);
+
+  const assetModelUsed = usedFallback ? planModelUsed : ASSET_MODEL;
+  lastPipelineInfo = { plan: planModelUsed, varlik: assetModelUsed, fallback: usedFallback };
+  draft = {
+    topic, count, header: str(planData.header, 45), hook: str(planData.hook, 80), cta: str(planData.cta, 80),
+    base: planData.scenes.slice(0, count).map((ps, i) => cleanScene({ ...ps, ...(assetScenes[i] || {}) }, i, count))
+  };
+
+  stopLoading(); request = null;
+  refresh();
+  $("status").textContent = `Plan: ${planModelUsed} · Varlıq: ${assetModelUsed} · ${scenes.length} səhnə`;
+  renderOnlineAdmin();
 }
-const mime = pickMime();
 
 function setBusy(state) {
   const busy = state !== "";
-  $("settings").disabled = busy; $("play").disabled = busy || !scenes.length; $("record").disabled = busy || !scenes.length || !mime;
-  $("cancel").hidden = !busy; $("cancel").textContent = state === "loading" ? "✕ İptal" : "■ Durdur";
-  $("reset").disabled = busy; $("copy").disabled = busy; $("json").disabled = busy;
-  document.querySelectorAll("#tags button, #scenes button, .block").forEach(b => b.disabled = busy);
+  $("settings").disabled = busy; $("play").disabled = busy || !scenes.length;
+  $("cancel").hidden = !busy; $("reset").disabled = busy; $("copy").disabled = busy; $("json").disabled = busy;
 }
 function highlight(index) {
   [...$("timeline").children].forEach((b, i) => b.classList.toggle("active", i === index));
@@ -890,295 +773,107 @@ function highlight(index) {
 }
 function run(recording) {
   if (!scenes.length || session || request) return;
-  const current = { recording, recorder: null, stream: null, cancelled: false, raf: 0, last: -1 };
-  prepareAudio(); drawScene(0, 0);
-  if (recording) {
-    try {
-      const chunks = []; current.stream = canvas.captureStream(30); const tracks = [...current.stream.getVideoTracks()];
-      if (audioDest) tracks.push(...audioDest.stream.getAudioTracks());
-      const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: $("quality").value === "1080" ? 8000000 : 4000000 });
-      recorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
-      recorder.onerror = () => { current.cancelled = true; finish(current); $("status").textContent = "Kayıt hatası. 720p ile tekrar dene."; };
-      recorder.onstop = () => { current.stream.getVideoTracks().forEach(track => track.stop()); if (!current.cancelled) saveVideo(chunks, recorder.mimeType || mime); };
-      recorder.start(500); current.recorder = recorder;
-    } catch (e) { if (current.stream) current.stream.getTracks().forEach(track => track.stop()); toast("Kayıt başlatılamadı. 720p veya güncel Chrome dene."); return; }
-    $("download").hidden = true;
-  }
-  session = current; setBusy("running"); const total = totalTime(), start = performance.now();
+  const current = { recording, cancelled: false, raf: 0, last: -1 };
+  session = current; setBusy("running");
+  const total = totalTime(), start = performance.now();
   function tick() {
     if (session !== current) return;
-    const passed = Math.max(0, (performance.now() - start) / 1000); let index = 0, before = 0;
-    while (index < scenes.length - 1 && passed >= before + scenes[index].duration) { before += scenes[index].duration; index++; }
-    if (index !== current.last) { current.last = index; frame = index; highlight(index); playSfx(scenes[index].sfx); }
-    drawScene(index, Math.min(passed - before, scenes[index].duration));
+    const passed = Math.max(0, (performance.now() - start) / 1000);
+    let idx = 0, before = 0;
+    while (idx < scenes.length - 1 && passed >= before + scenes[idx].duration) { before += scenes[idx].duration; idx++; }
+    if (idx !== current.last) { current.last = idx; frame = idx; highlight(idx); }
+    drawScene(idx, Math.min(passed - before, scenes[idx].duration));
     const ratio = Math.min(passed / total, 1); $("progress").value = ratio;
-    $("status").textContent = (recording ? "Kaydediliyor" : "Oynatılıyor") + ": %" + Math.round(ratio * 100) + " · Sahne " + (index + 1) + "/" + scenes.length;
-    if (ratio >= 1) { finish(current); return; } current.raf = requestAnimationFrame(tick);
-  } tick();
+    if (ratio >= 1) { finish(current); return; }
+    current.raf = requestAnimationFrame(tick);
+  }
+  tick();
 }
 function finish(current) {
-  if (session !== current) return; session = null; cancelAnimationFrame(current.raf);
-  if (current.recorder) setTimeout(() => { if (current.recorder.state !== "inactive") current.recorder.stop(); }, current.cancelled ? 0 : 100);
-  setBusy(""); $("progress").value = current.cancelled ? 0 : $("progress").value;
-  $("status").textContent = current.cancelled ? "Durduruldu." : (current.recording ? "Video hazırlanıyor..." : "Oynatma bitti.");
+  if (session !== current) return; session = null; cancelAnimationFrame(current.raf); setBusy("");
+  $("status").textContent = current.cancelled ? "Dayandırıldı." : "Bitdi.";
 }
-function cancelRun() { if (!session) return; session.cancelled = true; finish(session); }
-function saveVideo(chunks, type) {
-  const blob = new Blob(chunks, { type }); if (!blob.size) { $("status").textContent = "Video boş oluştu. 720p ile tekrar dene."; return; }
-  if (videoUrl) URL.revokeObjectURL(videoUrl); videoUrl = URL.createObjectURL(blob);
-  const ext = type.includes("mp4") ? "mp4" : "webm", link = $("download");
-  link.href = videoUrl; link.download = "kasaba-hikayesi." + ext; link.textContent = "⬇ Videoyu İndir (" + ext.toUpperCase() + ")"; link.hidden = false;
-  $("status").textContent = "Video hazır. İndir düğmesine dokun.";
-}
-
 function renderTags() {
   const box = $("tags"); box.replaceChildren();
-  if (!memory.length) { box.append(el("span", "Henüz kural yok.", "muted")); return; }
-  memory.forEach(id => { const tag = el("button", RULES[id].label + " ✕", "tag"); tag.onclick = () => { memory = memory.filter(other => other !== id); write(STORE.rules, JSON.stringify(memory)); refresh(); }; box.append(tag); });
+  if (!memory.length) { box.append(el("span", "Hələ qayda yoxdur.", "muted")); return; }
+  memory.forEach(id => { const b = el("button", RULES[id].label + " ✕", "tag"); b.onclick = () => { memory = memory.filter(x => x !== id); write(STORE.rules, JSON.stringify(memory)); refresh(); }; box.append(b); });
 }
 function learn(id) {
-  if (has(id)) { toast("Bu kural zaten hafızada."); return; }
-  const group = RULES[id].group; if (group) memory = memory.filter(other => RULES[other].group !== group);
-  memory.push(id); const saved = write(STORE.rules, JSON.stringify(memory)); refresh();
-  toast(saved ? "Öğrenildi ve uygulandı." : "Kaydedilemedi; sayfa kapanana kadar geçerli.");
+  if (has(id)) return;
+  const g = RULES[id].group; if (g) memory = memory.filter(x => RULES[x].group !== g);
+  memory.push(id); write(STORE.rules, JSON.stringify(memory)); refresh();
 }
 function renderScenes() {
   const box = $("scenes"); box.replaceChildren();
   scenes.forEach((s, i) => {
-    const card = el("article", "", "scene"); card.style.animationDelay = i * 0.05 + "s";
-    const head = el("h3"); head.append(el("span", (i + 1) + ". " + PHASES[s.phase]), el("span", s.duration + " sn", "muted"));
-    const details = "Zoom " + s.camera.zoom.toFixed(2) + " · " + TRANSITIONS[s.transition] + " · Altyazı: " + s.subtitle + " · Efekt: " + s.sfx;
-    const row = el("div", "", "learn"), select = el("select"); select.setAttribute("aria-label", "Öğrenilecek kural");
-    Object.entries(RULES).forEach(([id, rule]) => select.add(new Option(rule.label, id))); select.value = SUGGESTED[s.phase];
-    const button = el("button", "Bunu Öğren"); button.onclick = () => learn(select.value);
-    row.append(select, button); card.append(head, el("p", s.text), el("p", details, "muted"), row); box.append(card);
+    const card = el("article", "", "scene");
+    card.append(el("h3", `${i + 1}. ${PHASES[s.phase]}`), el("p", s.text));
+    const row = el("div", "", "learn"), sel = el("select");
+    Object.entries(RULES).forEach(([id, r]) => sel.add(new Option(r.label, id)));
+    sel.value = SUGGESTED[s.phase];
+    const btn = el("button", "Bunu Öyrən"); btn.onclick = () => learn(sel.value);
+    row.append(sel, btn); card.append(row); box.append(card);
   });
   $("sceneCard").hidden = !scenes.length;
 }
 function renderTimeline() {
-  const timeline = $("timeline"); timeline.replaceChildren();
-  scenes.forEach((s, i) => { const block = el("button", String(i + 1), "block"); block.style.flexGrow = s.duration; block.style.animationDelay = i * 0.04 + "s"; block.onclick = () => showStill(i); timeline.append(block); });
+  const tl = $("timeline"); tl.replaceChildren();
+  scenes.forEach((s, i) => { const b = el("button", String(i + 1), "block"); b.style.flexGrow = s.duration; b.onclick = () => { frame = i; drawScene(i, s.duration / 2); highlight(i); }; tl.append(b); });
 }
-function showStill(index) { frame = index; drawScene(index, scenes[index].duration / 2); highlight(index); }
-function invalidateVideo() { $("download").hidden = true; $("progress").value = 0; if (videoUrl) URL.revokeObjectURL(videoUrl); videoUrl = null; }
-function refresh() {
-  buildScenes(); renderTags(); renderScenes(); renderTimeline(); invalidateVideo(); setBusy("");
-  if (scenes.length) { showStill(Math.min(frame, scenes.length - 1)); $("status").textContent = scenes.length + " sahne · " + totalTime().toFixed(1) + " sn"; }
-  else { drawScene(0, 0); $("status").textContent = notice ? UNAVAILABLE + (errorDetail ? " (" + errorDetail + ")" : "") : "Önce sahne üret."; }
-}
-function fail(detail, carbonState, carbonDetail, heliumState, heliumDetail) {
-  draft = null; notice = UNAVAILABLE; errorDetail = detail || "";
-  if (carbonState) setModelStatus(ASSET_MODEL, carbonState, carbonDetail || "");
-  if (heliumState) setModelStatus(ANIM_MODEL, heliumState, heliumDetail || "");
-  refresh(); toast(UNAVAILABLE);
-}
-
-/* ---------- Üretim: Helium -> 429'da Carbon plan/varlık -> Yerel yedek ---------- */
-async function generate() {
-  if (request || session) return;
-  const topic = $("topic").value.trim();
-  if (!topic) { toast("Önce kasabada ne olduğunu yaz."); $("topic").focus(); return; }
-  draft = null; notice = ""; errorDetail = ""; frame = 0; refresh();
-
-  const key = $("apiKey").value.trim();
-  if (!key) { fail("API anahtarı yok"); return; }
-  if (adminData().lock === true) { fail("bu cihazda kilitli"); return; }
-
-  const controller = new AbortController(); request = controller;
-  let timedOut = false;
-  const timeout = setTimeout(() => { timedOut = true; controller.abort(); }, 300000);
-  setBusy("loading");
-  canvas.scrollIntoView({ behavior: scrollBehavior(), block: "center" });
-  startLoading();
-
-  try {
-    const count = Number($("count").value);
-    let planData = null;
-    let planModelUsed = ANIM_MODEL;
-    let usedLocalPlan = false;
-
-    if (Date.now() < heliumCooldownUntil) {
-      setModelStatus(ANIM_MODEL, "error", "429 beklemede");
-    } else {
-      $("status").textContent = "1/2: Helium hikâyeyi ve varlık planını yazıyor...";
-      setModelStatus(ANIM_MODEL, "checking");
-      try {
-        const res = await callGemini(ANIM_MODEL, key, planPrompt(topic, count), controller.signal);
-        if (!Array.isArray(res?.scenes) || res.scenes.length < count) throw new Error("geçersiz JSON: plan sahnesi eksik");
-        planData = res;
-        setModelStatus(ANIM_MODEL, "success");
-      } catch (planErr) {
-        if (controller.signal.aborted) throw planErr;
-        const msg = String(planErr?.message || "");
-        const is429 = msg.includes("429");
-        if (is429) heliumCooldownUntil = Date.now() + COOLDOWN_MS;
-        setModelStatus(ANIM_MODEL, "error", is429 ? "429 beklemede" : "Hata");
-      }
-    }
-
-    let assetScenes = null;
-    let usedFallback = false;
-
-    if (Date.now() < carbonCooldownUntil) {
-      usedFallback = true;
-      setModelStatus(ASSET_MODEL, "error", "429 beklemede");
-    } else {
-      $("status").textContent = planData
-        ? "2/2: Carbon planlanan modelleri ve sahne varlıklarını çiziyor..."
-        : "Helium 429 verdi; Carbon planı ve varlıkları birlikte üretiyor...";
-      setModelStatus(ASSET_MODEL, "checking");
-      try {
-        const prompt = planData ? carbonAssetPrompt(topic, planData) : planPrompt(topic, count);
-        const assetData = await callGemini(ASSET_MODEL, key, prompt, controller.signal);
-        if (!planData && Array.isArray(assetData?.scenes) && assetData.scenes.length >= count) {
-          planData = assetData;
-          planModelUsed = ASSET_MODEL;
-        }
-        assetScenes = validateAssets(assetData, count);
-        setModelStatus(ASSET_MODEL, "success");
-      } catch (assetErr) {
-        if (controller.signal.aborted) throw assetErr;
-        usedFallback = true;
-        const msg = String(assetErr?.message || "");
-        const is429 = msg.includes("429");
-        if (is429) carbonCooldownUntil = Date.now() + COOLDOWN_MS;
-        setModelStatus(ASSET_MODEL, "error", is429 ? "429 beklemede" : "Yedek");
-      }
-    }
-
-    if (!planData) {
-      planData = localFallbackPlan(topic, count);
-      planModelUsed = "yerel-yedek";
-      usedLocalPlan = true;
-    }
-
-    if (!assetScenes) {
-      assetScenes = fallbackAssetsFromPlan(planData, count);
-      usedFallback = true;
-    }
-
-    const assetModelUsed = usedFallback ? planModelUsed : ASSET_MODEL;
-    lastPipelineInfo = { plan: planModelUsed, varlik: assetModelUsed, fallback: usedFallback || usedLocalPlan };
-
-    const mergedScenes = planData.scenes.slice(0, count).map((planScene, i) => {
-      const asset = assetScenes[i] || {};
-      return cleanScene({
-        ...planScene,
-        bg: asset.bg || planScene.bg,
-        layers: asset.layers || planScene.layers,
-        objects: asset.objects || planScene.objects,
-        characters: asset.characters || planScene.characters,
-        camera: planScene.camera || asset.camera
-      }, i, count);
-    });
-
-    stopLoading(); request = null;
-    draft = {
-      topic, count,
-      header: str(planData.header, 45),
-      hook: str(planData.hook, 80),
-      cta: str(planData.cta, 80),
-      base: mergedScenes
-    };
-    refresh();
-    $("status").textContent = "Plan: " + planModelUsed + " · Varlık: " + assetModelUsed + " · " + scenes.length + " sahne · " + totalTime().toFixed(1) + " sn";
-  } catch (e) {
-    stopLoading(); request = null;
-    if (e.name === "AbortError" && !timedOut) {
-      resetModelStatuses(); refresh(); $("status").textContent = "İptal edildi.";
-    } else {
-      const detail = timedOut ? "zaman aşımı" : e instanceof TypeError ? "bağlantı sorunu" : (e.message || "Bilinmeyen hata");
-      fail(detail, Date.now() < carbonCooldownUntil ? "error" : undefined, Date.now() < carbonCooldownUntil ? "429 beklemede" : undefined, Date.now() < heliumCooldownUntil ? "error" : undefined, Date.now() < heliumCooldownUntil ? "429 beklemede" : detail.slice(0, 24));
-    }
-  } finally { clearTimeout(timeout); if (request === controller) request = null; }
-}
-
-function promptFor(s, i) {
-  const objects = s.objects.map(o => o.name).join(", ") || "yok";
-  const poses = s.characters.map(c => c.pose).join(", ") || "karakter yok";
-  return "Sahne " + (i + 1) + " (" + PHASES[s.phase] + ", " + s.duration + " sn): Roblox tarzı blok karakterli kasaba hikâyesi. Olay: " +
-    draft.topic + ". Anlatım: " + s.text + " Arka plan: " + s.bg.style + ", renkler " + s.bg.sky.join(" ") +
-    ". Nesneler: " + objects + ". Pozlar: " + poses + ". Kamera zoom: " + s.camera.zoom.toFixed(2) +
-    ". Geçiş: " + TRANSITIONS[s.transition] + ". Altyazı: " + s.subtitle + ". Ses: " + s.sfx +
-    ". Format: " + ($("format").value === "dikey" ? "9:16" : "16:9") + ".";
-}
-async function copyText(text) {
-  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
-    const area = el("textarea"); area.value = text; document.body.append(area); area.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (err) {} area.remove(); return ok;
-  }
-}
+function refresh() { buildScenes(); renderTags(); renderScenes(); renderTimeline(); setBusy(""); if (scenes.length) { drawScene(frame, scenes[frame].duration / 2); highlight(frame); } else drawScene(0, 0); }
 
 let attempts = 0, blockedUntil = 0;
-function adminData() { try { return JSON.parse(read(STORE.admin)) || {}; } catch (e) { return {}; } }
 async function pinHash(pin) {
-  if (!window.crypto || !crypto.subtle) return "p" + btoa("ayh:" + pin);
   const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ayh:" + pin));
   return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
-function openAdmin() {
-  $("admin").hidden = false; $("adminLogin").hidden = false; $("adminPanel").hidden = true; $("pin").value = "";
-  $("pinLabel").textContent = adminData().pin ? "PIN" : "Yeni PIN belirle (4-8 rakam)"; $("admin").scrollIntoView({ behavior: scrollBehavior() });
-}
+function openAdmin() { $("admin").hidden = false; $("adminLogin").hidden = false; $("adminPanel").hidden = true; $("pinLabel").textContent = adminData().pin ? "PIN" : "Yeni PIN (4-8 rəqəm)"; }
 async function unlockAdmin() {
-  const pin = $("pin").value; if (Date.now() < blockedUntil) { toast("Çok fazla deneme. 30 saniye bekle."); return; }
-  if (!/^\d{4,8}$/.test(pin)) { toast("PIN 4-8 rakam olmalı."); return; }
-  const data = adminData(), value = await pinHash(pin);
-  if (!data.pin) { data.pin = value; if (!write(STORE.admin, JSON.stringify(data))) { toast("Tarayıcı kayda izin vermiyor."); return; } }
-  else if (data.pin !== value) { if (++attempts >= 5) { attempts = 0; blockedUntil = Date.now() + 30000; } toast("Yanlış PIN."); return; }
-  attempts = 0; $("pin").value = ""; $("notes").value = data.notes || ""; $("lockAI").checked = data.lock === true;
+  const pin = $("pin").value;
+  if (Date.now() < blockedUntil) { toast("30 san gözlə."); return; }
+  if (!/^\d{4,8}$/.test(pin)) { toast("4-8 rəqəm yaz."); return; }
+  const d = adminData(), h = await pinHash(pin);
+  if (!d.pin) { d.pin = h; write(STORE.admin, JSON.stringify(d)); }
+  else if (d.pin !== h) { if (++attempts >= 5) { attempts = 0; blockedUntil = Date.now() + 30000; } toast("Səhv PIN."); return; }
+  attempts = 0; $("pin").value = "";
+  $("stopHelium").checked = d.stopHelium === true;
+  $("stopCarbon").checked = d.stopCarbon === true;
+  $("directTakeover").checked = d.directTakeover !== false;
+  $("lockAI").checked = d.lock === true;
+  $("notes").value = d.notes || "";
   $("adminLogin").hidden = true; $("adminPanel").hidden = false;
+  renderOnlineAdmin();
 }
 
-document.addEventListener("click", ripple, true);
-document.addEventListener("touchstart", () => {}, { passive: true });
-if (darkQuery.addEventListener) darkQuery.addEventListener("change", () => { if (!scenes.length && !request) drawScene(0, 0); });
 $("generate").onclick = generate;
 $("format").onchange = $("quality").onchange = () => { resizeCanvas(); refresh(); };
-$("play").onclick = () => run(false); $("record").onclick = () => run(true);
-$("cancel").onclick = () => { if (request) request.abort(); else cancelRun(); };
-$("reset").onclick = () => { if (!confirm("Tüm öğrenilen kurallar silinsin mi?")) return; memory = []; remove(STORE.rules); refresh(); toast("Hafıza sıfırlandı."); };
+$("play").onclick = () => run(false);
+$("cancel").onclick = () => { if (request) request.abort(); else if (session) { session.cancelled = true; finish(session); } };
+$("reset").onclick = () => { memory = []; remove(STORE.rules); refresh(); };
 $("apiKey").oninput = scheduleApiCheck;
-$("apiKey").onchange = () => {
-  clearTimeout(apiCheckTimer); apiCheckTimer = 0;
-  const key = $("apiKey").value.trim();
-  if (!key) { cancelApiCheck(); cancelModelChecks(); setApiStatus("idle"); resetModelStatuses(); return; }
-  cancelApiCheck(); cancelModelChecks();
-  const apiSeq = apiCheckSequence, modelSeq = modelCheckSequence;
-  checkApiKey(key, apiSeq);
-  const controllers = [new AbortController(), new AbortController()]; modelCheckControllers = controllers;
-  checkOneModel(key, ANIM_MODEL, modelSeq, controllers[0]); checkOneModel(key, ASSET_MODEL, modelSeq, controllers[1]);
-};
-$("clearKey").onclick = () => {
-  cancelApiCheck(); cancelModelChecks(); if (request) request.abort();
-  $("apiKey").value = ""; remove(STORE.key); setApiStatus("idle"); resetModelStatuses(); toast("Anahtar temizlendi.");
-};
-$("copy").onclick = async () => {
-  if (!scenes.length) return;
-  const ok = await copyText(scenes.map((s, i) => promptFor(s, i)).join("\n\n"));
-  toast(ok ? "Promptlar kopyalandı." : "Kopyalanamadı. JSON indirmeyi dene.");
-};
+$("clearKey").onclick = () => { cancelApiCheck(); cancelModelChecks(); $("apiKey").value = ""; remove(STORE.key); setApiStatus("idle"); resetModelStatuses(); };
+$("copy").onclick = async () => { if (scenes.length) { await navigator.clipboard.writeText(scenes.map((s, i) => `Səhnə ${i + 1}: ${s.text}`).join("\n")); toast("Kopyalandı."); } };
 $("json").onclick = () => {
   if (!scenes.length) return;
-  const data = {
-    olay: draft.topic, baslik: draft.header, format: $("format").value === "dikey" ? "9:16" : "16:9",
-    toplamSure: Number(totalTime().toFixed(1)), modelBilgisi: lastPipelineInfo,
-    sahneler: scenes.map((s, i) => ({ no: i + 1, ...s, prompt: promptFor(s, i) }))
-  };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-  const a = el("a"); a.href = url; a.download = "kasaba-sahneleri.json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ olay: draft.topic, modelBilgisi: lastPipelineInfo, sahneler: scenes }, null, 2)], { type: "application/json" }));
+  const a = el("a"); a.href = url; a.download = "kasaba-sahneleri.json"; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
-let taps = 0, tapTimer = 0;
-$("title").onclick = () => { clearTimeout(tapTimer); tapTimer = setTimeout(() => taps = 0, 1500); if (++taps >= 5) { taps = 0; openAdmin(); } };
+let taps = 0; $("title").onclick = () => { if (++taps >= 5) { taps = 0; openAdmin(); } };
 $("pinButton").onclick = unlockAdmin;
-$("saveAdmin").onclick = () => { const data = adminData(); data.notes = $("notes").value; data.lock = $("lockAI").checked; toast(write(STORE.admin, JSON.stringify(data)) ? "Kaydedildi." : "Kaydedilemedi."); };
-$("closeAdmin").onclick = () => { $("admin").hidden = true; $("notes").value = ""; };
-$("resetAdmin").onclick = () => { if (!confirm("PIN, notlar ve kilit silinsin mi?")) return; remove(STORE.admin); $("admin").hidden = true; toast("Admin verisi silindi."); };
-document.addEventListener("visibilitychange", () => { if (document.hidden && session) { cancelRun(); toast("Sekmeden çıkıldığı için durduruldu."); } });
+$("probeOnline").onclick = probeLiveGeneration;
+$("clearCooldowns").onclick = () => { carbonCooldownUntil = 0; heliumCooldownUntil = 0; resetModelStatuses(); toast("Soyutma sıfırlandı."); };
+$("saveAdmin").onclick = () => {
+  const d = adminData();
+  d.stopHelium = $("stopHelium").checked; d.stopCarbon = $("stopCarbon").checked;
+  d.directTakeover = $("directTakeover").checked; d.lock = $("lockAI").checked; d.notes = $("notes").value;
+  write(STORE.admin, JSON.stringify(d)); resetModelStatuses(); toast("Yadda saxlanıldı.");
+};
+$("closeAdmin").onclick = () => { $("admin").hidden = true; };
+$("resetAdmin").onclick = () => { remove(STORE.admin); $("admin").hidden = true; resetModelStatuses(); };
 
-for (let n = 4; n <= 30; n++) { const seconds = sceneSeconds(n).toLocaleString("tr-TR"); $("count").add(new Option(n + " sahne · her biri " + seconds + " sn", n, n === 6, n === 6)); }
+for (let n = 4; n <= 30; n++) $("count").add(new Option(`${n} səhnə · ${sceneSeconds(n).toFixed(2)} san`, n, n === 6, n === 6));
 $("apiKey").value = read(STORE.key) || "";
 if ($("apiKey").value.trim()) scheduleApiCheck(); else { setApiStatus("idle"); resetModelStatuses(); }
-if (!mime) { $("support").textContent = "Bu cihaz video kaydını desteklemiyor. Önizleme çalışır; video için güncel Chrome, Edge veya Safari dene."; $("support").hidden = false; }
 resizeCanvas(); refresh();
 if (new URLSearchParams(location.search).get("admin") === "1") openAdmin();
 </script>
