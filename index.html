@@ -120,7 +120,7 @@
 <main>
   <header>
     <h1 id="title">Ayh AI Studio</h1>
-    <p class="muted">Konunu yaz; önce Helium planlasın, sonra Carbon varlıkları üretsin.</p>
+    <p class="muted">Konunu yaz; önce Helium planlasın, 429'da Carbon devreye girsin.</p>
   </header>
 
   <div class="card warn" id="support" role="alert" hidden></div>
@@ -227,7 +227,7 @@ const DEFAULT_MODEL = ANIM_MODEL;
 const STORE = { rules: "ayhStudioRules", key: "ayhGeminiKey", admin: "ayhAdmin" };
 const UNAVAILABLE = "Şu an kullanıma mevcut değil, lütfen daha sonra deneyin.";
 const MAX_SECONDS = 30;
-const CARBON_COOLDOWN_MS = 3 * 60 * 1000;
+const COOLDOWN_MS = 3 * 60 * 1000;
 
 const API_CHECK_DELAY = 700;
 const API_CHECK_TIMEOUT = 12000;
@@ -240,6 +240,7 @@ let modelCheckTimer = 0;
 let modelCheckControllers = [];
 let modelCheckSequence = 0;
 let carbonCooldownUntil = 0;
+let heliumCooldownUntil = 0;
 
 const RULES = {
   kanca:   { label: "Soruyla açılış yap" },
@@ -293,7 +294,7 @@ let loadingFrame = 0;
 let audio = null;
 let audioDest = null;
 let videoUrl = null;
-let lastPipelineInfo = { plan: ANIM_MODEL, varlik: ANIM_MODEL, fallback: false };
+let lastPipelineInfo = { plan: ANIM_MODEL, varlik: ASSET_MODEL, fallback: false };
 
 function read(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
 function write(key, value) { try { localStorage.setItem(key, value); return true; } catch (e) { return false; } }
@@ -369,9 +370,10 @@ function setModelStatus(model, state, detail) {
   box.title = detail || model;
 }
 function resetModelStatuses() {
-  const cool = Date.now() < carbonCooldownUntil;
-  setModelStatus(ASSET_MODEL, cool ? "error" : "idle", cool ? "429 beklemede" : "");
-  setModelStatus(ANIM_MODEL, "idle");
+  const cCool = Date.now() < carbonCooldownUntil;
+  const hCool = Date.now() < heliumCooldownUntil;
+  setModelStatus(ASSET_MODEL, cCool ? "error" : "idle", cCool ? "429 beklemede" : "");
+  setModelStatus(ANIM_MODEL, hCool ? "error" : "idle", hCool ? "429 beklemede" : "");
 }
 function cancelApiCheck() {
   clearTimeout(apiCheckTimer); apiCheckTimer = 0; apiCheckSequence++;
@@ -389,8 +391,9 @@ function statusForHttp(code) {
   return "Kapalı";
 }
 async function checkOneModel(key, model, sequence, controller) {
-  if (model === ASSET_MODEL && Date.now() < carbonCooldownUntil) {
-    setModelStatus(ASSET_MODEL, "error", "429 beklemede");
+  const coolUntil = model === ASSET_MODEL ? carbonCooldownUntil : heliumCooldownUntil;
+  if (Date.now() < coolUntil) {
+    setModelStatus(model, "error", "429 beklemede");
     return;
   }
   setModelStatus(model, "checking");
@@ -468,24 +471,24 @@ function ripple(event) {
   layer.append(wave); document.body.append(layer); setTimeout(() => layer.remove(), 550);
 }
 
-/* ---------- Ters sıralı Gemini hattı: 1) Helium plan -> 2) Carbon varlık ---------- */
+/* ---------- Ters sıralı Gemini hattı + çift yönlü 429 fallback ---------- */
 function planPrompt(topic, count) {
   const seconds = sceneSeconds(count);
   const maxChars = Math.round(clamp(seconds * 22, 25, 110));
   const rules = memory.filter(id => id !== "kanca" && id !== "cta").map(id => RULES[id].label).join(", ") || "yok";
   return [
-    "Sen kısa video yönetmeni ve sahne planlayıcısısın. Henüz piksel/parça çizimi yapma; hikâyeyi, sahne kurgusunu ve Carbon'un çizeceği varlık tariflerini yaz.",
+    "Sen kısa video yönetmeni ve sahne planlayıcısısın. Hikâyeyi, sahne kurgusunu ve varlık tariflerini yaz.",
     "Olay: " + JSON.stringify(topic),
     "Format: " + $("format").value + ". Kullanıcı kuralları: " + rules + ".",
     "Tam " + count + " sahne, sırasıyla: " + structure(count).join(", ") + ".",
     "Her sahne " + seconds + " sn; altyazı en fazla " + maxChars + " karakter olsun.",
     "YALNIZCA geçerli JSON döndür. Şema: " + JSON.stringify({
-      header: "Ekran başlığı",
-      hook: "Kısa açılış sorusu",
-      cta: "2. bölüm sorusu",
+      header: "Kasaba Gizemi",
+      hook: "Bu gece ne oldu?",
+      cta: "2. bölümde ne çıkacak?",
       scenes: [{
-        tag: "Sahne etiketi",
-        text: "Sahne anlatımı",
+        tag: "Gece nöbeti",
+        text: "Kasabada beklenmedik bir olay başladı.",
         subtitleColor: "#ffffff",
         transition: "yumusak",
         sfx: "gizem",
@@ -508,7 +511,7 @@ function carbonAssetPrompt(topic, planData) {
     ? "En fazla 2 katman, 3 karakter, 4 nesne; nesne başına 4-6 parça."
     : "En fazla 4 katman, 4 karakter, 8 nesne; nesne başına 4-8 parça.";
   return [
-    "Sen görsel varlık ve model üretim motorusun. Helium'un hazırladığı sahne planına göre bg, layers, objects ve characters JSON'u üret.",
+    "Sen görsel varlık ve model üretim motorusun. Planlanan sahnelere göre bg, layers, objects ve characters JSON'u üret.",
     "Konu: " + JSON.stringify(topic) + ". " + detail,
     "Her nesnenin parts dizisinde en az 4-8 ayrı çizilebilir parça olsun (type, x, y, w/h veya r, color).",
     "Karakterlerde x,y,size,facing,pose,moveX,moveY,color,skin,hair,hairColor,hat,hatColor,clothing,clothingColor alanları olsun.",
@@ -553,6 +556,32 @@ async function callGemini(model, key, prompt, parentSignal) {
     if (timedOut) throw new Error("zaman aşımı");
     throw e;
   } finally { clearTimeout(timer); parentSignal.removeEventListener("abort", abort); }
+}
+function localFallbackPlan(topic, count) {
+  const phases = structure(count);
+  const words = topic.split(/\s+/).filter(Boolean);
+  const shortTopic = words.slice(0, 5).join(" ") || "Kasaba olayı";
+  return {
+    header: shortTopic.slice(0, 40),
+    hook: shortTopic + " neden oldu?",
+    cta: "2. bölümde ne ortaya çıkacak?",
+    scenes: phases.map((phase, i) => ({
+      tag: PHASES[phase],
+      text: i === 0 ? shortTopic + " kasabayı şaşırttı." : i === count - 1 ? "Gizem henüz çözülmedi." : (i + 1) + ". sahnede izler belirdi.",
+      subtitleColor: "#ffffff",
+      transition: phase === "kirilma" ? "sert" : "yumusak",
+      sfx: phase === "kirilma" ? "darbe" : phase === "acilis" ? "gizem" : "bip",
+      camera: { zoom: phase === "kirilma" ? 1.25 : 1.08, x: 0, y: 0, pan: (i % 2 ? -0.02 : 0.02), shake: phase === "kirilma" ? 0.25 : 0 },
+      assetPlan: {
+        mood: "kasaba",
+        skyStyle: i % 3 === 0 ? "stars" : i % 3 === 1 ? "fog" : "gradient",
+        skyColors: i % 2 === 0 ? ["#141c38", "#3a2e63"] : ["#1e293b", "#0f766e"],
+        groundColor: "#26332a",
+        objectSpecs: [{ name: "fener", x: 0.68, y: 0.72, motion: "pulse", color: "#f59e0b" }],
+        characterSpecs: [{ x: 0.32, y: 0.72, facing: "right", pose: phase === "kirilma" ? "scared" : "point", hair: "short", hat: "cap", clothing: "jacket", color: "#7c5cff" }]
+      }
+    }))
+  };
 }
 function fallbackAssetsFromPlan(planData, count) {
   return planData.scenes.slice(0, count).map((s, i) => {
@@ -944,7 +973,7 @@ function fail(detail, carbonState, carbonDetail, heliumState, heliumDetail) {
   refresh(); toast(UNAVAILABLE);
 }
 
-/* ---------- Ters sıralı üretim: 1) Helium plan -> 2) Carbon varlık ---------- */
+/* ---------- Üretim: Helium -> 429'da Carbon plan/varlık -> Yerel yedek ---------- */
 async function generate() {
   if (request || session) return;
   const topic = $("topic").value.trim();
@@ -964,22 +993,47 @@ async function generate() {
 
   try {
     const count = Number($("count").value);
-    $("status").textContent = "1/2: Helium hikâyeyi ve varlık planını yazıyor...";
-    setModelStatus(ANIM_MODEL, "checking");
-    const planData = await callGemini(ANIM_MODEL, key, planPrompt(topic, count), controller.signal);
-    if (!Array.isArray(planData?.scenes) || planData.scenes.length < count) throw new Error("geçersiz JSON: plan sahnesi eksik");
-    setModelStatus(ANIM_MODEL, "success");
+    let planData = null;
+    let planModelUsed = ANIM_MODEL;
+    let usedLocalPlan = false;
 
-    let assetScenes, usedFallback = false;
+    if (Date.now() < heliumCooldownUntil) {
+      setModelStatus(ANIM_MODEL, "error", "429 beklemede");
+    } else {
+      $("status").textContent = "1/2: Helium hikâyeyi ve varlık planını yazıyor...";
+      setModelStatus(ANIM_MODEL, "checking");
+      try {
+        const res = await callGemini(ANIM_MODEL, key, planPrompt(topic, count), controller.signal);
+        if (!Array.isArray(res?.scenes) || res.scenes.length < count) throw new Error("geçersiz JSON: plan sahnesi eksik");
+        planData = res;
+        setModelStatus(ANIM_MODEL, "success");
+      } catch (planErr) {
+        if (controller.signal.aborted) throw planErr;
+        const msg = String(planErr?.message || "");
+        const is429 = msg.includes("429");
+        if (is429) heliumCooldownUntil = Date.now() + COOLDOWN_MS;
+        setModelStatus(ANIM_MODEL, "error", is429 ? "429 beklemede" : "Hata");
+      }
+    }
+
+    let assetScenes = null;
+    let usedFallback = false;
+
     if (Date.now() < carbonCooldownUntil) {
       usedFallback = true;
       setModelStatus(ASSET_MODEL, "error", "429 beklemede");
-      assetScenes = fallbackAssetsFromPlan(planData, count);
     } else {
-      $("status").textContent = "2/2: Carbon planlanan modelleri ve sahne varlıklarını çiziyor...";
+      $("status").textContent = planData
+        ? "2/2: Carbon planlanan modelleri ve sahne varlıklarını çiziyor..."
+        : "Helium 429 verdi; Carbon planı ve varlıkları birlikte üretiyor...";
       setModelStatus(ASSET_MODEL, "checking");
       try {
-        const assetData = await callGemini(ASSET_MODEL, key, carbonAssetPrompt(topic, planData), controller.signal);
+        const prompt = planData ? carbonAssetPrompt(topic, planData) : planPrompt(topic, count);
+        const assetData = await callGemini(ASSET_MODEL, key, prompt, controller.signal);
+        if (!planData && Array.isArray(assetData?.scenes) && assetData.scenes.length >= count) {
+          planData = assetData;
+          planModelUsed = ASSET_MODEL;
+        }
         assetScenes = validateAssets(assetData, count);
         setModelStatus(ASSET_MODEL, "success");
       } catch (assetErr) {
@@ -987,13 +1041,25 @@ async function generate() {
         usedFallback = true;
         const msg = String(assetErr?.message || "");
         const is429 = msg.includes("429");
-        if (is429) carbonCooldownUntil = Date.now() + CARBON_COOLDOWN_MS;
+        if (is429) carbonCooldownUntil = Date.now() + COOLDOWN_MS;
         setModelStatus(ASSET_MODEL, "error", is429 ? "429 beklemede" : "Yedek");
-        assetScenes = fallbackAssetsFromPlan(planData, count);
       }
     }
 
-    lastPipelineInfo = { plan: ANIM_MODEL, varlik: usedFallback ? ANIM_MODEL : ASSET_MODEL, fallback: usedFallback };
+    if (!planData) {
+      planData = localFallbackPlan(topic, count);
+      planModelUsed = "yerel-yedek";
+      usedLocalPlan = true;
+    }
+
+    if (!assetScenes) {
+      assetScenes = fallbackAssetsFromPlan(planData, count);
+      usedFallback = true;
+    }
+
+    const assetModelUsed = usedFallback ? planModelUsed : ASSET_MODEL;
+    lastPipelineInfo = { plan: planModelUsed, varlik: assetModelUsed, fallback: usedFallback || usedLocalPlan };
+
     const mergedScenes = planData.scenes.slice(0, count).map((planScene, i) => {
       const asset = assetScenes[i] || {};
       return cleanScene({
@@ -1015,14 +1081,14 @@ async function generate() {
       base: mergedScenes
     };
     refresh();
-    $("status").textContent = (usedFallback ? "Helium planladı · Carbon soğumada, varlıklar Helium yedeğiyle tamamlandı · " : "Helium planladı · Carbon üretti · ") + scenes.length + " sahne · " + totalTime().toFixed(1) + " sn";
+    $("status").textContent = "Plan: " + planModelUsed + " · Varlık: " + assetModelUsed + " · " + scenes.length + " sahne · " + totalTime().toFixed(1) + " sn";
   } catch (e) {
     stopLoading(); request = null;
     if (e.name === "AbortError" && !timedOut) {
       resetModelStatuses(); refresh(); $("status").textContent = "İptal edildi.";
     } else {
       const detail = timedOut ? "zaman aşımı" : e instanceof TypeError ? "bağlantı sorunu" : (e.message || "Bilinmeyen hata");
-      fail(detail, Date.now() < carbonCooldownUntil ? "error" : undefined, Date.now() < carbonCooldownUntil ? "429 beklemede" : undefined, "error", detail.slice(0, 24));
+      fail(detail, Date.now() < carbonCooldownUntil ? "error" : undefined, Date.now() < carbonCooldownUntil ? "429 beklemede" : undefined, Date.now() < heliumCooldownUntil ? "error" : undefined, Date.now() < heliumCooldownUntil ? "429 beklemede" : detail.slice(0, 24));
     }
   } finally { clearTimeout(timeout); if (request === controller) request = null; }
 }
