@@ -97,7 +97,7 @@
 <main>
   <header>
     <h1 id="title">Ayh AI Studio</h1>
-    <p class="muted">Tek yapay zekâ modu (gemini-helium): özəl kitabxana, 5 xarakter və ağıllı prompt yoxlaması.</p>
+    <p class="muted">Tek yapay zekâ modu (gemini-helium): özel kütüphane, 15 karakter ve akıllı prompt kontrolü.</p>
   </header>
 
   <div class="card warn" id="support" role="alert" hidden></div>
@@ -120,15 +120,15 @@
   </section>
 
   <section class="card" id="librarySection">
-    <h2>Özəl Kitabxana (5 Xarakter)</h2>
-    <p class="muted" style="margin-bottom:10px">Modellərin canlı önizləməsinə bax; <strong>Mən</strong> və <strong>Dost</strong> rollarını təyin et.</p>
+    <h2>Özel Kütüphane (15 Karakter)</h2>
+    <p class="muted" style="margin-bottom:10px">Modellerin canlı önizlemesine bak; <strong>Ben</strong> ve <strong>Arkadaş</strong> rollerini belirle.</p>
     <div class="lib-grid" id="libraryGrid"></div>
   </section>
 
   <section class="card">
     <fieldset id="settings">
       <label for="topic">Kasabada ne oldu?</label>
-      <textarea id="topic" maxlength="200" placeholder="Örn: Tək başıma gecə damda durmuşam / Arkadaşımla kənddə sirli işıq gördük"></textarea>
+      <textarea id="topic" maxlength="200" placeholder="Örn: Tek başıma gece çatıda durmuşum / Arkadaşımla köyde gizemli ışık gördük"></textarea>
       <div class="grid">
         <label>Tempo
           <select id="tempo">
@@ -157,19 +157,19 @@
     </fieldset>
 
     <div class="prompt-gate" id="promptGate" hidden>
-      <h3 id="gateTitle">Prompt Yoxlaması</h3>
+      <h3 id="gateTitle">Prompt Kontrolü</h3>
       <p class="muted" id="gateDesc"></p>
       <div class="grid" style="margin-top:10px">
-        <label id="gateMainLabel">Sənin xarakterin
+        <label id="gateMainLabel">Senin karakterin
           <select id="gateMainChar"></select>
         </label>
-        <label id="gateFriendLabel">Arkadaşının xarakteri
+        <label id="gateFriendLabel">Arkadaşının karakteri
           <select id="gateFriendChar"></select>
         </label>
       </div>
       <div class="row">
-        <button id="gateConfirm" class="primary">Təsdiqlə və Üret</button>
-        <button id="gateCancel" type="button">İmtina</button>
+        <button id="gateConfirm" class="primary">Onayla ve Üret</button>
+        <button id="gateCancel" type="button">İptal</button>
       </div>
     </div>
   </section>
@@ -247,29 +247,79 @@ let apiCheckTimer = 0, apiCheckController = null, apiCheckSequence = 0;
 
 const CHARACTER_LIBRARY = {
   mavi_hoodie: {
-    id: "mavi_hoodie", name: "Mavi Hoodie", roleTag: "Əsas",
+    id: "mavi_hoodie", name: "Mavi Hoodie", roleTag: "Ana",
     color: "#1668c4", dark: "#0e478a", pants: "#232733", shoe: "#2c3140",
     skin: "#f3c7a5", hair: "#24262e", hairStyle: "spikes", accessory: "hood"
   },
   qirmizi_jaket: {
-    id: "qirmizi_jaket", name: "Qırmızı Jaket", roleTag: "Enerji",
+    id: "qirmizi_jaket", name: "Kırmızı Ceket", roleTag: "Enerji",
     color: "#d93848", dark: "#8f1d2a", pants: "#1e222d", shoe: "#383d4d",
     skin: "#efc19d", hair: "#3d2318", hairStyle: "side", accessory: "collar"
   },
   yasil_kargo: {
-    id: "yasil_kargo", name: "Yaşıl Kargo", roleTag: "Kəşfiyyat",
+    id: "yasil_kargo", name: "Yeşil Kargo", roleTag: "Keşif",
     color: "#238b54", dark: "#145734", pants: "#3c4738", shoe: "#272c26",
     skin: "#f5cfa9", hair: "#5a3b22", hairStyle: "cap", accessory: "cap"
   },
   benovseyi_hudi: {
-    id: "benovseyi_hudi", name: "Bənövşəyi Hudi", roleTag: "Sirli",
+    id: "benovseyi_hudi", name: "Mor Hoodie", roleTag: "Gizem",
     color: "#7644d9", dark: "#482491", pants: "#1d1b2b", shoe: "#2f2c42",
     skin: "#e9be9e", hair: "#191824", hairStyle: "fringes", accessory: "hood"
   },
   qizil_kapitan: {
-    id: "qizil_kapitan", name: "Qızıl Kapitan", roleTag: "Lider",
+    id: "qizil_kapitan", name: "Altın Kaptan", roleTag: "Lider",
     color: "#d49b1a", dark: "#8a620b", pants: "#242938", shoe: "#1c1f29",
-    skin: "#f2c49e", hair: "#2b251d", hairStyle: "slick", accessory: "visor"
+    skin: "#f2c49e", hair: "#2b251d", hairStyle: "visor", accessory: "visor"
+  },
+  golge_gezgin: {
+    id: "golge_gezgin", name: "Gölge Gezgin", roleTag: "Gece",
+    color: "#2d3348", dark: "#181b28", pants: "#14161f", shoe: "#3b425c",
+    skin: "#e4b898", hair: "#11131a", hairStyle: "hood", accessory: "hood"
+  },
+  neon_kurye: {
+    id: "neon_kurye", name: "Neon Kurye", roleTag: "Hız",
+    color: "#0b9cb8", dark: "#066375", pants: "#1d2430", shoe: "#22d3ee",
+    skin: "#f1c5a4", hair: "#1d2636", hairStyle: "visor", accessory: "visor"
+  },
+  kizil_muhafiz: {
+    id: "kizil_muhafiz", name: "Kızıl Muhafız", roleTag: "Aksiyon",
+    color: "#b8293d", dark: "#731422", pants: "#262229", shoe: "#1f1d24",
+    skin: "#ecc09d", hair: "#5c1d24", hairStyle: "mohawk", accessory: "collar"
+  },
+  buzul_gozcu: {
+    id: "buzul_gozcu", name: "Buzul Gözcü", roleTag: "Sakin",
+    color: "#3b82c4", dark: "#225382", pants: "#263140", shoe: "#cfd8e3",
+    skin: "#f6d4bc", hair: "#3d546b", hairStyle: "slick", accessory: "collar"
+  },
+  turuncu_tamirci: {
+    id: "turuncu_tamirci", name: "Turuncu Tamirci", roleTag: "Usta",
+    color: "#e06d1b", dark: "#96430a", pants: "#383532", shoe: "#242220",
+    skin: "#ebb994", hair: "#3b2c22", hairStyle: "cap", accessory: "cap"
+  },
+  gumus_dedektif: {
+    id: "gumus_dedektif", name: "Gümüş Dedektif", roleTag: "İz",
+    color: "#5b657a", dark: "#363d4d", pants: "#222630", shoe: "#191c24",
+    skin: "#f0c6a8", hair: "#2b303a", hairStyle: "bun", accessory: "collar"
+  },
+  zumrut_izci: {
+    id: "zumrut_izci", name: "Zümrüt İzci", roleTag: "Doğa",
+    color: "#159969", dark: "#0c5e40", pants: "#2c3b34", shoe: "#3d2e22",
+    skin: "#f2c8a7", hair: "#2e241b", hairStyle: "bob", accessory: "hood"
+  },
+  kraliyet_sovalye: {
+    id: "kraliyet_sovalye", name: "Kraliyet Şövalye", roleTag: "Savunma",
+    color: "#4338ca", dark: "#282085", pants: "#1f2236", shoe: "#94a3b8",
+    skin: "#f1c7a6", hair: "#33291e", hairStyle: "beanie", accessory: "cap"
+  },
+  pembe_yildiz: {
+    id: "pembe_yildiz", name: "Pembe Yıldız", roleTag: "Sahne",
+    color: "#db3b8b", dark: "#8f1d56", pants: "#241d2e", shoe: "#f472b6",
+    skin: "#f6cdb2", hair: "#3b1d33", hairStyle: "bun", accessory: "hood"
+  },
+  kul_profesor: {
+    id: "kul_profesor", name: "Kül Profesör", roleTag: "Analiz",
+    color: "#6b7280", dark: "#3f444d", pants: "#272a30", shoe: "#181a1f",
+    skin: "#ecc3a5", hair: "#4b5563", hairStyle: "fringes", accessory: "collar"
   }
 };
 const CHAR_IDS = Object.keys(CHARACTER_LIBRARY);
@@ -371,18 +421,18 @@ function recordDiagnostic(source, summary){
   saveAdminData({ lastError: lastErrorSummary });
 }
 
-/* ---------- Prompt Analizi (Təkbaşına vs Dost/Çoxlu) ---------- */
+/* ---------- Prompt Analizi (Tek Başına vs Arkadaş/Çoklu) ---------- */
 
 function analyzePrompt(topic){
   const t = topic.toLowerCase();
   const groupPatterns = [
-    /\barkada[şş][ıi]mla\b/, /\bdostumla\b/, /\byolda[şş]\b/, /\bçoxlu\b/,
-    /\biki nəfər\b/, /\bhamımız\b/, /\bbirlikdə\b/, /\bberaber\b/, /\bçocuklar\b/,
-    /\binsanlar\b/, /\biki kişi\b/, /\bekip\b/, /\bgrup\b/
+    /\barkada[şş][ıi]mla\b/, /\bdostumla\b/, /\byolda[şş]\b/, /\bçoxlu\b/, /\bçoklu\b/,
+    /\biki nəfər\b/, /\biki kişi\b/, /\bhamımız\b/, /\bbirlikdə\b/, /\bbirlikte\b/,
+    /\bberaber\b/, /\bçocuklar\b/, /\binsanlar\b/, /\bekip\b/, /\bgrup\b/
   ];
   const soloPatterns = [
-    /\btək başıma\b/, /\btəkbaşıma\b/, /\byalnız\b/, /\btek başıma\b/, /\byalniz\b/,
-    /\bbir başıma\b/, /\bmən tək\b/, /\bben tek\b/
+    /\btək başıma\b/, /\btəkbaşıma\b/, /\btek başıma\b/, /\btekbaşıma\b/,
+    /\byalnız\b/, /\byalniz\b/, /\bbir başıma\b/, /\bmən tək\b/, /\bben tek\b/
   ];
   if(groupPatterns.some(rx => rx.test(t))) return "group";
   if(soloPatterns.some(rx => rx.test(t))) return "solo";
@@ -405,15 +455,15 @@ function openPromptGate(mode, topic, count, seed){
   friendSel.value = roster.friend;
 
   if(mode === "solo"){
-    $("gateTitle").textContent = "Hekayədə hansı xarakter olmaq istəyirsən?";
-    $("gateDesc").textContent = "Təkbaşına hekayə aşkarlandı. Seçdiyin xarakter bütün səhnələrdə sənin yerinə oynayacaq.";
-    $("gateMainLabel").firstChild.textContent = "Sənin xarakterin";
+    $("gateTitle").textContent = "Hikâyede hangi karakter olmak istiyorsun?";
+    $("gateDesc").textContent = "Tek başına hikâye algılandı. Seçtiğin karakter tüm sahnelerde senin yerine oynayacak.";
+    $("gateMainLabel").firstChild.textContent = "Senin karakterin";
     $("gateFriendLabel").hidden = true;
   }else{
-    $("gateTitle").textContent = "Sən və yoldaşın hansı xarakter olacaqsınız?";
-    $("gateDesc").textContent = "Çoxlu insan / yoldaş vurğusu aşkarlandı. Öz xarakterini və arkadaşının xarakterini seç.";
-    $("gateMainLabel").firstChild.textContent = "Sən necə olacaqsan?";
-    $("gateFriendLabel").firstChild.textContent = "Arkadaşın hansı xarakter olacaq?";
+    $("gateTitle").textContent = "Sen ve arkadaşın hangi karakter olacaksınız?";
+    $("gateDesc").textContent = "Çoklu kişi / arkadaş vurgusu algılandı. Kendi karakterini ve arkadaşının karakterini seç.";
+    $("gateMainLabel").firstChild.textContent = "Sen nasıl olacaksın?";
+    $("gateFriendLabel").firstChild.textContent = "Arkadaşın hangi karakter olacak?";
     $("gateFriendLabel").hidden = false;
   }
   gate.hidden = false;
@@ -504,12 +554,12 @@ function geminiPrompt(topic,tempo,count,seed,castMode){
   const mainChar=CHARACTER_LIBRARY[roster.main];
   const friendChar=CHARACTER_LIBRARY[roster.friend];
   const castLine = castMode === "solo"
-    ? `TƏKBAŞINA hekayə: yalnız ${mainChar.id} (${mainChar.name}) istifadə et.`
-    : `ÇOXLU/YOLDAŞ hekayə: əsas xarakter ${mainChar.id} (${mainChar.name}) və yoldaş ${friendChar.id} (${friendChar.name}) birlikdə oynasın.`;
+    ? `TEK BAŞINA hikâye: yalnızca ${mainChar.id} (${mainChar.name}) kullan.`
+    : `ÇOKLU/ARKADAŞ hikâye: ana karakter ${mainChar.id} (${mainChar.name}) ve arkadaş ${friendChar.id} (${friendChar.name}) birlikte oynasın.`;
   return [
     "Kalın siyah konturlu 2D çizgi karakterli kısa animasyon tasarla. Konu: "+JSON.stringify(topic),
     castLine,
-    "Mövcud karakter ID-ləri: "+CHAR_IDS.join(", ")+".",
+    "Mevcut karakter ID'leri: "+CHAR_IDS.join(", ")+".",
     "Tempo: "+tempo+", Seed: "+seed+", Format: "+$("format").value+", Kurallar: "+rules+".",
     "Tam "+count+" sahne ("+STRUCTURE[count].join(", ")+"), her biri "+range.min+".."+range.max+" sn.",
     "Karakter pozları: idle, wave, point, scared, run, jump, sit, think. Yüz ifadeleri: neutral, angry, scared, happy, think. Bakış: center, left, right, up, down.",
@@ -631,21 +681,34 @@ function drawHair(targetCtx,style,hairColor,stroke){
   targetCtx.beginPath();
   if(style==="cap"){
     targetCtx.arc(0,-66,40,Math.PI,0);
-    targetCtx.lineTo(54,-56);
-    targetCtx.lineTo(-40,-56);
-    targetCtx.closePath();
+    targetCtx.lineTo(54,-56);targetCtx.lineTo(-40,-56);targetCtx.closePath();
   }else if(style==="visor"){
     targetCtx.moveTo(-40,-52);targetCtx.lineTo(-34,-86);targetCtx.lineTo(34,-86);targetCtx.lineTo(40,-52);
-    targetCtx.closePath();
-    targetCtx.fill();targetCtx.stroke();
-    targetCtx.fillStyle="#22d3ee";
-    targetCtx.fillRect(-26,-68,52,12);
+    targetCtx.closePath();targetCtx.fill();targetCtx.stroke();
+    targetCtx.fillStyle="#22d3ee";targetCtx.fillRect(-26,-68,52,12);
     return;
   }else if(style==="slick"){
     targetCtx.moveTo(-40,-46);targetCtx.quadraticCurveTo(-24,-96,38,-84);targetCtx.lineTo(42,-52);targetCtx.closePath();
   }else if(style==="fringes"){
     targetCtx.moveTo(-41,-44);targetCtx.lineTo(-42,-82);targetCtx.lineTo(42,-82);targetCtx.lineTo(41,-44);
     targetCtx.lineTo(22,-60);targetCtx.lineTo(0,-48);targetCtx.lineTo(-22,-60);targetCtx.closePath();
+  }else if(style==="hood"){
+    targetCtx.arc(0,-50,46,Math.PI*0.95,Math.PI*2.05);
+    targetCtx.closePath();
+  }else if(style==="mohawk"){
+    targetCtx.moveTo(-14,-74);targetCtx.lineTo(-6,-106);targetCtx.lineTo(8,-102);targetCtx.lineTo(14,-74);
+    targetCtx.closePath();
+  }else if(style==="bun"){
+    targetCtx.arc(0,-92,16,0,Math.PI*2);
+    targetCtx.fill();targetCtx.stroke();
+    targetCtx.beginPath();targetCtx.arc(0,-52,40,Math.PI,0);targetCtx.closePath();
+  }else if(style==="beanie"){
+    targetCtx.arc(0,-58,42,Math.PI,0);targetCtx.closePath();
+    targetCtx.fill();targetCtx.stroke();
+    targetCtx.beginPath();targetCtx.arc(0,-106,10,0,Math.PI*2);
+  }else if(style==="bob"){
+    targetCtx.moveTo(-44,-22);targetCtx.quadraticCurveTo(-46,-90,0,-90);targetCtx.quadraticCurveTo(46,-90,44,-22);
+    targetCtx.lineTo(32,-48);targetCtx.lineTo(-32,-48);targetCtx.closePath();
   }else{
     targetCtx.moveTo(-40,-44);targetCtx.lineTo(-42,-74);targetCtx.lineTo(-24,-92);targetCtx.lineTo(-8,-82);
     targetCtx.lineTo(4,-96);targetCtx.lineTo(20,-84);targetCtx.lineTo(38,-90);targetCtx.lineTo(42,-52);
@@ -692,16 +755,10 @@ function drawCharacterOn(targetCtx,c,W,H,t,p){
     targetCtx.rotate(angle);
     targetCtx.fillStyle = pants;
     setStroke(5);
-    targetCtx.beginPath();
-    targetCtx.roundRect(-12,0,24,72,10);
-    targetCtx.fill();targetCtx.stroke();
-
+    targetCtx.beginPath();targetCtx.roundRect(-12,0,24,72,10);targetCtx.fill();targetCtx.stroke();
     targetCtx.fillStyle = shoe;
-    targetCtx.beginPath();
-    targetCtx.roundRect(-14,62,38,22,10);
-    targetCtx.fill();targetCtx.stroke();
-    targetCtx.fillStyle = "#eef2f7";
-    targetCtx.fillRect(-10,77,30,4);
+    targetCtx.beginPath();targetCtx.roundRect(-14,62,38,22,10);targetCtx.fill();targetCtx.stroke();
+    targetCtx.fillStyle = "#eef2f7";targetCtx.fillRect(-10,77,30,4);
     targetCtx.restore();
   }
 
@@ -714,14 +771,9 @@ function drawCharacterOn(targetCtx,c,W,H,t,p){
     targetCtx.rotate(rot);
     targetCtx.fillStyle = hoodie;
     setStroke(5);
-    targetCtx.beginPath();
-    targetCtx.roundRect(-12,-6,24,78,12);
-    targetCtx.fill();targetCtx.stroke();
-
+    targetCtx.beginPath();targetCtx.roundRect(-12,-6,24,78,12);targetCtx.fill();targetCtx.stroke();
     targetCtx.fillStyle = skin;
-    targetCtx.beginPath();
-    targetCtx.arc(0,76,12,0,Math.PI*2);
-    targetCtx.fill();targetCtx.stroke();
+    targetCtx.beginPath();targetCtx.arc(0,76,12,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();
     targetCtx.restore();
   }
 
@@ -740,37 +792,28 @@ function drawCharacterOn(targetCtx,c,W,H,t,p){
   targetCtx.beginPath();
   targetCtx.moveTo(-42,-158);targetCtx.quadraticCurveTo(-50,-112,-44,-74);
   targetCtx.lineTo(44,-74);targetCtx.quadraticCurveTo(50,-112,42,-158);
-  targetCtx.closePath();
-  targetCtx.fill();targetCtx.stroke();
+  targetCtx.closePath();targetCtx.fill();targetCtx.stroke();
 
   targetCtx.strokeStyle = hoodieDark;
   targetCtx.lineWidth = 3;
   targetCtx.beginPath();
   targetCtx.moveTo(-26,-92);targetCtx.lineTo(26,-92);
-  targetCtx.moveTo(-22,-92);targetCtx.lineTo(-26,-75);
-  targetCtx.lineTo(26,-75);targetCtx.lineTo(22,-92);
+  targetCtx.moveTo(-22,-92);targetCtx.lineTo(-26,-75);targetCtx.lineTo(26,-75);targetCtx.lineTo(22,-92);
   targetCtx.stroke();
 
   targetCtx.fillStyle = "#eef2f7";
-  targetCtx.beginPath();
-  targetCtx.moveTo(-16,-157);targetCtx.lineTo(16,-157);targetCtx.lineTo(0,-140);
-  targetCtx.closePath();
-  targetCtx.fill();
+  targetCtx.beginPath();targetCtx.moveTo(-16,-157);targetCtx.lineTo(16,-157);targetCtx.lineTo(0,-140);targetCtx.closePath();targetCtx.fill();
 
   if(preset.accessory==="hood"){
-    targetCtx.fillStyle = hoodieDark;
-    setStroke(4);
-    targetCtx.beginPath();
-    targetCtx.roundRect(-48,-172,96,26,13);
-    targetCtx.fill();targetCtx.stroke();
+    targetCtx.fillStyle = hoodieDark;setStroke(4);
+    targetCtx.beginPath();targetCtx.roundRect(-48,-172,96,26,13);targetCtx.fill();targetCtx.stroke();
+  }else if(preset.accessory==="collar"){
+    targetCtx.fillStyle = hoodieDark;setStroke(3.5);
+    targetCtx.fillRect(-34,-162,68,12);targetCtx.strokeRect(-34,-162,68,12);
   }
 
-  targetCtx.strokeStyle = stroke;
-  targetCtx.lineWidth = 3.5;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-10,-152);targetCtx.lineTo(-10,-114);
-  targetCtx.moveTo(10,-152);targetCtx.lineTo(10,-114);
-  targetCtx.stroke();
+  targetCtx.strokeStyle = stroke;targetCtx.lineWidth = 3.5;
+  targetCtx.beginPath();targetCtx.moveTo(-10,-152);targetCtx.lineTo(-10,-114);targetCtx.moveTo(10,-152);targetCtx.lineTo(10,-114);targetCtx.stroke();
 
   const rightMode = c.pose==="wave"?"wave":c.pose==="point"?"point":"idle";
   drawArm(48,-148,-0.08+walk*0.2,rightMode);
@@ -778,30 +821,18 @@ function drawCharacterOn(targetCtx,c,W,H,t,p){
   targetCtx.save();
   targetCtx.translate(0,-166+Math.sin(t*2.5)*2);
 
-  targetCtx.fillStyle = skin;
-  setStroke(4.5);
-  targetCtx.beginPath();
-  targetCtx.arc(-40,-34,10,0,Math.PI*2);targetCtx.arc(40,-34,10,0,Math.PI*2);
-  targetCtx.fill();targetCtx.stroke();
+  targetCtx.fillStyle = skin;setStroke(4.5);
+  targetCtx.beginPath();targetCtx.arc(-40,-34,10,0,Math.PI*2);targetCtx.arc(40,-34,10,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();
 
   targetCtx.fillStyle = skin;
-  targetCtx.beginPath();
-  targetCtx.roundRect(-38,-74,76,74,30);
-  targetCtx.fill();targetCtx.stroke();
+  targetCtx.beginPath();targetCtx.roundRect(-38,-74,76,74,30);targetCtx.fill();targetCtx.stroke();
 
-  targetCtx.strokeStyle = "#8a6856";
-  targetCtx.lineWidth = 2;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-24,-25);targetCtx.lineTo(-10,-25);
-  targetCtx.moveTo(10,-25);targetCtx.lineTo(24,-25);
-  targetCtx.stroke();
+  targetCtx.strokeStyle = "#8a6856";targetCtx.lineWidth = 2;
+  targetCtx.beginPath();targetCtx.moveTo(-24,-25);targetCtx.lineTo(-10,-25);targetCtx.moveTo(10,-25);targetCtx.lineTo(24,-25);targetCtx.stroke();
 
   const eyeH = exp==="scared"?16:11;
-  targetCtx.fillStyle = "#ffffff";
-  setStroke(3.5);
-  targetCtx.beginPath();
-  targetCtx.roundRect(-27,-42,20,eyeH,6);targetCtx.roundRect(7,-42,20,eyeH,6);
-  targetCtx.fill();targetCtx.stroke();
+  targetCtx.fillStyle = "#ffffff";setStroke(3.5);
+  targetCtx.beginPath();targetCtx.roundRect(-27,-42,20,eyeH,6);targetCtx.roundRect(7,-42,20,eyeH,6);targetCtx.fill();targetCtx.stroke();
 
   targetCtx.fillStyle = stroke;
   targetCtx.beginPath();
@@ -809,33 +840,25 @@ function drawCharacterOn(targetCtx,c,W,H,t,p){
   targetCtx.arc(17+lx,-36+ly,exp==="scared"?4.5:5.5,0,Math.PI*2);
   targetCtx.fill();
 
-  targetCtx.strokeStyle = hair;
-  targetCtx.lineWidth = 6.5;
+  targetCtx.strokeStyle = hair;targetCtx.lineWidth = 6.5;
   targetCtx.beginPath();
   if(exp==="angry"){
-    targetCtx.moveTo(-30,-54);targetCtx.lineTo(-5,-45);
-    targetCtx.moveTo(30,-54);targetCtx.lineTo(5,-45);
+    targetCtx.moveTo(-30,-54);targetCtx.lineTo(-5,-45);targetCtx.moveTo(30,-54);targetCtx.lineTo(5,-45);
   }else if(exp==="scared"){
-    targetCtx.moveTo(-29,-48);targetCtx.lineTo(-6,-58);
-    targetCtx.moveTo(29,-48);targetCtx.lineTo(6,-58);
+    targetCtx.moveTo(-29,-48);targetCtx.lineTo(-6,-58);targetCtx.moveTo(29,-48);targetCtx.lineTo(6,-58);
   }else if(exp==="happy"){
-    targetCtx.arc(-17,-48,9,Math.PI*1.15,Math.PI*1.85);
-    targetCtx.moveTo(8,-51);targetCtx.arc(17,-48,9,Math.PI*1.15,Math.PI*1.85);
+    targetCtx.arc(-17,-48,9,Math.PI*1.15,Math.PI*1.85);targetCtx.moveTo(8,-51);targetCtx.arc(17,-48,9,Math.PI*1.15,Math.PI*1.85);
   }else{
-    targetCtx.moveTo(-28,-51);targetCtx.lineTo(-7,-51);
-    targetCtx.moveTo(28,-51);targetCtx.lineTo(7,-51);
+    targetCtx.moveTo(-28,-51);targetCtx.lineTo(-7,-51);targetCtx.moveTo(28,-51);targetCtx.lineTo(7,-51);
   }
   targetCtx.stroke();
 
-  targetCtx.strokeStyle = stroke;
-  targetCtx.lineWidth = 3.5;
+  targetCtx.strokeStyle = stroke;targetCtx.lineWidth = 3.5;
   targetCtx.beginPath();
   if(exp==="happy"){
     targetCtx.arc(0,-18,12,0.15*Math.PI,0.85*Math.PI);targetCtx.stroke();
   }else if(exp==="scared"){
-    targetCtx.fillStyle = "#2b1018";
-    targetCtx.ellipse(0,-14,7,10,0,0,Math.PI*2);
-    targetCtx.fill();targetCtx.stroke();
+    targetCtx.fillStyle = "#2b1018";targetCtx.ellipse(0,-14,7,10,0,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();
   }else if(exp==="think"){
     targetCtx.moveTo(-8,-14);targetCtx.lineTo(12,-18);targetCtx.stroke();
   }else{
@@ -873,14 +896,14 @@ function renderLibrary(){
 
     const badges = el("div","","char-badges");
     badges.append(el("span",preset.roleTag,"pill"));
-    if(roster.main===id) badges.append(el("span","Mən","pill main"));
-    if(roster.friend===id) badges.append(el("span","Dost","pill friend"));
+    if(roster.main===id) badges.append(el("span","Ben","pill main"));
+    if(roster.friend===id) badges.append(el("span","Arkadaş","pill friend"));
 
     const actions = el("div","","char-actions");
-    const bMain = el("button","Mən");
-    bMain.onclick = () => { roster.main = id; saveRoster(); renderLibrary(); toast(preset.name+" əsas xarakter seçildi."); };
-    const bFriend = el("button","Dost");
-    bFriend.onclick = () => { roster.friend = id; saveRoster(); renderLibrary(); toast(preset.name+" dost xarakteri seçildi."); };
+    const bMain = el("button","Ben");
+    bMain.onclick = () => { roster.main = id; saveRoster(); renderLibrary(); toast(preset.name+" ana karakter seçildi."); };
+    const bFriend = el("button","Arkadaş");
+    bFriend.onclick = () => { roster.friend = id; saveRoster(); renderLibrary(); toast(preset.name+" arkadaş karakteri seçildi."); };
     actions.append(bMain,bFriend);
 
     card.append(thumb,el("div",preset.name,"char-name"),badges,actions);
