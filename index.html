@@ -231,6 +231,8 @@ const STRUCTURE = {
 const TRANSITIONS = { sert: "Sert kesme", yumusak: "Yumuşak geçiş", kayma: "Kayarak geçiş" };
 const STYLES = ["gradient","flat","stripes","dots","stars","rain","snow","fog"];
 const POSES = ["idle","wave","point","scared","run","jump","sit","think"];
+const EXPRESSIONS = ["neutral","angry","scared","happy","think"];
+const EYE_LOOKS = ["center","left","right","up","down"];
 const MOTIONS = ["none","float","shake","spin","pulse","slide"];
 const SHAPES = ["rect","circle","ellipse","line","poly","label"];
 const SFX = ["yok","bip","darbe","gizem","komik"];
@@ -372,10 +374,11 @@ function geminiPrompt(topic,tempo,count,seed){
   const range=limits(count);
   const rules=memory.filter(id=>id!=="kanca"&&id!=="cta").map(id=>RULES[id].label).join(", ")||"yok";
   return [
-    "Roblox tarzı blok karakterli kısa video tasarla. Konu: "+JSON.stringify(topic),
+    "Mavi kapüşonlu hoodie ve kalın siyah konturlu 2D çizgi karakterli kısa animasyon tasarla. Konu: "+JSON.stringify(topic),
     "Tempo: "+tempo+", Seed: "+seed+", Format: "+$("format").value+", Kurallar: "+rules+".",
     "Tam "+count+" sahne ("+STRUCTURE[count].join(", ")+"), her biri "+range.min+".."+range.max+" sn.",
-    "Yalnızca JSON: {\"header\":\"\",\"hook\":\"\",\"cta\":\"\",\"scenes\":[{\"tag\":\"\",\"duration\":3,\"text\":\"\",\"subtitleColor\":\"#ffffff\",\"transition\":\"yumusak\",\"sfx\":\"gizem\",\"bg\":{\"style\":\"stars\",\"sky\":[\"#081030\",\"#403060\"],\"horizon\":0.68,\"ground\":\"#283828\"},\"camera\":{\"zoom\":1.1,\"x\":0,\"y\":0,\"pan\":0.03,\"shake\":0},\"layers\":[],\"characters\":[{\"x\":0.3,\"y\":0.72,\"size\":1,\"facing\":\"right\",\"pose\":\"point\",\"moveX\":0.05,\"moveY\":0,\"color\":\"#e85d75\",\"skin\":\"#f7d35c\"}],\"objects\":[]}]}"
+    "Karakter pozları: idle, wave, point, scared, run, jump, sit, think. Yüz ifadeleri: neutral, angry, scared, happy, think. Bakış: center, left, right, up, down.",
+    "Yalnızca JSON: {\"header\":\"\",\"hook\":\"\",\"cta\":\"\",\"scenes\":[{\"tag\":\"\",\"duration\":3,\"text\":\"\",\"subtitleColor\":\"#ffffff\",\"transition\":\"yumusak\",\"sfx\":\"gizem\",\"bg\":{\"style\":\"stars\",\"sky\":[\"#081030\",\"#403060\"],\"horizon\":0.68,\"ground\":\"#283828\"},\"camera\":{\"zoom\":1.1,\"x\":0,\"y\":0,\"pan\":0.03,\"shake\":0},\"layers\":[],\"characters\":[{\"x\":0.5,\"y\":0.78,\"size\":1,\"facing\":\"right\",\"pose\":\"think\",\"expression\":\"angry\",\"eyeLook\":\"center\",\"moveX\":0.03,\"moveY\":0,\"color\":\"#1668c4\",\"skin\":\"#f3c7a5\"}],\"objects\":[]}]}"
   ].join("\n");
 }
 function cleanShape(raw,local){
@@ -396,7 +399,14 @@ function cleanScene(raw,i,count){
     bg:{style:oneOf(bg.style,STYLES,"gradient"),sky:sky.length?sky:["#17213c","#52617c"],horizon:num(bg.horizon,0.5,0.85,0.68),ground:color(bg.ground,"#283828")},
     camera:{zoom:num(cam.zoom,1,1.6,1),x:num(cam.x,-0.12,0.12,0),y:num(cam.y,-0.1,0.1,0),pan:num(cam.pan,-0.12,0.12,0),shake:num(cam.shake,0,1,0)},
     layers:list(raw.layers,6).map(l=>isObject(l)?{depth:num(l.depth,0,1,0.5),front:l.front===true,items:list(l.items,12).map(p=>cleanShape(p,false)).filter(Boolean)}:null).filter(Boolean),
-    characters:list(raw.characters,5).map(c=>isObject(c)?{x:num(c.x,0.06,0.94,0.5),y:num(c.y,0.45,0.85,0.72),size:num(c.size,0.4,1.8,1),facing:c.facing==="left"?"left":"right",pose:oneOf(c.pose,POSES,"idle"),moveX:num(c.moveX,-0.4,0.4,0),moveY:num(c.moveY,-0.2,0.2,0),color:color(c.color,"#7c5cff"),skin:color(c.skin,"#f7d35c")}:null).filter(Boolean),
+    characters:list(raw.characters,5).map(c=>isObject(c)?{
+      x:num(c.x,0.06,0.94,0.5),y:num(c.y,0.45,0.88,0.78),size:num(c.size,0.5,1.6,1),
+      facing:c.facing==="left"?"left":"right",pose:oneOf(c.pose,POSES,"idle"),
+      expression:oneOf(c.expression,EXPRESSIONS,c.pose==="scared"?"scared":c.pose==="think"?"think":"angry"),
+      eyeLook:oneOf(c.eyeLook,EYE_LOOKS,"center"),
+      moveX:num(c.moveX,-0.4,0.4,0),moveY:num(c.moveY,-0.2,0.2,0),
+      color:color(c.color,"#1668c4"),skin:color(c.skin,"#f3c7a5")
+    }:null).filter(Boolean),
     objects:list(raw.objects,10).map(o=>isObject(o)?{name:str(o.name,30)||"nesne",x:num(o.x,0.02,0.98,0.5),y:num(o.y,0.1,0.85,0.7),scale:num(o.scale,0.3,2.5,1),motion:oneOf(o.motion,MOTIONS,"none"),moveX:num(o.moveX,-0.4,0.4,0),parts:list(o.parts,16).map(p=>cleanShape(p,true)).filter(Boolean)}:null).filter(Boolean)
   };
 }
@@ -413,9 +423,21 @@ async function requestStory(key,topic,tempo,count,seed,signal){
     throw new Error(msg);
   }
   const data=await r.json();
+  const finish=data?.candidates?.[0]?.finishReason||"";
   const txt=(data?.candidates?.[0]?.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||"").join("").trim().replace(/^```(?:json)?\s*/i,"").replace(/```$/,"");
-  const parsed=JSON.parse(txt);
-  if(!Array.isArray(parsed?.scenes)||parsed.scenes.length<count)throw new Error("sahne sayısı eksik");
+  let parsed;
+  try{
+    parsed=JSON.parse(txt);
+  }catch(e){
+    const msg="JSON ayrıştırılamadı"+(finish?" (finishReason: "+finish+")":"");
+    recordDiagnostic("PARSE",msg);
+    throw new Error(msg);
+  }
+  if(!Array.isArray(parsed?.scenes)||parsed.scenes.length<count){
+    const msg="Sahne sayısı eksik (beklenen: "+count+", finishReason: "+(finish||"-")+")";
+    recordDiagnostic("SCHEMA",msg);
+    throw new Error(msg);
+  }
   return {topic,tempo,count,seed,header:str(parsed.header,45),hook:str(parsed.hook,80),cta:str(parsed.cta,80),base:parsed.scenes.slice(0,count).map((s,i)=>cleanScene(s,i,count))};
 }
 
@@ -441,15 +463,223 @@ function palette(){return darkQuery.matches?{bg:"#141624",text:"#eef0f7",muted:"
 function rect(x,y,w,h,f){ctx.fillStyle=f;ctx.fillRect(x,y,w,h);}
 function plain(t,x,y,sz,f){ctx.font="800 "+sz+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=f;ctx.fillText(t,x,y);}
 function label(t,x,y,sz,f){ctx.font="900 "+sz+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=sz/6;ctx.strokeStyle="#000";ctx.strokeText(t,x,y);ctx.fillStyle=f;ctx.fillText(t,x,y);}
+
 function drawCharacter(c,W,H,t,p){
-  const jump=c.pose==="jump"?-Math.abs(Math.sin(t*5))*45:0;
-  ctx.save();ctx.translate((c.x+c.moveX*p)*W,(c.y+c.moveY*p)*H+jump);ctx.scale(c.size*(c.facing==="left"?-1:1),c.size);
-  rect(-32,-68,24,68,"#263047");rect(8,-68,24,68,"#263047");
-  rect(-40,-142,80,76,c.color);rect(-31,-200,62,56,c.skin);
-  rect(-13,-184,8,8,"#111");rect(13,-184,8,8,"#111");
-  if(c.pose==="wave")rect(36,-215,18,52,c.skin);
+  const exp = c.expression || (c.pose==="scared"?"scared":c.pose==="think"?"think":"angry");
+  const lx = c.eyeLook==="left"?-3:c.eyeLook==="right"?3:0;
+  const ly = c.eyeLook==="up"?-2:c.eyeLook==="down"?2:0;
+  const walk = c.pose==="run"?Math.sin(t*15):Math.sin(t*3.8)*0.1;
+  const jump = c.pose==="jump"?-Math.abs(Math.sin(t*6))*46:0;
+  const bob = Math.sin(t*3.2)*3;
+  const shakeX = exp==="scared"?Math.sin(t*45)*4:0;
+
+  const hoodie = c.color || "#1668c4";
+  const hoodieDark = "#0e478a";
+  const pants = "#232733";
+  const shoe = "#2c3140";
+  const skin = c.skin || "#f3c7a5";
+  const hair = "#24262e";
+  const stroke = "#14161c";
+
+  const px = (c.x+(c.moveX||0)*p)*W + shakeX;
+  const py = (c.y+(c.moveY||0)*p)*H + jump;
+  const s = c.size || 1;
+  const dir = c.facing==="left"?-1:1;
+
+  const setStroke = (w=5) => {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = w;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+  };
+
+  function drawLeg(ox,angle){
+    ctx.save();
+    ctx.translate(ox,-88+bob*0.4);
+    ctx.rotate(angle);
+    ctx.fillStyle = pants;
+    setStroke(5);
+    ctx.beginPath();
+    ctx.roundRect(-12,0,24,72,10);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = shoe;
+    ctx.beginPath();
+    ctx.roundRect(-14,62,38,22,10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#eef2f7";
+    ctx.fillRect(-10,77,30,4);
+    ctx.restore();
+  }
+
+  function drawArm(ox,oy,angle,mode="idle"){
+    ctx.save();
+    ctx.translate(ox,oy);
+    let rot = angle;
+    if(mode==="wave") rot = -2.35 + Math.sin(t*10)*0.28;
+    else if(mode==="point") rot = -1.15 + Math.sin(t*5)*0.08;
+    ctx.rotate(rot);
+    ctx.fillStyle = hoodie;
+    setStroke(5);
+    ctx.beginPath();
+    ctx.roundRect(-12,-6,24,78,12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.arc(0,76,12,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.scale(s*dir,s);
+
+  drawLeg(-20,walk*0.45);
+  drawLeg(20,-walk*0.45);
+  drawArm(-48,-148+bob,0.08-walk*0.2,"idle");
+
+  ctx.save();
+  ctx.translate(0,bob);
+  ctx.fillStyle = hoodie;
+  setStroke(5.5);
+  ctx.beginPath();
+  ctx.moveTo(-42,-158);
+  ctx.quadraticCurveTo(-50,-112,-44,-74);
+  ctx.lineTo(44,-74);
+  ctx.quadraticCurveTo(50,-112,42,-158);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = hoodieDark;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(-26,-92);ctx.lineTo(26,-92);
+  ctx.moveTo(-22,-92);ctx.lineTo(-26,-75);
+  ctx.lineTo(26,-75);ctx.lineTo(22,-92);
+  ctx.stroke();
+
+  ctx.fillStyle = "#eef2f7";
+  ctx.beginPath();
+  ctx.moveTo(-16,-157);ctx.lineTo(16,-157);ctx.lineTo(0,-140);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = hoodieDark;
+  setStroke(4);
+  ctx.beginPath();
+  ctx.roundRect(-48,-172,96,26,13);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(-10,-152);ctx.lineTo(-10,-114);
+  ctx.moveTo(10,-152);ctx.lineTo(10,-114);
+  ctx.stroke();
+
+  const rightMode = c.pose==="wave"?"wave":c.pose==="point"?"point":"idle";
+  drawArm(48,-148,-0.08+walk*0.2,rightMode);
+
+  ctx.save();
+  ctx.translate(0,-166+Math.sin(t*2.5)*2);
+
+  ctx.fillStyle = skin;
+  setStroke(4.5);
+  ctx.beginPath();
+  ctx.arc(-40,-34,10,0,Math.PI*2);
+  ctx.arc(40,-34,10,0,Math.PI*2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = skin;
+  ctx.beginPath();
+  ctx.roundRect(-38,-74,76,74,30);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = "#8a6856";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-24,-25);ctx.lineTo(-10,-25);
+  ctx.moveTo(10,-25);ctx.lineTo(24,-25);
+  ctx.stroke();
+
+  const eyeH = exp==="scared"?16:11;
+  ctx.fillStyle = "#ffffff";
+  setStroke(3.5);
+  ctx.beginPath();
+  ctx.roundRect(-27,-42,20,eyeH,6);
+  ctx.roundRect(7,-42,20,eyeH,6);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.fillStyle = stroke;
+  ctx.beginPath();
+  ctx.arc(-17+lx,-36+ly,exp==="scared"?4.5:5.5,0,Math.PI*2);
+  ctx.arc(17+lx,-36+ly,exp==="scared"?4.5:5.5,0,Math.PI*2);
+  ctx.fill();
+
+  ctx.strokeStyle = hair;
+  ctx.lineWidth = 6.5;
+  ctx.beginPath();
+  if(exp==="angry"){
+    ctx.moveTo(-30,-54);ctx.lineTo(-5,-45);
+    ctx.moveTo(30,-54);ctx.lineTo(5,-45);
+  }else if(exp==="scared"){
+    ctx.moveTo(-29,-48);ctx.lineTo(-6,-58);
+    ctx.moveTo(29,-48);ctx.lineTo(6,-58);
+  }else if(exp==="happy"){
+    ctx.arc(-17,-48,9,Math.PI*1.15,Math.PI*1.85);
+    ctx.moveTo(8,-51);
+    ctx.arc(17,-48,9,Math.PI*1.15,Math.PI*1.85);
+  }else{
+    ctx.moveTo(-28,-51);ctx.lineTo(-7,-51);
+    ctx.moveTo(28,-51);ctx.lineTo(7,-51);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  if(exp==="happy"){
+    ctx.arc(0,-18,12,0.15*Math.PI,0.85*Math.PI);
+    ctx.stroke();
+  }else if(exp==="scared"){
+    ctx.fillStyle = "#2b1018";
+    ctx.ellipse(0,-14,7,10,0,0,Math.PI*2);
+    ctx.fill();
+    ctx.stroke();
+  }else if(exp==="think"){
+    ctx.moveTo(-8,-14);ctx.lineTo(12,-18);
+    ctx.stroke();
+  }else{
+    ctx.moveTo(-11,-14);ctx.lineTo(11,-14);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = hair;
+  setStroke(4.5);
+  ctx.beginPath();
+  ctx.moveTo(-40,-44);ctx.lineTo(-42,-74);ctx.lineTo(-24,-92);ctx.lineTo(-8,-82);
+  ctx.lineTo(4,-96);ctx.lineTo(20,-84);ctx.lineTo(38,-90);ctx.lineTo(42,-52);
+  ctx.lineTo(28,-68);ctx.lineTo(14,-56);ctx.lineTo(2,-72);ctx.lineTo(-14,-58);
+  ctx.lineTo(-28,-68);ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.restore();
+  ctx.restore();
   ctx.restore();
 }
+
 function drawScene(index,t){
   const s=scenes[index];
   if(!s){const{W,H}=setup(),th=palette();rect(0,0,W,H,th.bg);plain(notice||"Ayh AI Studio",W/2,H/2,42,th.acc2);return;}
@@ -466,11 +696,10 @@ function startLoading(){
   const tick=()=>{
     const t=(performance.now()-start)/1000,{W,H}=setup(),th=palette();
     rect(0,0,W,H,th.bg);
-    const cx=W/2, cy=H*0.26;
-    ctx.strokeStyle=th.acc2;ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,52,t*2.2,t*2.2+Math.PI*1.4);ctx.stroke();
-    plain("Model önizlemesi · "+Math.floor(t)+" sn",cx,cy+86,28,th.text);
-    drawCharacter({x:0.34,y:0.74,size:1,facing:"right",pose:"wave",moveX:0.04,moveY:0,color:"#7c5cff",skin:"#f7d35c"},W,H,t,(t%2)/2);
-    drawCharacter({x:0.66,y:0.74,size:1,facing:"left",pose:"idle",moveX:-0.04,moveY:0,color:"#22d3ee",skin:"#f7d35c"},W,H,t,(t%2)/2);
+    const cx=W/2, cy=H*0.22;
+    ctx.strokeStyle=th.acc2;ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,44,t*2.2,t*2.2+Math.PI*1.4);ctx.stroke();
+    plain("Model önizlemesi · "+Math.floor(t)+" sn",cx,cy+76,28,th.text);
+    drawCharacter({x:0.5,y:0.78,size:1.1,facing:"right",pose:"wave",expression:"angry",eyeLook:"center",moveX:0,moveY:0,color:"#1668c4",skin:"#f3c7a5"},W,H,t,(t%2)/2);
     loadingFrame=requestAnimationFrame(tick);
   };tick();
 }
