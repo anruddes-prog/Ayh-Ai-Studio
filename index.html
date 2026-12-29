@@ -12,14 +12,14 @@
   :root{
     color-scheme:light dark;
     --bg:#f4f5fb;--card:#ffffff;--field:#f8f9fd;--line:#dde0ee;--text:#1c1e2b;--muted:#5c6278;
-    --acc:#6244e8;--acc2:#0b7285;--danger:#c92a4a;--ok:#16834b;--soft:rgba(98,68,232,.12);--shadow:0 6px 20px rgba(40,45,90,.08);
+    --acc:#6244e8;--acc2:#0b7285;--ai:#ff7b00;--danger:#c92a4a;--ok:#16834b;--soft:rgba(98,68,232,.12);--shadow:0 6px 20px rgba(40,45,90,.08);
     --ease:cubic-bezier(.2,.8,.2,1);
     --theme:background-color .4s,color .4s,border-color .4s,box-shadow .25s;
   }
   @media (prefers-color-scheme:dark){
     :root{
       --bg:#12131f;--card:#1b1d2d;--field:#141624;--line:#2e3148;--text:#eef0f7;--muted:#a2a9c0;
-      --acc:#7c5cff;--acc2:#22d3ee;--danger:#ff6b81;--ok:#22c55e;--soft:rgba(124,92,255,.22);--shadow:0 8px 28px rgba(8,6,30,.35);
+      --acc:#7c5cff;--acc2:#22d3ee;--ai:#ff9f43;--danger:#ff6b81;--ok:#22c55e;--soft:rgba(124,92,255,.22);--shadow:0 8px 28px rgba(8,6,30,.35);
     }
     body::before{opacity:1}
   }
@@ -28,8 +28,33 @@
   body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5;padding:14px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:var(--theme)}
   body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s;
     background:radial-gradient(520px circle at 8% 0%,rgba(124,92,255,.22),transparent 70%),radial-gradient(480px circle at 100% 35%,rgba(34,211,238,.13),transparent 70%)}
+
+  /* Giriş Animasyonu */
+  .splash{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#1d2442,#0d0f1a 75%);color:#fff;transition:opacity .55s var(--ease),visibility .55s}
+  .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+  .splash-inner{text-align:center;animation:splashPop .85s var(--ease) both}
+  .splash-title{font-size:clamp(2.2rem,8vw,3.6rem);font-weight:900;letter-spacing:.5px;text-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .splash-title .ai-word{color:var(--ai);text-shadow:0 0 22px rgba(255,159,67,.65)}
+  .splash-sub{margin-top:8px;color:#cbd5e1;font-size:.95rem}
+  @keyframes splashPop{0%{opacity:0;transform:translateY(18px) scale(.94)}100%{opacity:1;transform:translateY(0) scale(1)}}
+
   main{max-width:760px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
-  h1{font-size:1.7rem;color:var(--acc2);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+
+  /* Karlı Başlık */
+  .hero-title-wrap{position:relative;display:inline-block;padding-top:6px}
+  h1{position:relative;font-size:1.85rem;color:var(--acc2);user-select:none;-webkit-user-select:none;touch-action:manipulation;line-height:1.15}
+  h1 .ai-word{color:var(--ai);text-shadow:0 0 14px rgba(255,159,67,.35)}
+  .snow-cap{position:absolute;left:-4px;right:-4px;top:2px;height:12px;pointer-events:none;
+    background:
+      radial-gradient(circle at 12% 75%,#fff 6px,transparent 7px),
+      radial-gradient(circle at 28% 55%,#fff 8px,transparent 9px),
+      radial-gradient(circle at 46% 80%,#fff 5px,transparent 6px),
+      radial-gradient(circle at 64% 50%,#fff 9px,transparent 10px),
+      radial-gradient(circle at 82% 70%,#fff 6px,transparent 7px),
+      radial-gradient(circle at 95% 60%,#fff 5px,transparent 6px);
+    filter:drop-shadow(0 2px 3px rgba(15,23,42,.25));animation:snowPulse 3.2s ease-in-out infinite}
+  @keyframes snowPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(1.5px)}}
+
   h2{font-size:1rem;margin-bottom:10px}
   h3{font-size:.95rem;display:flex;justify-content:space-between;gap:8px}
   .muted{color:var(--muted);font-size:.85rem}
@@ -94,10 +119,20 @@
 </style>
 </head>
 <body>
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="splash-inner">
+    <div class="splash-title">Ayh <span class="ai-word">AI</span> Studio</div>
+    <div class="splash-sub">2D Karakter &amp; Harita Motoru</div>
+  </div>
+</div>
+
 <main>
   <header>
-    <h1 id="title">Ayh AI Studio</h1>
-    <p class="muted">Tek yapay zekâ modu (gemini-helium): özel kütüphane, 15 karakter ve akıllı prompt kontrolü.</p>
+    <div class="hero-title-wrap">
+      <span class="snow-cap" aria-hidden="true"></span>
+      <h1 id="title">Ayh <span class="ai-word">AI</span> Studio</h1>
+    </div>
+    <p class="muted">Tek yapay zekâ modu (gemini-helium): özel kütüphane, 15 karakter ve harita eşyaları.</p>
   </header>
 
   <div class="card warn" id="support" role="alert" hidden></div>
@@ -130,27 +165,16 @@
       <label for="topic">Kasabada ne oldu?</label>
       <textarea id="topic" maxlength="200" placeholder="Örn: Tek başıma gece çatıda durmuşum / Arkadaşımla köyde gizemli ışık gördük"></textarea>
       <div class="grid">
-        <label>Tempo
-          <select id="tempo">
-            <option value="hizli">Hızlı kesim</option>
-            <option value="dramatik">Dramatik</option>
-            <option value="komik">Komik</option>
-          </select>
-        </label>
         <label>Sahne sayısı
-          <select id="count"><option>4</option><option>5</option><option selected>6</option><option>8</option></select>
+          <select id="count">
+            <option>4</option><option>5</option><option>6</option><option>8</option><option selected>30</option>
+          </select>
         </label>
         <label>Format
           <select id="format"><option value="dikey">Dikey 9:16</option><option value="yatay">Yatay 16:9</option></select>
         </label>
         <label>Kalite (30 FPS)
           <select id="quality"><option value="720">720p (hızlı)</option><option value="1080">1080p (yüksek)</option></select>
-        </label>
-        <label>Seed
-          <input type="number" id="seed" value="1" min="1" max="999999">
-        </label>
-        <label>Varyasyon
-          <button id="dice" type="button" class="wide">🎲 Yeni seed</button>
         </label>
       </div>
       <button class="primary wide" id="generate">Sahneleri Üret</button>
@@ -239,88 +263,28 @@
 const DEFAULT_MODEL = "gemini-helium";
 const STORE = { rules: "ayhStudioRules", key: "ayhGeminiKey", admin: "ayhAdmin", roster: "ayhRoster" };
 const UNAVAILABLE = "Şu an kullanıma mevcut değil, lütfen daha sonra deneyin.";
-const MAX_SECONDS = 30;
+const MAX_SECONDS = 90;
 const API_CHECK_DELAY = 700;
 const API_CHECK_TIMEOUT = 12000;
 
 let apiCheckTimer = 0, apiCheckController = null, apiCheckSequence = 0;
 
 const CHARACTER_LIBRARY = {
-  mavi_hoodie: {
-    id: "mavi_hoodie", name: "Mavi Hoodie", roleTag: "Ana",
-    color: "#1668c4", dark: "#0e478a", pants: "#232733", shoe: "#2c3140",
-    skin: "#f3c7a5", hair: "#24262e", hairStyle: "spikes", accessory: "hood"
-  },
-  qirmizi_jaket: {
-    id: "qirmizi_jaket", name: "Kırmızı Ceket", roleTag: "Enerji",
-    color: "#d93848", dark: "#8f1d2a", pants: "#1e222d", shoe: "#383d4d",
-    skin: "#efc19d", hair: "#3d2318", hairStyle: "side", accessory: "collar"
-  },
-  yasil_kargo: {
-    id: "yasil_kargo", name: "Yeşil Kargo", roleTag: "Keşif",
-    color: "#238b54", dark: "#145734", pants: "#3c4738", shoe: "#272c26",
-    skin: "#f5cfa9", hair: "#5a3b22", hairStyle: "cap", accessory: "cap"
-  },
-  benovseyi_hudi: {
-    id: "benovseyi_hudi", name: "Mor Hoodie", roleTag: "Gizem",
-    color: "#7644d9", dark: "#482491", pants: "#1d1b2b", shoe: "#2f2c42",
-    skin: "#e9be9e", hair: "#191824", hairStyle: "fringes", accessory: "hood"
-  },
-  qizil_kapitan: {
-    id: "qizil_kapitan", name: "Altın Kaptan", roleTag: "Lider",
-    color: "#d49b1a", dark: "#8a620b", pants: "#242938", shoe: "#1c1f29",
-    skin: "#f2c49e", hair: "#2b251d", hairStyle: "visor", accessory: "visor"
-  },
-  golge_gezgin: {
-    id: "golge_gezgin", name: "Gölge Gezgin", roleTag: "Gece",
-    color: "#2d3348", dark: "#181b28", pants: "#14161f", shoe: "#3b425c",
-    skin: "#e4b898", hair: "#11131a", hairStyle: "hood", accessory: "hood"
-  },
-  neon_kurye: {
-    id: "neon_kurye", name: "Neon Kurye", roleTag: "Hız",
-    color: "#0b9cb8", dark: "#066375", pants: "#1d2430", shoe: "#22d3ee",
-    skin: "#f1c5a4", hair: "#1d2636", hairStyle: "visor", accessory: "visor"
-  },
-  kizil_muhafiz: {
-    id: "kizil_muhafiz", name: "Kızıl Muhafız", roleTag: "Aksiyon",
-    color: "#b8293d", dark: "#731422", pants: "#262229", shoe: "#1f1d24",
-    skin: "#ecc09d", hair: "#5c1d24", hairStyle: "mohawk", accessory: "collar"
-  },
-  buzul_gozcu: {
-    id: "buzul_gozcu", name: "Buzul Gözcü", roleTag: "Sakin",
-    color: "#3b82c4", dark: "#225382", pants: "#263140", shoe: "#cfd8e3",
-    skin: "#f6d4bc", hair: "#3d546b", hairStyle: "slick", accessory: "collar"
-  },
-  turuncu_tamirci: {
-    id: "turuncu_tamirci", name: "Turuncu Tamirci", roleTag: "Usta",
-    color: "#e06d1b", dark: "#96430a", pants: "#383532", shoe: "#242220",
-    skin: "#ebb994", hair: "#3b2c22", hairStyle: "cap", accessory: "cap"
-  },
-  gumus_dedektif: {
-    id: "gumus_dedektif", name: "Gümüş Dedektif", roleTag: "İz",
-    color: "#5b657a", dark: "#363d4d", pants: "#222630", shoe: "#191c24",
-    skin: "#f0c6a8", hair: "#2b303a", hairStyle: "bun", accessory: "collar"
-  },
-  zumrut_izci: {
-    id: "zumrut_izci", name: "Zümrüt İzci", roleTag: "Doğa",
-    color: "#159969", dark: "#0c5e40", pants: "#2c3b34", shoe: "#3d2e22",
-    skin: "#f2c8a7", hair: "#2e241b", hairStyle: "bob", accessory: "hood"
-  },
-  kraliyet_sovalye: {
-    id: "kraliyet_sovalye", name: "Kraliyet Şövalye", roleTag: "Savunma",
-    color: "#4338ca", dark: "#282085", pants: "#1f2236", shoe: "#94a3b8",
-    skin: "#f1c7a6", hair: "#33291e", hairStyle: "beanie", accessory: "cap"
-  },
-  pembe_yildiz: {
-    id: "pembe_yildiz", name: "Pembe Yıldız", roleTag: "Sahne",
-    color: "#db3b8b", dark: "#8f1d56", pants: "#241d2e", shoe: "#f472b6",
-    skin: "#f6cdb2", hair: "#3b1d33", hairStyle: "bun", accessory: "hood"
-  },
-  kul_profesor: {
-    id: "kul_profesor", name: "Kül Profesör", roleTag: "Analiz",
-    color: "#6b7280", dark: "#3f444d", pants: "#272a30", shoe: "#181a1f",
-    skin: "#ecc3a5", hair: "#4b5563", hairStyle: "fringes", accessory: "collar"
-  }
+  mavi_hoodie: { id: "mavi_hoodie", name: "Mavi Hoodie", roleTag: "Ana", color: "#1668c4", dark: "#0e478a", pants: "#232733", shoe: "#2c3140", skin: "#f3c7a5", hair: "#24262e", hairStyle: "spikes", accessory: "hood" },
+  qirmizi_jaket: { id: "qirmizi_jaket", name: "Kırmızı Ceket", roleTag: "Enerji", color: "#d93848", dark: "#8f1d2a", pants: "#1e222d", shoe: "#383d4d", skin: "#efc19d", hair: "#3d2318", hairStyle: "side", accessory: "collar" },
+  yasil_kargo: { id: "yasil_kargo", name: "Yeşil Kargo", roleTag: "Keşif", color: "#238b54", dark: "#145734", pants: "#3c4738", shoe: "#272c26", skin: "#f5cfa9", hair: "#5a3b22", hairStyle: "cap", accessory: "cap" },
+  benovseyi_hudi: { id: "benovseyi_hudi", name: "Mor Hoodie", roleTag: "Gizem", color: "#7644d9", dark: "#482491", pants: "#1d1b2b", shoe: "#2f2c42", skin: "#e9be9e", hair: "#191824", hairStyle: "fringes", accessory: "hood" },
+  qizil_kapitan: { id: "qizil_kapitan", name: "Altın Kaptan", roleTag: "Lider", color: "#d49b1a", dark: "#8a620b", pants: "#242938", shoe: "#1c1f29", skin: "#f2c49e", hair: "#2b251d", hairStyle: "visor", accessory: "visor" },
+  golge_gezgin: { id: "golge_gezgin", name: "Gölge Gezgin", roleTag: "Gece", color: "#2d3348", dark: "#181b28", pants: "#14161f", shoe: "#3b425c", skin: "#e4b898", hair: "#11131a", hairStyle: "hood", accessory: "hood" },
+  neon_kurye: { id: "neon_kurye", name: "Neon Kurye", roleTag: "Hız", color: "#0b9cb8", dark: "#066375", pants: "#1d2430", shoe: "#22d3ee", skin: "#f1c5a4", hair: "#1d2636", hairStyle: "visor", accessory: "visor" },
+  kizil_muhafiz: { id: "kizil_muhafiz", name: "Kızıl Muhafız", roleTag: "Aksiyon", color: "#b8293d", dark: "#731422", pants: "#262229", shoe: "#1f1d24", skin: "#ecc09d", hair: "#5c1d24", hairStyle: "mohawk", accessory: "collar" },
+  buzul_gozcu: { id: "buzul_gozcu", name: "Buzul Gözcü", roleTag: "Sakin", color: "#3b82c4", dark: "#225382", pants: "#263140", shoe: "#cfd8e3", skin: "#f6d4bc", hair: "#3d546b", hairStyle: "slick", accessory: "collar" },
+  turuncu_tamirci: { id: "turuncu_tamirci", name: "Turuncu Tamirci", roleTag: "Usta", color: "#e06d1b", dark: "#96430a", pants: "#383532", shoe: "#242220", skin: "#ebb994", hair: "#3b2c22", hairStyle: "cap", accessory: "cap" },
+  gumus_dedektif: { id: "gumus_dedektif", name: "Gümüş Dedektif", roleTag: "İz", color: "#5b657a", dark: "#363d4d", pants: "#222630", shoe: "#191c24", skin: "#f0c6a8", hair: "#2b303a", hairStyle: "bun", accessory: "collar" },
+  zumrut_izci: { id: "zumrut_izci", name: "Zümrüt İzci", roleTag: "Doğa", color: "#159969", dark: "#0c5e40", pants: "#2c3b34", shoe: "#3d2e22", skin: "#f2c8a7", hair: "#2e241b", hairStyle: "bob", accessory: "hood" },
+  kraliyet_sovalye: { id: "kraliyet_sovalye", name: "Kraliyet Şövalye", roleTag: "Savunma", color: "#4338ca", dark: "#282085", pants: "#1f2236", shoe: "#94a3b8", skin: "#f1c7a6", hair: "#33291e", hairStyle: "beanie", accessory: "cap" },
+  pembe_yildiz: { id: "pembe_yildiz", name: "Pembe Yıldız", roleTag: "Sahne", color: "#db3b8b", dark: "#8f1d56", pants: "#241d2e", shoe: "#f472b6", skin: "#f6cdb2", hair: "#3b1d33", hairStyle: "bun", accessory: "hood" },
+  kul_profesor: { id: "kul_profesor", name: "Kül Profesör", roleTag: "Analiz", color: "#6b7280", dark: "#3f444d", pants: "#272a30", shoe: "#181a1f", skin: "#ecc3a5", hair: "#4b5563", hairStyle: "fringes", accessory: "collar" }
 };
 const CHAR_IDS = Object.keys(CHARACTER_LIBRARY);
 
@@ -340,19 +304,18 @@ const RULES = {
 };
 const PHASES = { acilis: "Açılış", kanit: "Kanıt", kirilma: "Kırılma", final: "Final" };
 const SUGGESTED = { acilis: "kanca", kanit: "yakin", kirilma: "sfx", final: "cta" };
-const STRUCTURE = {
-  4: ["acilis","kanit","kirilma","final"],
-  5: ["acilis","kanit","kanit","kirilma","final"],
-  6: ["acilis","kanit","kanit","kirilma","kirilma","final"],
-  8: ["acilis","acilis","kanit","kanit","kanit","kirilma","kirilma","final"]
-};
+function phaseFor(i, count){
+  if(i===0) return "acilis";
+  if(i===count-1) return "final";
+  return i < Math.floor(count*0.65) ? "kanit" : "kirilma";
+}
 const TRANSITIONS = { sert: "Sert kesme", yumusak: "Yumuşak geçiş", kayma: "Kayarak geçiş" };
 const STYLES = ["gradient","flat","stripes","dots","stars","rain","snow","fog"];
 const POSES = ["idle","wave","point","scared","run","jump","sit","think"];
 const EXPRESSIONS = ["neutral","angry","scared","happy","think"];
 const EYE_LOOKS = ["center","left","right","up","down"];
 const MOTIONS = ["none","float","shake","spin","pulse","slide"];
-const SHAPES = ["rect","circle","ellipse","line","poly","label"];
+const PROP_KINDS = ["lamp","bench","tree","sign","crate","hydrant"];
 const SFX = ["yok","bip","darbe","gizem","komik"];
 
 const $ = id => document.getElementById(id);
@@ -390,7 +353,7 @@ const str = (v,m) => typeof v==="string"?v.trim().slice(0,m):"";
 const oneOf = (v,opts,def) => opts.includes(v)?v:def;
 const totalTime = () => scenes.reduce((s,x)=>s+x.duration,0);
 const scrollBehavior = () => motionQuery.matches ? "auto" : "smooth";
-const limits = count => ({ min: Math.max(2, Math.ceil(12/count*10)/10), max: Math.floor((MAX_SECONDS-0.4)/count*10)/10 });
+const limits = count => ({ min: 1.5, max: Math.max(2, Math.min(4.5, Math.floor((MAX_SECONDS/count)*10)/10)) });
 function el(tag,text,cls){const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;}
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t.timer);t.timer=setTimeout(()=>t.classList.remove("show"),3500);}
 
@@ -421,7 +384,7 @@ function recordDiagnostic(source, summary){
   saveAdminData({ lastError: lastErrorSummary });
 }
 
-/* ---------- Prompt Analizi (Tek Başına vs Arkadaş/Çoklu) ---------- */
+/* ---------- Prompt Analizi ---------- */
 
 function analyzePrompt(topic){
   const t = topic.toLowerCase();
@@ -439,8 +402,8 @@ function analyzePrompt(topic){
   return "auto";
 }
 
-function openPromptGate(mode, topic, count, seed){
-  pendingGeneration = { mode, topic, count, seed };
+function openPromptGate(mode, topic, count){
+  pendingGeneration = { mode, topic, count };
   const gate = $("promptGate");
   const mainSel = $("gateMainChar");
   const friendSel = $("gateFriendChar");
@@ -546,9 +509,9 @@ async function checkApiKey(key,seq,includeGenerateTest=false){
   }finally{clearTimeout(timer);if(seq===apiCheckSequence)apiCheckController=null;}
 }
 
-/* ---------- Gemini isteği ---------- */
+/* ---------- Gemini isteği (Harita Eşyaları Dahil) ---------- */
 
-function geminiPrompt(topic,tempo,count,seed,castMode){
+function geminiPrompt(topic,count,castMode){
   const range=limits(count);
   const rules=memory.filter(id=>id!=="kanca"&&id!=="cta").map(id=>RULES[id].label).join(", ")||"yok";
   const mainChar=CHARACTER_LIBRARY[roster.main];
@@ -559,20 +522,15 @@ function geminiPrompt(topic,tempo,count,seed,castMode){
   return [
     "Kalın siyah konturlu 2D çizgi karakterli kısa animasyon tasarla. Konu: "+JSON.stringify(topic),
     castLine,
+    "Harita eşyaları (props) mutlaka normal ve mantıklı şekilde sahneye eklensin. Türler: lamp, bench, tree, sign, crate, hydrant.",
     "Mevcut karakter ID'leri: "+CHAR_IDS.join(", ")+".",
-    "Tempo: "+tempo+", Seed: "+seed+", Format: "+$("format").value+", Kurallar: "+rules+".",
-    "Tam "+count+" sahne ("+STRUCTURE[count].join(", ")+"), her biri "+range.min+".."+range.max+" sn.",
+    "Format: "+$("format").value+", Kurallar: "+rules+".",
+    "Tam "+count+" sahne, her biri "+range.min+".."+range.max+" sn.",
     "Karakter pozları: idle, wave, point, scared, run, jump, sit, think. Yüz ifadeleri: neutral, angry, scared, happy, think. Bakış: center, left, right, up, down.",
-    "Yalnızca JSON: {\"header\":\"\",\"hook\":\"\",\"cta\":\"\",\"scenes\":[{\"tag\":\"\",\"duration\":3,\"text\":\"\",\"subtitleColor\":\"#ffffff\",\"transition\":\"yumusak\",\"sfx\":\"gizem\",\"bg\":{\"style\":\"stars\",\"sky\":[\"#081030\",\"#403060\"],\"horizon\":0.68,\"ground\":\"#283828\"},\"camera\":{\"zoom\":1.1,\"x\":0,\"y\":0,\"pan\":0.03,\"shake\":0},\"layers\":[],\"characters\":[{\"charId\":\""+mainChar.id+"\",\"x\":0.5,\"y\":0.78,\"size\":1,\"facing\":\"right\",\"pose\":\"think\",\"expression\":\"angry\",\"eyeLook\":\"center\",\"moveX\":0.03,\"moveY\":0,\"color\":\""+mainChar.color+"\",\"skin\":\""+mainChar.skin+"\"}],\"objects\":[]}]}"
+    "Yalnızca JSON: {\"header\":\"\",\"hook\":\"\",\"cta\":\"\",\"scenes\":[{\"tag\":\"\",\"duration\":2.5,\"text\":\"\",\"subtitleColor\":\"#ffffff\",\"transition\":\"yumusak\",\"sfx\":\"gizem\",\"bg\":{\"style\":\"stars\",\"sky\":[\"#081030\",\"#403060\"],\"horizon\":0.68,\"ground\":\"#283828\"},\"camera\":{\"zoom\":1.1,\"x\":0,\"y\":0,\"pan\":0.03,\"shake\":0},\"props\":[{\"kind\":\"lamp\",\"x\":0.2,\"y\":0.78,\"scale\":1}],\"characters\":[{\"charId\":\""+mainChar.id+"\",\"x\":0.5,\"y\":0.78,\"size\":1,\"facing\":\"right\",\"pose\":\"think\",\"expression\":\"angry\",\"eyeLook\":\"center\",\"moveX\":0.03,\"moveY\":0,\"color\":\""+mainChar.color+"\",\"skin\":\""+mainChar.skin+"\"}]}]}"
   ].join("\n");
 }
-function cleanShape(raw,local){
-  if(!isObject(raw))return null;
-  const pos=(v,d)=>local?num(v,-350,350,d):num(v,-0.3,1.3,d);
-  const dim=(v,d)=>local?num(v,1,600,d):num(v,0.002,1.6,d);
-  const type=SHAPES.includes(raw.type)?raw.type:"rect";
-  return {type,x:pos(raw.x,local?0:0.5),y:pos(raw.y,local?-30:0.6),x2:pos(raw.x2,0.6),y2:pos(raw.y2,0.6),w:dim(raw.w,local?60:0.12),h:dim(raw.h,local?60:0.08),r:num(raw.r,1,500,30),width:num(raw.width,1,40,6),size:num(raw.size,16,130,44),text:str(raw.text,40),color:color(raw.color,"#8892aa"),points:list(raw.points,16).filter(Array.isArray).map(p=>[pos(p[0],0),pos(p[1],0)])};
-}
+
 function cleanScene(raw,i,count,castMode){
   if(!isObject(raw)||!str(raw.text,160))throw new Error((i+1)+". sahne eksik");
   const range=limits(count), bg=isObject(raw.bg)?raw.bg:{}, cam=isObject(raw.camera)?raw.camera:{};
@@ -584,14 +542,14 @@ function cleanScene(raw,i,count,castMode){
     const preset = CHARACTER_LIBRARY[charId];
     return {
       charId,
-      x:num(c.x,0.06,0.94,idx===0?0.36:0.66),
-      y:num(c.y,0.45,0.88,0.78),
-      size:num(c.size,0.5,1.6,1),
+      x:num(c.x,0.08,0.92,idx===0?0.36:0.66),
+      y:num(c.y,0.52,0.86,0.78),
+      size:num(c.size,0.55,1.45,1),
       facing:c.facing==="left"?"left":"right",
       pose:oneOf(c.pose,POSES,"idle"),
       expression:oneOf(c.expression,EXPRESSIONS,c.pose==="scared"?"scared":c.pose==="think"?"think":"angry"),
       eyeLook:oneOf(c.eyeLook,EYE_LOOKS,"center"),
-      moveX:num(c.moveX,-0.4,0.4,0),moveY:num(c.moveY,-0.2,0.2,0),
+      moveX:num(c.moveX,-0.3,0.3,0),moveY:num(c.moveY,-0.15,0.15,0),
       color:color(c.color,preset.color),skin:color(c.skin,preset.skin)
     };
   }).filter(Boolean);
@@ -608,21 +566,35 @@ function cleanScene(raw,i,count,castMode){
     ];
   }
 
+  let props = list(raw.props,6).map((pr,idx)=>isObject(pr)?{
+    kind:oneOf(pr.kind,PROP_KINDS,PROP_KINDS[idx%PROP_KINDS.length]),
+    x:num(pr.x,0.08,0.92,0.2+idx*0.25),
+    y:num(pr.y,0.64,0.86,0.78),
+    scale:num(pr.scale,0.6,1.4,1)
+  }:null).filter(Boolean);
+
+  if(!props.length){
+    props = [
+      { kind:"lamp", x:0.16, y:0.78, scale:1 },
+      { kind:"bench", x:0.82, y:0.8, scale:0.95 }
+    ];
+  }
+
   return {
-    phase:STRUCTURE[count][i],tag:str(raw.tag,30),duration:num(raw.duration,range.min,range.max,range.min),
+    phase:phaseFor(i,count),tag:str(raw.tag,30),duration:num(raw.duration,range.min,range.max,range.min),
     text:str(raw.text,160),subtitleColor:color(raw.subtitleColor,"#ffffff"),
     transition:oneOf(raw.transition,Object.keys(TRANSITIONS),"sert"),sfx:oneOf(raw.sfx,SFX,"yok"),
-    bg:{style:oneOf(bg.style,STYLES,"gradient"),sky:sky.length?sky:["#17213c","#52617c"],horizon:num(bg.horizon,0.5,0.85,0.68),ground:color(bg.ground,"#283828")},
-    camera:{zoom:num(cam.zoom,1,1.6,1),x:num(cam.x,-0.12,0.12,0),y:num(cam.y,-0.1,0.1,0),pan:num(cam.pan,-0.12,0.12,0),shake:num(cam.shake,0,1,0)},
-    layers:list(raw.layers,6).map(l=>isObject(l)?{depth:num(l.depth,0,1,0.5),front:l.front===true,items:list(l.items,12).map(p=>cleanShape(p,false)).filter(Boolean)}:null).filter(Boolean),
-    characters:chars,
-    objects:list(raw.objects,10).map(o=>isObject(o)?{name:str(o.name,30)||"nesne",x:num(o.x,0.02,0.98,0.5),y:num(o.y,0.1,0.85,0.7),scale:num(o.scale,0.3,2.5,1),motion:oneOf(o.motion,MOTIONS,"none"),moveX:num(o.moveX,-0.4,0.4,0),parts:list(o.parts,16).map(p=>cleanShape(p,true)).filter(Boolean)}:null).filter(Boolean)
+    bg:{style:oneOf(bg.style,STYLES,"gradient"),sky:sky.length?sky:["#17213c","#52617c"],horizon:num(bg.horizon,0.55,0.82,0.68),ground:color(bg.ground,"#283828")},
+    camera:{zoom:num(cam.zoom,1,1.5,1),x:num(cam.x,-0.1,0.1,0),y:num(cam.y,-0.08,0.08,0),pan:num(cam.pan,-0.1,0.1,0),shake:num(cam.shake,0,1,0)},
+    props,
+    characters:chars
   };
 }
-async function requestStory(key,topic,tempo,count,seed,castMode,signal){
+
+async function requestStory(key,topic,count,castMode,signal){
   const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+DEFAULT_MODEL+":generateContent",{
     method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},signal,
-    body:JSON.stringify({contents:[{parts:[{text:geminiPrompt(topic,tempo,count,seed,castMode)}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:16384}})
+    body:JSON.stringify({contents:[{parts:[{text:geminiPrompt(topic,count,castMode)}]}],generationConfig:{responseMimeType:"application/json",maxOutputTokens:32768}})
   });
   if(!r.ok){
     let detail="";
@@ -641,11 +613,11 @@ async function requestStory(key,topic,tempo,count,seed,castMode,signal){
     throw new Error(msg);
   }
   if(!Array.isArray(parsed?.scenes)||parsed.scenes.length<count){
-    const msg="Sahne sayısı eksik (beklenen: "+count+", finishReason: "+(finish||"-")+")";
+    const msg="Sahne sayısı eksik (gelen: "+(parsed?.scenes?.length||0)+"/"+count+", finishReason: "+(finish||"-")+")";
     recordDiagnostic("SCHEMA",msg);
     throw new Error(msg);
   }
-  return {topic,tempo,count,seed,header:str(parsed.header,45),hook:str(parsed.hook,80),cta:str(parsed.cta,80),base:parsed.scenes.slice(0,count).map((s,i)=>cleanScene(s,i,count,castMode))};
+  return {topic,count,header:str(parsed.header,45),hook:str(parsed.hook,80),cta:str(parsed.cta,80),base:parsed.scenes.slice(0,count).map((s,i)=>cleanScene(s,i,count,castMode))};
 }
 
 function buildScenes(){
@@ -656,7 +628,7 @@ function buildScenes(){
     s.duration=Math.floor(clamp(has("kisa")?range.min:has("uzun")?range.max:s.duration,range.min,range.max)*10)/10;
     if(i===0&&has("kanca")&&draft.hook)s.text=draft.hook+" "+s.text;
     if(i===n-1&&has("cta")&&draft.cta)s.text+=" "+draft.cta;
-    if(has("yakin"))s.camera.zoom=1.4;if(has("genis"))s.camera.zoom=1;
+    if(has("yakin"))s.camera.zoom=1.35;if(has("genis"))s.camera.zoom=1;
     if(has("sert"))s.transition="sert";if(has("yumusak"))s.transition="yumusak";
     s.subtitle=has("yazisiz")?"yok":has("altyazi")?"büyük":"normal";
     if(has("sfx")&&s.sfx==="yok")s.sfx=s.phase==="kirilma"?"darbe":"bip";
@@ -664,6 +636,7 @@ function buildScenes(){
     return s;
   });
 }
+
 function resizeCanvas(){const s=Number($("quality").value),l=s*16/9,v=$("format").value==="dikey";canvas.width=v?s:l;canvas.height=v?l:s;}
 function setupOn(targetCtx,w,h,ref=720){const k=Math.min(w,h)/ref;targetCtx.setTransform(k,0,0,k,0,0);targetCtx.globalAlpha=1;return{W:w/k,H:h/k};}
 function setup(){return setupOn(ctx,canvas.width,canvas.height,720);}
@@ -673,50 +646,58 @@ function rect(x,y,w,h,f){rectOn(ctx,x,y,w,h,f);}
 function plain(t,x,y,sz,f){ctx.font="800 "+sz+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle=f;ctx.fillText(t,x,y);}
 function label(t,x,y,sz,f){ctx.font="900 "+sz+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=sz/6;ctx.strokeStyle="#000";ctx.strokeText(t,x,y);ctx.fillStyle=f;ctx.fillText(t,x,y);}
 
-function drawHair(targetCtx,style,hairColor,stroke){
-  targetCtx.fillStyle=hairColor;
-  targetCtx.strokeStyle=stroke;
-  targetCtx.lineWidth=4.5;
-  targetCtx.lineJoin="round";
-  targetCtx.beginPath();
-  if(style==="cap"){
-    targetCtx.arc(0,-66,40,Math.PI,0);
-    targetCtx.lineTo(54,-56);targetCtx.lineTo(-40,-56);targetCtx.closePath();
-  }else if(style==="visor"){
-    targetCtx.moveTo(-40,-52);targetCtx.lineTo(-34,-86);targetCtx.lineTo(34,-86);targetCtx.lineTo(40,-52);
-    targetCtx.closePath();targetCtx.fill();targetCtx.stroke();
-    targetCtx.fillStyle="#22d3ee";targetCtx.fillRect(-26,-68,52,12);
-    return;
-  }else if(style==="slick"){
-    targetCtx.moveTo(-40,-46);targetCtx.quadraticCurveTo(-24,-96,38,-84);targetCtx.lineTo(42,-52);targetCtx.closePath();
-  }else if(style==="fringes"){
-    targetCtx.moveTo(-41,-44);targetCtx.lineTo(-42,-82);targetCtx.lineTo(42,-82);targetCtx.lineTo(41,-44);
-    targetCtx.lineTo(22,-60);targetCtx.lineTo(0,-48);targetCtx.lineTo(-22,-60);targetCtx.closePath();
-  }else if(style==="hood"){
-    targetCtx.arc(0,-50,46,Math.PI*0.95,Math.PI*2.05);
-    targetCtx.closePath();
-  }else if(style==="mohawk"){
-    targetCtx.moveTo(-14,-74);targetCtx.lineTo(-6,-106);targetCtx.lineTo(8,-102);targetCtx.lineTo(14,-74);
-    targetCtx.closePath();
-  }else if(style==="bun"){
-    targetCtx.arc(0,-92,16,0,Math.PI*2);
-    targetCtx.fill();targetCtx.stroke();
-    targetCtx.beginPath();targetCtx.arc(0,-52,40,Math.PI,0);targetCtx.closePath();
-  }else if(style==="beanie"){
-    targetCtx.arc(0,-58,42,Math.PI,0);targetCtx.closePath();
-    targetCtx.fill();targetCtx.stroke();
-    targetCtx.beginPath();targetCtx.arc(0,-106,10,0,Math.PI*2);
-  }else if(style==="bob"){
-    targetCtx.moveTo(-44,-22);targetCtx.quadraticCurveTo(-46,-90,0,-90);targetCtx.quadraticCurveTo(46,-90,44,-22);
-    targetCtx.lineTo(32,-48);targetCtx.lineTo(-32,-48);targetCtx.closePath();
+function drawProp(pr,W,H){
+  const px=pr.x*W, py=pr.y*H, s=pr.scale||1;
+  ctx.save();
+  ctx.translate(px,py);
+  ctx.scale(s,s);
+  ctx.strokeStyle="#14161c";
+  ctx.lineWidth=4;
+  ctx.lineJoin="round";
+  if(pr.kind==="lamp"){
+    ctx.fillStyle="#334155";
+    ctx.fillRect(-5,-140,10,140);ctx.strokeRect(-5,-140,10,140);
+    ctx.fillStyle="#fde047";
+    ctx.beginPath();ctx.arc(0,-148,16,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else if(pr.kind==="bench"){
+    ctx.fillStyle="#7c4a21";
+    ctx.fillRect(-46,-36,92,10);ctx.strokeRect(-46,-36,92,10);
+    ctx.fillRect(-38,-26,10,26);ctx.fillRect(28,-26,10,26);
+  }else if(pr.kind==="tree"){
+    ctx.fillStyle="#5c3a21";
+    ctx.fillRect(-10,-55,20,55);ctx.strokeRect(-10,-55,20,55);
+    ctx.fillStyle="#1f7a4c";
+    ctx.beginPath();ctx.arc(0,-85,38,0,Math.PI*2);ctx.fill();ctx.stroke();
+  }else if(pr.kind==="sign"){
+    ctx.fillStyle="#475569";
+    ctx.fillRect(-4,-72,8,72);
+    ctx.fillStyle="#f8fafc";
+    ctx.fillRect(-36,-102,72,34);ctx.strokeRect(-36,-102,72,34);
+  }else if(pr.kind==="hydrant"){
+    ctx.fillStyle="#dc2626";
+    ctx.fillRect(-14,-36,28,36);ctx.strokeRect(-14,-36,28,36);
+    ctx.fillRect(-20,-26,40,10);
   }else{
-    targetCtx.moveTo(-40,-44);targetCtx.lineTo(-42,-74);targetCtx.lineTo(-24,-92);targetCtx.lineTo(-8,-82);
-    targetCtx.lineTo(4,-96);targetCtx.lineTo(20,-84);targetCtx.lineTo(38,-90);targetCtx.lineTo(42,-52);
-    targetCtx.lineTo(28,-68);targetCtx.lineTo(14,-56);targetCtx.lineTo(2,-72);targetCtx.lineTo(-14,-58);
-    targetCtx.lineTo(-28,-68);targetCtx.closePath();
+    ctx.fillStyle="#b47b44";
+    ctx.fillRect(-28,-44,56,44);ctx.strokeRect(-28,-44,56,44);
   }
-  targetCtx.fill();
-  targetCtx.stroke();
+  ctx.restore();
+}
+
+function drawHair(targetCtx,style,hairColor,stroke){
+  targetCtx.fillStyle=hairColor;targetCtx.strokeStyle=stroke;targetCtx.lineWidth=4.5;targetCtx.lineJoin="round";
+  targetCtx.beginPath();
+  if(style==="cap"){targetCtx.arc(0,-66,40,Math.PI,0);targetCtx.lineTo(54,-56);targetCtx.lineTo(-40,-56);targetCtx.closePath();}
+  else if(style==="visor"){targetCtx.moveTo(-40,-52);targetCtx.lineTo(-34,-86);targetCtx.lineTo(34,-86);targetCtx.lineTo(40,-52);targetCtx.closePath();targetCtx.fill();targetCtx.stroke();targetCtx.fillStyle="#22d3ee";targetCtx.fillRect(-26,-68,52,12);return;}
+  else if(style==="slick"){targetCtx.moveTo(-40,-46);targetCtx.quadraticCurveTo(-24,-96,38,-84);targetCtx.lineTo(42,-52);targetCtx.closePath();}
+  else if(style==="fringes"){targetCtx.moveTo(-41,-44);targetCtx.lineTo(-42,-82);targetCtx.lineTo(42,-82);targetCtx.lineTo(41,-44);targetCtx.lineTo(22,-60);targetCtx.lineTo(0,-48);targetCtx.lineTo(-22,-60);targetCtx.closePath();}
+  else if(style==="hood"){targetCtx.arc(0,-50,46,Math.PI*0.95,Math.PI*2.05);targetCtx.closePath();}
+  else if(style==="mohawk"){targetCtx.moveTo(-14,-74);targetCtx.lineTo(-6,-106);targetCtx.lineTo(8,-102);targetCtx.lineTo(14,-74);targetCtx.closePath();}
+  else if(style==="bun"){targetCtx.arc(0,-92,16,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();targetCtx.beginPath();targetCtx.arc(0,-52,40,Math.PI,0);targetCtx.closePath();}
+  else if(style==="beanie"){targetCtx.arc(0,-58,42,Math.PI,0);targetCtx.closePath();targetCtx.fill();targetCtx.stroke();targetCtx.beginPath();targetCtx.arc(0,-106,10,0,Math.PI*2);}
+  else if(style==="bob"){targetCtx.moveTo(-44,-22);targetCtx.quadraticCurveTo(-46,-90,0,-90);targetCtx.quadraticCurveTo(46,-90,44,-22);targetCtx.lineTo(32,-48);targetCtx.lineTo(-32,-48);targetCtx.closePath();}
+  else{targetCtx.moveTo(-40,-44);targetCtx.lineTo(-42,-74);targetCtx.lineTo(-24,-92);targetCtx.lineTo(-8,-82);targetCtx.lineTo(4,-96);targetCtx.lineTo(20,-84);targetCtx.lineTo(38,-90);targetCtx.lineTo(42,-52);targetCtx.lineTo(28,-68);targetCtx.lineTo(14,-56);targetCtx.lineTo(2,-72);targetCtx.lineTo(-14,-58);targetCtx.lineTo(-28,-68);targetCtx.closePath();}
+  targetCtx.fill();targetCtx.stroke();
 }
 
 function drawCharacterOn(targetCtx,c,W,H,t,p){
@@ -728,184 +709,82 @@ function drawCharacterOn(targetCtx,c,W,H,t,p){
   const jump = c.pose==="jump"?-Math.abs(Math.sin(t*6))*46:0;
   const bob = Math.sin(t*3.2)*3;
   const shakeX = exp==="scared"?Math.sin(t*45)*4:0;
-
-  const hoodie = c.color || preset.color;
-  const hoodieDark = preset.dark;
-  const pants = preset.pants;
-  const shoe = preset.shoe;
-  const skin = c.skin || preset.skin;
-  const hair = preset.hair;
-  const stroke = "#14161c";
-
-  const px = (c.x+(c.moveX||0)*p)*W + shakeX;
-  const py = (c.y+(c.moveY||0)*p)*H + jump;
-  const s = c.size || 1;
-  const dir = c.facing==="left"?-1:1;
-
-  const setStroke = (w=5) => {
-    targetCtx.strokeStyle = stroke;
-    targetCtx.lineWidth = w;
-    targetCtx.lineJoin = "round";
-    targetCtx.lineCap = "round";
-  };
+  const hoodie = c.color || preset.color, hoodieDark = preset.dark, pants = preset.pants, shoe = preset.shoe;
+  const skin = c.skin || preset.skin, hair = preset.hair, stroke = "#14161c";
+  const px = (c.x+(c.moveX||0)*p)*W + shakeX, py = (c.y+(c.moveY||0)*p)*H + jump, s = c.size || 1, dir = c.facing==="left"?-1:1;
+  const setStroke = (w=5) => {targetCtx.strokeStyle=stroke;targetCtx.lineWidth=w;targetCtx.lineJoin="round";targetCtx.lineCap="round";};
 
   function drawLeg(ox,angle){
-    targetCtx.save();
-    targetCtx.translate(ox,-88+bob*0.4);
-    targetCtx.rotate(angle);
-    targetCtx.fillStyle = pants;
-    setStroke(5);
+    targetCtx.save();targetCtx.translate(ox,-88+bob*0.4);targetCtx.rotate(angle);targetCtx.fillStyle=pants;setStroke(5);
     targetCtx.beginPath();targetCtx.roundRect(-12,0,24,72,10);targetCtx.fill();targetCtx.stroke();
-    targetCtx.fillStyle = shoe;
-    targetCtx.beginPath();targetCtx.roundRect(-14,62,38,22,10);targetCtx.fill();targetCtx.stroke();
-    targetCtx.fillStyle = "#eef2f7";targetCtx.fillRect(-10,77,30,4);
-    targetCtx.restore();
+    targetCtx.fillStyle=shoe;targetCtx.beginPath();targetCtx.roundRect(-14,62,38,22,10);targetCtx.fill();targetCtx.stroke();
+    targetCtx.fillStyle="#eef2f7";targetCtx.fillRect(-10,77,30,4);targetCtx.restore();
   }
-
   function drawArm(ox,oy,angle,mode="idle"){
-    targetCtx.save();
-    targetCtx.translate(ox,oy);
+    targetCtx.save();targetCtx.translate(ox,oy);
     let rot = angle;
     if(mode==="wave") rot = -2.35 + Math.sin(t*10)*0.28;
     else if(mode==="point") rot = -1.15 + Math.sin(t*5)*0.08;
-    targetCtx.rotate(rot);
-    targetCtx.fillStyle = hoodie;
-    setStroke(5);
+    targetCtx.rotate(rot);targetCtx.fillStyle=hoodie;setStroke(5);
     targetCtx.beginPath();targetCtx.roundRect(-12,-6,24,78,12);targetCtx.fill();targetCtx.stroke();
-    targetCtx.fillStyle = skin;
-    targetCtx.beginPath();targetCtx.arc(0,76,12,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();
-    targetCtx.restore();
+    targetCtx.fillStyle=skin;targetCtx.beginPath();targetCtx.arc(0,76,12,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();targetCtx.restore();
   }
 
-  targetCtx.save();
-  targetCtx.translate(px,py);
-  targetCtx.scale(s*dir,s);
+  targetCtx.save();targetCtx.translate(px,py);targetCtx.scale(s*dir,s);
+  drawLeg(-20,walk*0.45);drawLeg(20,-walk*0.45);drawArm(-48,-148+bob,0.08-walk*0.2,"idle");
+  targetCtx.save();targetCtx.translate(0,bob);targetCtx.fillStyle=hoodie;setStroke(5.5);
+  targetCtx.beginPath();targetCtx.moveTo(-42,-158);targetCtx.quadraticCurveTo(-50,-112,-44,-74);targetCtx.lineTo(44,-74);targetCtx.quadraticCurveTo(50,-112,42,-158);targetCtx.closePath();targetCtx.fill();targetCtx.stroke();
+  targetCtx.strokeStyle=hoodieDark;targetCtx.lineWidth=3;
+  targetCtx.beginPath();targetCtx.moveTo(-26,-92);targetCtx.lineTo(26,-92);targetCtx.moveTo(-22,-92);targetCtx.lineTo(-26,-75);targetCtx.lineTo(26,-75);targetCtx.lineTo(22,-92);targetCtx.stroke();
+  targetCtx.fillStyle="#eef2f7";targetCtx.beginPath();targetCtx.moveTo(-16,-157);targetCtx.lineTo(16,-157);targetCtx.lineTo(0,-140);targetCtx.closePath();targetCtx.fill();
+  if(preset.accessory==="hood"){targetCtx.fillStyle=hoodieDark;setStroke(4);targetCtx.beginPath();targetCtx.roundRect(-48,-172,96,26,13);targetCtx.fill();targetCtx.stroke();}
+  else if(preset.accessory==="collar"){targetCtx.fillStyle=hoodieDark;setStroke(3.5);targetCtx.fillRect(-34,-162,68,12);targetCtx.strokeRect(-34,-162,68,12);}
+  targetCtx.strokeStyle=stroke;targetCtx.lineWidth=3.5;targetCtx.beginPath();targetCtx.moveTo(-10,-152);targetCtx.lineTo(-10,-114);targetCtx.moveTo(10,-152);targetCtx.lineTo(10,-114);targetCtx.stroke();
+  drawArm(48,-148,-0.08+walk*0.2,c.pose==="wave"?"wave":c.pose==="point"?"point":"idle");
 
-  drawLeg(-20,walk*0.45);
-  drawLeg(20,-walk*0.45);
-  drawArm(-48,-148+bob,0.08-walk*0.2,"idle");
-
-  targetCtx.save();
-  targetCtx.translate(0,bob);
-  targetCtx.fillStyle = hoodie;
-  setStroke(5.5);
-  targetCtx.beginPath();
-  targetCtx.moveTo(-42,-158);targetCtx.quadraticCurveTo(-50,-112,-44,-74);
-  targetCtx.lineTo(44,-74);targetCtx.quadraticCurveTo(50,-112,42,-158);
-  targetCtx.closePath();targetCtx.fill();targetCtx.stroke();
-
-  targetCtx.strokeStyle = hoodieDark;
-  targetCtx.lineWidth = 3;
-  targetCtx.beginPath();
-  targetCtx.moveTo(-26,-92);targetCtx.lineTo(26,-92);
-  targetCtx.moveTo(-22,-92);targetCtx.lineTo(-26,-75);targetCtx.lineTo(26,-75);targetCtx.lineTo(22,-92);
-  targetCtx.stroke();
-
-  targetCtx.fillStyle = "#eef2f7";
-  targetCtx.beginPath();targetCtx.moveTo(-16,-157);targetCtx.lineTo(16,-157);targetCtx.lineTo(0,-140);targetCtx.closePath();targetCtx.fill();
-
-  if(preset.accessory==="hood"){
-    targetCtx.fillStyle = hoodieDark;setStroke(4);
-    targetCtx.beginPath();targetCtx.roundRect(-48,-172,96,26,13);targetCtx.fill();targetCtx.stroke();
-  }else if(preset.accessory==="collar"){
-    targetCtx.fillStyle = hoodieDark;setStroke(3.5);
-    targetCtx.fillRect(-34,-162,68,12);targetCtx.strokeRect(-34,-162,68,12);
-  }
-
-  targetCtx.strokeStyle = stroke;targetCtx.lineWidth = 3.5;
-  targetCtx.beginPath();targetCtx.moveTo(-10,-152);targetCtx.lineTo(-10,-114);targetCtx.moveTo(10,-152);targetCtx.lineTo(10,-114);targetCtx.stroke();
-
-  const rightMode = c.pose==="wave"?"wave":c.pose==="point"?"point":"idle";
-  drawArm(48,-148,-0.08+walk*0.2,rightMode);
-
-  targetCtx.save();
-  targetCtx.translate(0,-166+Math.sin(t*2.5)*2);
-
-  targetCtx.fillStyle = skin;setStroke(4.5);
-  targetCtx.beginPath();targetCtx.arc(-40,-34,10,0,Math.PI*2);targetCtx.arc(40,-34,10,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();
-
-  targetCtx.fillStyle = skin;
-  targetCtx.beginPath();targetCtx.roundRect(-38,-74,76,74,30);targetCtx.fill();targetCtx.stroke();
-
-  targetCtx.strokeStyle = "#8a6856";targetCtx.lineWidth = 2;
-  targetCtx.beginPath();targetCtx.moveTo(-24,-25);targetCtx.lineTo(-10,-25);targetCtx.moveTo(10,-25);targetCtx.lineTo(24,-25);targetCtx.stroke();
-
+  targetCtx.save();targetCtx.translate(0,-166+Math.sin(t*2.5)*2);
+  targetCtx.fillStyle=skin;setStroke(4.5);targetCtx.beginPath();targetCtx.arc(-40,-34,10,0,Math.PI*2);targetCtx.arc(40,-34,10,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();
+  targetCtx.fillStyle=skin;targetCtx.beginPath();targetCtx.roundRect(-38,-74,76,74,30);targetCtx.fill();targetCtx.stroke();
+  targetCtx.strokeStyle="#8a6856";targetCtx.lineWidth=2;targetCtx.beginPath();targetCtx.moveTo(-24,-25);targetCtx.lineTo(-10,-25);targetCtx.moveTo(10,-25);targetCtx.lineTo(24,-25);targetCtx.stroke();
   const eyeH = exp==="scared"?16:11;
-  targetCtx.fillStyle = "#ffffff";setStroke(3.5);
-  targetCtx.beginPath();targetCtx.roundRect(-27,-42,20,eyeH,6);targetCtx.roundRect(7,-42,20,eyeH,6);targetCtx.fill();targetCtx.stroke();
-
-  targetCtx.fillStyle = stroke;
-  targetCtx.beginPath();
-  targetCtx.arc(-17+lx,-36+ly,exp==="scared"?4.5:5.5,0,Math.PI*2);
-  targetCtx.arc(17+lx,-36+ly,exp==="scared"?4.5:5.5,0,Math.PI*2);
-  targetCtx.fill();
-
-  targetCtx.strokeStyle = hair;targetCtx.lineWidth = 6.5;
-  targetCtx.beginPath();
-  if(exp==="angry"){
-    targetCtx.moveTo(-30,-54);targetCtx.lineTo(-5,-45);targetCtx.moveTo(30,-54);targetCtx.lineTo(5,-45);
-  }else if(exp==="scared"){
-    targetCtx.moveTo(-29,-48);targetCtx.lineTo(-6,-58);targetCtx.moveTo(29,-48);targetCtx.lineTo(6,-58);
-  }else if(exp==="happy"){
-    targetCtx.arc(-17,-48,9,Math.PI*1.15,Math.PI*1.85);targetCtx.moveTo(8,-51);targetCtx.arc(17,-48,9,Math.PI*1.15,Math.PI*1.85);
-  }else{
-    targetCtx.moveTo(-28,-51);targetCtx.lineTo(-7,-51);targetCtx.moveTo(28,-51);targetCtx.lineTo(7,-51);
-  }
+  targetCtx.fillStyle="#ffffff";setStroke(3.5);targetCtx.beginPath();targetCtx.roundRect(-27,-42,20,eyeH,6);targetCtx.roundRect(7,-42,20,eyeH,6);targetCtx.fill();targetCtx.stroke();
+  targetCtx.fillStyle=stroke;targetCtx.beginPath();targetCtx.arc(-17+lx,-36+ly,exp==="scared"?4.5:5.5,0,Math.PI*2);targetCtx.arc(17+lx,-36+ly,exp==="scared"?4.5:5.5,0,Math.PI*2);targetCtx.fill();
+  targetCtx.strokeStyle=hair;targetCtx.lineWidth=6.5;targetCtx.beginPath();
+  if(exp==="angry"){targetCtx.moveTo(-30,-54);targetCtx.lineTo(-5,-45);targetCtx.moveTo(30,-54);targetCtx.lineTo(5,-45);}
+  else if(exp==="scared"){targetCtx.moveTo(-29,-48);targetCtx.lineTo(-6,-58);targetCtx.moveTo(29,-48);targetCtx.lineTo(6,-58);}
+  else if(exp==="happy"){targetCtx.arc(-17,-48,9,Math.PI*1.15,Math.PI*1.85);targetCtx.moveTo(8,-51);targetCtx.arc(17,-48,9,Math.PI*1.15,Math.PI*1.85);}
+  else{targetCtx.moveTo(-28,-51);targetCtx.lineTo(-7,-51);targetCtx.moveTo(28,-51);targetCtx.lineTo(7,-51);}
   targetCtx.stroke();
-
-  targetCtx.strokeStyle = stroke;targetCtx.lineWidth = 3.5;
-  targetCtx.beginPath();
-  if(exp==="happy"){
-    targetCtx.arc(0,-18,12,0.15*Math.PI,0.85*Math.PI);targetCtx.stroke();
-  }else if(exp==="scared"){
-    targetCtx.fillStyle = "#2b1018";targetCtx.ellipse(0,-14,7,10,0,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();
-  }else if(exp==="think"){
-    targetCtx.moveTo(-8,-14);targetCtx.lineTo(12,-18);targetCtx.stroke();
-  }else{
-    targetCtx.moveTo(-11,-14);targetCtx.lineTo(11,-14);targetCtx.stroke();
-  }
-
+  targetCtx.strokeStyle=stroke;targetCtx.lineWidth=3.5;targetCtx.beginPath();
+  if(exp==="happy"){targetCtx.arc(0,-18,12,0.15*Math.PI,0.85*Math.PI);targetCtx.stroke();}
+  else if(exp==="scared"){targetCtx.fillStyle="#2b1018";targetCtx.ellipse(0,-14,7,10,0,0,Math.PI*2);targetCtx.fill();targetCtx.stroke();}
+  else if(exp==="think"){targetCtx.moveTo(-8,-14);targetCtx.lineTo(12,-18);targetCtx.stroke();}
+  else{targetCtx.moveTo(-11,-14);targetCtx.lineTo(11,-14);targetCtx.stroke();}
   drawHair(targetCtx,preset.hairStyle,hair,stroke);
-
-  targetCtx.restore();
-  targetCtx.restore();
-  targetCtx.restore();
+  targetCtx.restore();targetCtx.restore();targetCtx.restore();
 }
 function drawCharacter(c,W,H,t,p){drawCharacterOn(ctx,c,W,H,t,p);}
 
 function renderLibrary(){
-  const grid = $("libraryGrid");
-  grid.replaceChildren();
+  const grid = $("libraryGrid");grid.replaceChildren();
   CHAR_IDS.forEach(id => {
     const preset = CHARACTER_LIBRARY[id];
     const card = el("article","","char-card");
     if(roster.main===id) card.classList.add("selected-main");
     if(roster.friend===id) card.classList.add("selected-friend");
-
-    const thumb = document.createElement("canvas");
-    thumb.width = 220; thumb.height = 200; thumb.className = "char-thumb";
-    const tctx = thumb.getContext("2d");
-    const th = palette();
+    const thumb = document.createElement("canvas");thumb.width=220;thumb.height=200;thumb.className="char-thumb";
+    const tctx = thumb.getContext("2d"), th = palette();
     rectOn(tctx,0,0,220,200,th.bg);
     const {W,H} = setupOn(tctx,220,200,200);
-    drawCharacterOn(tctx,{
-      charId:id, x:0.5, y:0.93, size:0.62, facing:"right",
-      pose:"idle", expression:id==="benovseyi_hudi"?"think":"angry", eyeLook:"center",
-      moveX:0, moveY:0, color:preset.color, skin:preset.skin
-    },W,H,0,0);
-
+    drawCharacterOn(tctx,{charId:id,x:0.5,y:0.93,size:0.62,facing:"right",pose:"idle",expression:id==="benovseyi_hudi"?"think":"angry",eyeLook:"center",moveX:0,moveY:0,color:preset.color,skin:preset.skin},W,H,0,0);
     const badges = el("div","","char-badges");
     badges.append(el("span",preset.roleTag,"pill"));
     if(roster.main===id) badges.append(el("span","Ben","pill main"));
     if(roster.friend===id) badges.append(el("span","Arkadaş","pill friend"));
-
     const actions = el("div","","char-actions");
-    const bMain = el("button","Ben");
-    bMain.onclick = () => { roster.main = id; saveRoster(); renderLibrary(); toast(preset.name+" ana karakter seçildi."); };
-    const bFriend = el("button","Arkadaş");
-    bFriend.onclick = () => { roster.friend = id; saveRoster(); renderLibrary(); toast(preset.name+" arkadaş karakteri seçildi."); };
+    const bMain = el("button","Ben");bMain.onclick=()=>{roster.main=id;saveRoster();renderLibrary();toast(preset.name+" ana karakter seçildi.");};
+    const bFriend = el("button","Arkadaş");bFriend.onclick=()=>{roster.friend=id;saveRoster();renderLibrary();toast(preset.name+" arkadaş karakteri seçildi.");};
     actions.append(bMain,bFriend);
-
     card.append(thumb,el("div",preset.name,"char-name"),badges,actions);
     grid.append(card);
   });
@@ -918,6 +797,7 @@ function drawScene(index,t){
   const g=ctx.createLinearGradient(0,0,0,H*s.bg.horizon);
   s.bg.sky.forEach((c,i)=>g.addColorStop(i/Math.max(1,s.bg.sky.length-1),c));
   rect(0,0,W,H,g);rect(-W,H*s.bg.horizon,W*3,H,s.bg.ground);
+  (s.props||[]).forEach(pr=>drawProp(pr,W,H));
   s.characters.forEach(c=>drawCharacter(c,W,H,t,p));
   if(draft.header)label(draft.header,W/2,H*0.08,34,"#fff");
   if(s.subtitle!=="yok"){rect(30,H*(v?0.78:0.8),W-60,104,"#000000a6");label(s.text,W/2,H*(v?0.84:0.86),s.subtitle==="büyük"?42:32,s.subtitleColor);}
@@ -927,7 +807,7 @@ function startLoading(){
   const tick=()=>{
     const t=(performance.now()-start)/1000,{W,H}=setup(),th=palette();
     rect(0,0,W,H,th.bg);
-    const cx=W/2, cy=H*0.22;
+    const cx=W/2,cy=H*0.22;
     ctx.strokeStyle=th.acc2;ctx.lineWidth=8;ctx.beginPath();ctx.arc(cx,cy,44,t*2.2,t*2.2+Math.PI*1.4);ctx.stroke();
     plain("Model önizlemesi · "+Math.floor(t)+" sn",cx,cy+76,28,th.text);
     const mainP=CHARACTER_LIBRARY[roster.main];
@@ -988,7 +868,7 @@ function renderScenes(){
 function renderTimeline(){const tl=$("timeline");tl.replaceChildren();scenes.forEach((s,i)=>{const b=el("button",String(i+1),"block");b.style.flexGrow=s.duration;b.onclick=()=>{frame=i;drawScene(i,s.duration/2);highlight(i);};tl.append(b);});}
 function refresh(){buildScenes();renderTags();renderScenes();renderTimeline();setBusy("");if(scenes.length){drawScene(frame,scenes[frame].duration/2);highlight(frame);$("status").textContent=scenes.length+" sahne · "+totalTime().toFixed(1)+" sn";}else{drawScene(0,0);$("status").textContent=notice?UNAVAILABLE+(errorDetail?" ("+errorDetail+")":""):"Önce sahne üret.";}}
 
-async function runGeneration(topic,count,seed,castMode){
+async function runGeneration(topic,count,castMode){
   if(request||session)return;
   const key=$("apiKey").value.trim();
   if(!key){notice=UNAVAILABLE;errorDetail="API anahtarı yok";recordDiagnostic("APP","API anahtarı girilmemiş.");refresh();return;}
@@ -997,7 +877,7 @@ async function runGeneration(topic,count,seed,castMode){
   setBusy("loading");$("status").textContent="Gemini sahneleri hazırlıyor...";
   canvas.scrollIntoView({behavior:scrollBehavior(),block:"center"});startLoading();
   try{
-    draft=await requestStory(key,topic,$("tempo").value,count,seed,castMode,c.signal);
+    draft=await requestStory(key,topic,count,castMode,c.signal);
     stopLoading();request=null;refresh();
   }catch(e){
     stopLoading();request=null;notice=UNAVAILABLE;
@@ -1011,13 +891,12 @@ function generate(){
   if(request||session)return;
   const topic=$("topic").value.trim();if(!topic){toast("Önce kasabada ne olduğunu yaz.");return;}
   const count=Number($("count").value);
-  const seed=clamp(Math.floor(Number($("seed").value))||1,1,999999);
   const mode=analyzePrompt(topic);
   if(mode==="solo" || mode==="group"){
-    openPromptGate(mode,topic,count,seed);
+    openPromptGate(mode,topic,count);
     return;
   }
-  runGeneration(topic,count,seed,"auto");
+  runGeneration(topic,count,"auto");
 }
 
 let attempts=0,blockedUntil=0;
@@ -1044,15 +923,12 @@ $("gateConfirm").onclick=()=>{
   if(!pendingGeneration)return;
   roster.main=$("gateMainChar").value;
   if(pendingGeneration.mode==="group") roster.friend=$("gateFriendChar").value;
-  saveRoster();
-  renderLibrary();
-  const {topic,count,seed,mode}=pendingGeneration;
-  pendingGeneration=null;
-  $("promptGate").hidden=true;
-  runGeneration(topic,count,seed,mode);
+  saveRoster();renderLibrary();
+  const {topic,count,mode}=pendingGeneration;
+  pendingGeneration=null;$("promptGate").hidden=true;
+  runGeneration(topic,count,mode);
 };
 $("gateCancel").onclick=()=>{pendingGeneration=null;$("promptGate").hidden=true;};
-$("dice").onclick=()=>$("seed").value=1+Math.floor(Math.random()*999999);
 $("format").onchange=$("quality").onchange=()=>{resizeCanvas();refresh();};
 $("play").onclick=()=>run(false);
 $("record").onclick=()=>run(true);
@@ -1064,18 +940,8 @@ $("copy").onclick=async()=>{if(scenes.length){await navigator.clipboard.writeTex
 $("json").onclick=()=>{if(!scenes.length)return;const u=URL.createObjectURL(new Blob([JSON.stringify({olay:draft.topic,model:DEFAULT_MODEL,roster,sahneler:scenes},null,2)],{type:"application/json"}));const a=el("a");a.href=u;a.download="kasaba-sahneleri.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};
 let taps=0,tapTimer=0;$("title").onclick=()=>{clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,1500);if(++taps>=5){taps=0;openAdmin();}};
 $("pinButton").onclick=unlockAdmin;
-$("checkApiNow").onclick=()=>{
-  const key=$("apiKey").value.trim();
-  if(!key){toast("Önce API anahtarı gir.");recordDiagnostic("CHECK","API anahtarı boş.");return;}
-  cancelApiCheck();
-  checkApiKey(key,apiCheckSequence,true);
-};
-$("copyErrorToNote").onclick=()=>{
-  const current=$("notes").value.trim();
-  $("notes").value=current ? current+"\n"+lastErrorSummary : lastErrorSummary;
-  saveAdminData({notes:$("notes").value});
-  toast("Hata açıklaması notlara eklendi.");
-};
+$("checkApiNow").onclick=()=>{const key=$("apiKey").value.trim();if(!key){toast("Önce API anahtarı gir.");recordDiagnostic("CHECK","API anahtarı boş.");return;}cancelApiCheck();checkApiKey(key,apiCheckSequence,true);};
+$("copyErrorToNote").onclick=()=>{const current=$("notes").value.trim();$("notes").value=current?current+"\n"+lastErrorSummary:lastErrorSummary;saveAdminData({notes:$("notes").value});toast("Hata açıklaması notlara eklendi.");};
 $("saveAdmin").onclick=()=>{saveAdminData({lock:$("lockAI").checked,notes:$("notes").value,lastError:lastErrorSummary});toast("Kaydedildi.");};
 $("closeAdmin").onclick=()=>$("admin").hidden=true;
 $("resetAdmin").onclick=()=>{remove(STORE.admin);$("admin").hidden=true;};
@@ -1083,8 +949,8 @@ $("resetAdmin").onclick=()=>{remove(STORE.admin);$("admin").hidden=true;};
 if(!mime){$("support").textContent="Bu cihaz video kaydını desteklemiyor. Önizleme çalışır.";$("support").hidden=false;}
 $("apiKey").value=read(STORE.key)||"";
 if($("apiKey").value.trim())scheduleApiCheck();
-renderLibrary();
-resizeCanvas();refresh();
+renderLibrary();resizeCanvas();refresh();
+setTimeout(()=>$("splash").classList.add("hide"),1150);
 if(new URLSearchParams(location.search).get("admin")==="1")openAdmin();
 </script>
 </body>
