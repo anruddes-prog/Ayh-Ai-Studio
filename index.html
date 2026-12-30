@@ -25,7 +25,6 @@
 
   #pageSnowCanvas{position:fixed;inset:0;z-index:15;pointer-events:none;width:100vw;height:100vh}
 
-  /* Video 1.mp4 tarzı giriş introsu */
   .splash{
     position:fixed;inset:0;z-index:80;background:#040711;
     transition:opacity .65s var(--ease),visibility .65s;
@@ -114,13 +113,8 @@
   }
   @keyframes panelIn{0%{opacity:0;transform:translateY(10px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}
   .card h2{font-size:.95rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-  .holiday-section{
-    margin-top:14px;padding-top:12px;border-top:1px dashed rgba(251,113,133,.4);
-  }
-  .holiday-heading{
-    font-size:.9rem;font-weight:800;color:#fda4af;margin-bottom:8px;
-    display:flex;align-items:center;gap:6px;
-  }
+  .holiday-section{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(251,113,133,.4)}
+  .holiday-heading{font-size:.9rem;font-weight:800;color:#fda4af;margin-bottom:8px;display:flex;align-items:center;gap:6px}
   .muted{color:var(--muted);font-size:.82rem}
   button,.link{
     font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--elev);
@@ -139,8 +133,18 @@
   input[type=checkbox]{width:auto;accent-color:var(--acc)}
   textarea{min-height:70px;resize:vertical}
 
-  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:9px}
-  .char-card{position:relative;border:1px solid var(--line);border-radius:13px;padding:7px;background:var(--elev);display:grid;gap:5px}
+  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:9px;touch-action:pan-y}
+  .char-card{
+    position:relative;border:1px solid var(--line);border-radius:13px;padding:7px;
+    background:var(--elev);display:grid;gap:5px;
+    transition:transform .28s var(--ease),border-color .25s,box-shadow .28s var(--ease);
+    will-change:transform;
+  }
+  .char-card.swipe-active{
+    transform:translateY(-5px) scale(1.03);
+    border-color:var(--acc2);
+    box-shadow:0 12px 24px rgba(34,211,238,.18);
+  }
   .char-card.main{border-color:var(--acc2)}
   .char-card.friend{border-color:var(--acc)}
   .char-card.holiday-card{border-color:rgba(251,113,133,.4)}
@@ -272,7 +276,7 @@
 
   <section class="card" id="libraryCard" hidden>
     <h2>Özel Kütüphane <button id="closeLib" type="button" style="min-height:30px;padding:4px 10px;font-size:.78rem">Kapat</button></h2>
-    <p class="muted" style="margin-bottom:8px">Seçili: <strong id="rosterSummary"></strong></p>
+    <p class="muted" style="margin-bottom:8px">Seçili: <strong id="rosterSummary"></strong> · Parmağını kartların üstünde kaydırarak rastgele hareket izle.</p>
     <div class="lib-grid" id="libraryGrid"></div>
     <div class="holiday-section">
       <div class="holiday-heading">🎄 Yılbaşına Özel Karakterler</div>
@@ -382,11 +386,10 @@ const CHARACTER_LIBRARY = {
   pembe_yildiz: { id:"pembe_yildiz", name:"Pembe Yıldız", roleTag:"Sahne", color:"#db3b8b", dark:"#8f1d56", pants:"#241d2e", shoe:"#f472b6", skin:"#f6cdb2", hair:"#3b1d33", hairStyle:"bun", accessory:"hood" },
   kul_profesor: { id:"kul_profesor", name:"Kül Profesör", roleTag:"Analiz", color:"#6b7280", dark:"#3f444d", pants:"#272a30", shoe:"#181a1f", skin:"#ecc3a5", hair:"#4b5563", hairStyle:"fringes", accessory:"collar" },
 
-  /* Yılbaşına Özel Karakterler */
   noel_baba: { id:"noel_baba", name:"Noel Baba", roleTag:"Yılbaşı", holiday:true, isNew:true, isSanta:true, color:"#dc2626", dark:"#881337", pants:"#991b1b", shoe:"#18181b", skin:"#f5c7a7", hair:"#f8fafc", hairStyle:"santa", accessory:"giftBag" },
-  noel_babaanne: { id:"noel_babaanne", name:"Noel Babaanne", roleTag:"Yılbaşı", holiday:true, isNew:true, isSanta:true, color:"#be185d", dark:"#831843", pants:"#881337", shoe:"#31102f", skin:"#f6d1ba", hair:"#f1f5f9", hairStyle:"bun", accessory:"shawl" },
+  noel_babaanne: { id:"noel_babaanne", name:"Noel Babaanne", roleTag:"Yılbaşı", holiday:true, isNew:true, isSanta:true, isGirl:true, color:"#db2777", dark:"#831843", pants:"#9d174d", shoe:"#31102f", skin:"#f7d4be", hair:"#f1f5f9", hairStyle:"bun", accessory:"shawl" },
   kardan_adam: { id:"kardan_adam", name:"Kardan Adam", roleTag:"Yılbaşı", holiday:true, isNew:true, isSnowman:true, color:"#f1f5f9", dark:"#cbd5e1", pants:"#e2e8f0", shoe:"#1e293b", skin:"#f8fafc", hair:"#1e293b", hairStyle:"hat", accessory:"scarf" },
-  kar_kizi: { id:"kar_kizi", name:"Kar Kızı", roleTag:"Yılbaşı", holiday:true, isNew:true, color:"#38bdf8", dark:"#0369a1", pants:"#0c4a6e", shoe:"#e0f2fe", skin:"#f8fafc", hair:"#bae6fd", hairStyle:"bob", accessory:"crown" }
+  kar_kizi: { id:"kar_kizi", name:"Kar Kızı", roleTag:"Yılbaşı", holiday:true, isNew:true, isSnowGirl:true, color:"#38bdf8", dark:"#0284c7", pants:"#e0f2fe", shoe:"#f8fafc", skin:"#fae6f2", hair:"#e0f2fe", hairStyle:"snowGirl", accessory:"crown" }
 };
 const CHAR_IDS = Object.keys(CHARACTER_LIBRARY);
 const RULES = {
@@ -419,7 +422,6 @@ let memory = JSON.parse(read(STORE.rules)||"[]").filter(id=>Object.hasOwn(RULES,
 let roster = (() => { try{const d=JSON.parse(read(STORE.roster))||{};return{main:CHAR_IDS.includes(d.main)?d.main:"mavi_hoodie",friend:CHAR_IDS.includes(d.friend)?d.friend:"qirmizi_jaket"};}catch{return{main:"mavi_hoodie",friend:"qirmizi_jaket"};} })();
 let draft = null, scenes = [], frame = 0, session = null, request = null, loadingRaf = 0, videoUrl = null, pendingGen = null, completedOnce = false;
 
-/* Yavaş yağan site geneli kar */
 const flakes = Array.from({length:65}, (_,i)=>({
   x:Math.random(), y:Math.random(), r:1.2+(i%3)*1.05,
   vy:0.00018+(i%4)*0.00006, sway:0.45+(i%5)*0.14, phase:i*0.65
@@ -439,7 +441,6 @@ function tickPageSnow(now){
 }
 requestAnimationFrame(tickPageSnow);
 
-/* Video 1.mp4 tarzı giriş introsu */
 function runIntro(){
   const ic = $("introCanvas"), ictx = ic.getContext("2d");
   const start = performance.now(), dur = 2800;
@@ -447,55 +448,29 @@ function runIntro(){
     const p = Math.min(1, (now - start) / dur);
     const w = ic.width = window.innerWidth, h = ic.height = window.innerHeight;
     ictx.fillStyle = "#040711"; ictx.fillRect(0,0,w,h);
-
-    // Perspektif grid
     ictx.strokeStyle = "rgba(34,211,238,.12)"; ictx.lineWidth = 1;
     const hor = h * 0.68;
-    for(let i=-8;i<=8;i++){
-      ictx.beginPath(); ictx.moveTo(w/2 + i*40, hor); ictx.lineTo(w/2 + i*160, h); ictx.stroke();
-    }
-
-    // 4 kuyruklu ışın (cyan & altın)
-    const cx = w/2, cy = h*0.42;
-    const ease = 1 - Math.pow(1 - Math.min(1, p*1.35), 3);
-    const corners = [[-1,-1,"#22d3ee"],[1,-1,"#ff9f43"],[-1,1,"#ff9f43"],[1,1,"#22d3ee"]];
-    for(const [dx,dy,col] of corners){
-      const sx = cx + dx * w * 0.55 * (1 - ease);
-      const sy = cy + dy * h * 0.48 * (1 - ease);
+    for(let i=-8;i<=8;i++){ictx.beginPath();ictx.moveTo(w/2+i*40,hor);ictx.lineTo(w/2+i*160,h);ictx.stroke();}
+    const cx = w/2, cy = h*0.42, ease = 1 - Math.pow(1 - Math.min(1, p*1.35), 3);
+    for(const [dx,dy,col] of [[-1,-1,"#22d3ee"],[1,-1,"#ff9f43"],[-1,1,"#ff9f43"],[1,1,"#22d3ee"]]){
+      const sx = cx + dx*w*0.55*(1-ease), sy = cy + dy*h*0.48*(1-ease);
       ictx.strokeStyle = col; ictx.lineWidth = 5; ictx.beginPath();
-      ictx.moveTo(cx + dx*w*0.58, cy + dy*h*0.52); ictx.lineTo(sx, sy); ictx.stroke();
-      ictx.fillStyle = "#fff"; ictx.beginPath(); ictx.arc(sx, sy, 6, 0, Math.PI*2); ictx.fill();
+      ictx.moveTo(cx+dx*w*0.58,cy+dy*h*0.52); ictx.lineTo(sx,sy); ictx.stroke();
+      ictx.fillStyle = "#fff"; ictx.beginPath(); ictx.arc(sx,sy,6,0,Math.PI*2); ictx.fill();
     }
-
-    // Merkez patlama
     if(p > 0.35){
-      const bp = (p - 0.35) / 0.65;
-      const g = ictx.createRadialGradient(cx,cy,4,cx,cy,Math.min(w,h)*0.45*bp);
-      g.addColorStop(0,"rgba(255,255,255,.9)");
-      g.addColorStop(0.45,"rgba(34,211,238,.35)");
-      g.addColorStop(1,"rgba(4,7,17,0)");
+      const bp = (p-0.35)/0.65, g = ictx.createRadialGradient(cx,cy,4,cx,cy,Math.min(w,h)*0.45*bp);
+      g.addColorStop(0,"rgba(255,255,255,.9)"); g.addColorStop(0.45,"rgba(34,211,238,.35)"); g.addColorStop(1,"rgba(4,7,17,0)");
       ictx.fillStyle = g; ictx.fillRect(0,0,w,h);
     }
-
-    // Başlık & Yeni Yıl yazısı
-    const tp = Math.max(0, (p - 0.42) / 0.58);
+    const tp = Math.max(0,(p-0.42)/0.58);
     if(tp > 0){
-      ictx.globalAlpha = Math.min(1, tp*1.6);
-      ictx.textAlign = "center";
-      ictx.font = `900 ${Math.min(54, w*0.1)}px system-ui,sans-serif`;
-      ictx.fillStyle = "#f8fafc";
-      ictx.fillText("Ayh AI Studio", cx, cy - 10);
-      ictx.font = `800 ${Math.min(26, w*0.052)}px system-ui,sans-serif`;
-      ictx.fillStyle = "#fde047";
-      ictx.fillText("Yeni yılımız kutlu olsun 2027 ✦", cx, cy + 38);
-      ictx.font = `600 ${Math.min(16, w*0.036)}px system-ui,sans-serif`;
-      ictx.fillStyle = "#94a3b8";
-      ictx.fillText("Flow-style 2D Rig & Map Engine", cx, cy + 70);
+      ictx.globalAlpha = Math.min(1,tp*1.6); ictx.textAlign = "center";
+      ictx.font = `900 ${Math.min(54,w*0.1)}px system-ui,sans-serif`; ictx.fillStyle = "#f8fafc"; ictx.fillText("Ayh AI Studio",cx,cy-10);
+      ictx.font = `800 ${Math.min(26,w*0.052)}px system-ui,sans-serif`; ictx.fillStyle = "#fde047"; ictx.fillText("Yeni yılımız kutlu olsun 2027 ✦",cx,cy+38);
       ictx.globalAlpha = 1;
     }
-
-    if(p < 1) requestAnimationFrame(draw);
-    else $("splash").classList.add("hide");
+    if(p < 1) requestAnimationFrame(draw); else $("splash").classList.add("hide");
   };
   requestAnimationFrame(draw);
 }
@@ -516,8 +491,7 @@ function syncSettingsPill(){
 }
 function syncVideoControls(){
   const show = scenes.length > 0 || completedOnce;
-  $("vidMenuBtn").hidden = !show;
-  $("vidExpandBtn").hidden = !show;
+  $("vidMenuBtn").hidden = !show; $("vidExpandBtn").hidden = !show;
   if(!show) $("vidMenu").hidden = true;
 }
 
@@ -536,12 +510,28 @@ function drawSantaHat(c, stroke){
   c.beginPath(); c.arc(58,-95,11,0,Math.PI*2); c.fill(); c.stroke();
   c.restore();
 }
-function drawHair(c,style,hairColor,stroke){
+function drawHairBack(c, preset, stroke){
+  if(preset.isSnowGirl){
+    c.fillStyle="#bae6fd"; c.strokeStyle=stroke; c.lineWidth=4;
+    c.beginPath();
+    c.moveTo(-44,-54); c.quadraticCurveTo(-56,12,-42,58);
+    c.lineTo(-22,42); c.lineTo(-28,-40);
+    c.moveTo(44,-54); c.quadraticCurveTo(56,12,42,58);
+    c.lineTo(22,42); c.lineTo(28,-40);
+    c.closePath(); c.fill(); c.stroke();
+  }
+}
+function drawHairFront(c, style, hairColor, stroke){
   if(style==="santa"){drawSantaHat(c,stroke);return;}
   if(style==="hat"){
     c.fillStyle="#1e293b"; c.strokeStyle=stroke; c.lineWidth=4;
     c.fillRect(-34,-108,68,42); c.strokeRect(-34,-108,68,42);
     c.fillRect(-48,-72,96,10); c.strokeRect(-48,-72,96,10);
+    return;
+  }
+  if(style==="snowGirl"){
+    c.fillStyle="#e0f2fe"; c.strokeStyle=stroke; c.lineWidth=4;
+    c.beginPath(); c.arc(0,-58,41,Math.PI*.98,Math.PI*2.02); c.closePath(); c.fill(); c.stroke();
     return;
   }
   c.fillStyle=hairColor; c.strokeStyle=stroke; c.lineWidth=4.5; c.lineJoin="round"; c.beginPath();
@@ -560,8 +550,10 @@ function drawHair(c,style,hairColor,stroke){
 
 function drawCharacterOn(c,ch,W,H,t,p){
   const preset = CHARACTER_LIBRARY[ch.charId] || CHARACTER_LIBRARY.mavi_hoodie;
-  const isChubby = !!preset.isSanta || !!preset.isSnowman, bodyW = isChubby?56:44;
-  const exp = ch.expression || (preset.isSanta||preset.isSnowman?"happy":"angry");
+  const isGirl = !!preset.isGirl || !!preset.isSnowGirl;
+  const isChubby = !!preset.isSanta || !!preset.isSnowman;
+  const bodyW = isGirl ? 36 : (isChubby ? 56 : 44);
+  const exp = ch.expression || (isGirl || isChubby ? "happy" : "angry");
   const lx = ch.eyeLook==="left"?-3:ch.eyeLook==="right"?3:0, ly = ch.eyeLook==="up"?-2:ch.eyeLook==="down"?2:0;
   const walk = ch.pose==="run"?Math.sin(t*15):Math.sin(t*3.8)*0.1;
   const jump = ch.pose==="jump"?-Math.abs(Math.sin(t*6))*46:0;
@@ -572,15 +564,15 @@ function drawCharacterOn(c,ch,W,H,t,p){
 
   function leg(ox,ang){
     c.save();c.translate(ox,-88+bob*.4);c.rotate(ang);c.fillStyle=preset.pants;setStroke(5);
-    c.beginPath();c.roundRect(-13,0,26,72,10);c.fill();c.stroke();
-    c.fillStyle=preset.shoe;c.beginPath();c.roundRect(-15,62,40,22,10);c.fill();c.stroke();c.restore();
+    c.beginPath();c.roundRect(-11,0,22,72,10);c.fill();c.stroke();
+    c.fillStyle=preset.shoe;c.beginPath();c.roundRect(-13,62,36,22,10);c.fill();c.stroke();c.restore();
   }
   function arm(ox,oy,ang,mode){
     c.save();c.translate(ox,oy);
     c.rotate(mode==="wave"?-2.35+Math.sin(t*10)*.28:mode==="point"?-1.15+Math.sin(t*5)*.08:ang);
     c.fillStyle=preset.isSnowman?"#78350f":(ch.color||preset.color);setStroke(5);
-    c.beginPath();c.roundRect(-13,-6,26,78,12);c.fill();c.stroke();
-    c.fillStyle=ch.skin||preset.skin;c.beginPath();c.arc(0,76,12,0,Math.PI*2);c.fill();c.stroke();c.restore();
+    c.beginPath();c.roundRect(-11,-6,22,76,11);c.fill();c.stroke();
+    c.fillStyle=ch.skin||preset.skin;c.beginPath();c.arc(0,74,10.5,0,Math.PI*2);c.fill();c.stroke();c.restore();
   }
 
   c.save();c.translate(px,py);c.scale(s*dir,s);
@@ -589,33 +581,72 @@ function drawCharacterOn(c,ch,W,H,t,p){
     c.fillStyle="#78350f";setStroke(4.5);c.beginPath();c.roundRect(-24,-22,58,76,20);c.fill();c.stroke();
     c.fillStyle="#f59e0b";c.fillRect(-2,10,14,14);c.restore();
   }
-  leg(-21,walk*.45);leg(21,-walk*.45);arm(-bodyW-4,-148+bob,.08-walk*.2,"idle");
+  leg(-18,walk*.45);leg(18,-walk*.45);arm(-bodyW-2,-146+bob,.08-walk*.2,"idle");
+
+  // Gövde / Etek
   c.save();c.translate(0,bob);c.fillStyle=ch.color||preset.color;setStroke(5.5);
-  c.beginPath();
-  c.moveTo(-bodyW+2,-158);c.quadraticCurveTo(-bodyW-10,-112,-bodyW,-74);
-  c.lineTo(bodyW,-74);c.quadraticCurveTo(bodyW+10,-112,bodyW-2,-158);c.closePath();c.fill();c.stroke();
+  if(preset.isSnowGirl){
+    c.beginPath();c.moveTo(-22,-158);c.lineTo(22,-158);c.lineTo(54,-66);c.quadraticCurveTo(0,-54,-54,-66);c.closePath();
+    c.fill();c.stroke();
+    c.fillStyle="#f8fafc";c.fillRect(-46,-74,92,10);
+  }else{
+    c.beginPath();
+    c.moveTo(-bodyW+2,-158);c.quadraticCurveTo(-bodyW-10,-112,-bodyW,-74);
+    c.lineTo(bodyW,-74);c.quadraticCurveTo(bodyW+10,-112,bodyW-2,-158);c.closePath();
+    c.fill();c.stroke();
+  }
   if(preset.isSanta){
     c.fillStyle="#18181b";c.fillRect(-bodyW+2,-104,bodyW*2-4,13);
     c.fillStyle="#facc15";c.strokeRect(-11,-107,22,19);
   }
   if(preset.accessory==="scarf"){c.fillStyle="#dc2626";setStroke(3.5);c.fillRect(-bodyW+4,-154,bodyW*2-8,14);}
-  if(preset.accessory==="crown"){c.fillStyle="#fde047";setStroke(3.5);c.beginPath();c.moveTo(-24,-156);c.lineTo(-14,-174);c.lineTo(0,-162);c.lineTo(14,-174);c.lineTo(24,-156);c.closePath();c.fill();c.stroke();}
-  arm(bodyW+4,-148,-.08+walk*.2,ch.pose);
+  if(preset.accessory==="shawl"){c.fillStyle="#fbcfe8";setStroke(3.5);c.beginPath();c.moveTo(-bodyW-6,-156);c.lineTo(bodyW+6,-156);c.lineTo(bodyW+14,-118);c.lineTo(-bodyW-14,-118);c.closePath();c.fill();c.stroke();}
+  if(preset.accessory==="crown"){c.fillStyle="#fde047";setStroke(3.5);c.beginPath();c.moveTo(-26,-156);c.lineTo(-16,-178);c.lineTo(0,-164);c.lineTo(16,-178);c.lineTo(26,-156);c.closePath();c.fill();c.stroke();}
+  arm(bodyW+2,-146,-.08+walk*.2,ch.pose);
+
+  // Baş (arka saç -> kulak -> yüz -> göz/kaş/ağız -> ön saç)
   c.save();c.translate(0,-166+Math.sin(t*2.5)*2);
+  drawHairBack(c,preset,stroke);
   c.fillStyle=ch.skin||preset.skin;setStroke(4.5);
-  c.beginPath();c.roundRect(-38,-74,76,74,30);c.fill();c.stroke();
+  c.beginPath();c.arc(-38,-34,9.5,0,Math.PI*2);c.arc(38,-34,9.5,0,Math.PI*2);c.fill();c.stroke();
+  c.beginPath();c.roundRect(-36,-74,72,74,30);c.fill();c.stroke();
+
+  // Gözler
   const eyeH = exp==="scared"?16:11;
-  c.fillStyle="#fff";setStroke(3.5);c.beginPath();c.roundRect(-27,-42,20,eyeH,6);c.roundRect(7,-42,20,eyeH,6);c.fill();c.stroke();
-  c.fillStyle=stroke;c.beginPath();c.arc(-17+lx,-36+ly,5,0,Math.PI*2);c.arc(17+lx,-36+ly,5,0,Math.PI*2);c.fill();
+  c.fillStyle="#fff";setStroke(3.2);c.beginPath();c.roundRect(-26,-43,19,eyeH,6);c.roundRect(7,-43,19,eyeH,6);c.fill();c.stroke();
+  c.fillStyle=stroke;c.beginPath();c.arc(-16.5+lx,-37+ly,4.8,0,Math.PI*2);c.arc(16.5+lx,-37+ly,4.8,0,Math.PI*2);c.fill();
+
+  // Kaşlar (her karakterde görünür)
+  c.strokeStyle=preset.isSnowman?"#1e293b":(preset.isSanta||preset.isSnowGirl?"#334155":preset.hair);
+  c.lineWidth=4.5;c.beginPath();
+  if(exp==="angry"){c.moveTo(-28,-54);c.lineTo(-6,-46);c.moveTo(28,-54);c.lineTo(6,-46);}
+  else if(exp==="scared"){c.moveTo(-28,-49);c.lineTo(-7,-58);c.moveTo(28,-49);c.lineTo(7,-58);}
+  else{c.moveTo(-27,-52);c.quadraticCurveTo(-17,-58,-7,-52);c.moveTo(7,-52);c.quadraticCurveTo(17,-58,27,-52);}
+  c.stroke();
+
+  // Burun
   if(preset.isSnowman){
-    c.fillStyle="#f97316";c.beginPath();c.moveTo(0,-30);c.lineTo(26,-24);c.lineTo(0,-18);c.closePath();c.fill();c.stroke();
+    c.fillStyle="#f97316";setStroke(3);c.beginPath();c.moveTo(0,-31);c.lineTo(25,-25);c.lineTo(0,-19);c.closePath();c.fill();c.stroke();
   }
-  if(preset.isSanta){
-    c.fillStyle="#f8fafc";setStroke(3.5);
-    c.beginPath();c.moveTo(-34,-22);c.quadraticCurveTo(0,-10,34,-22);c.quadraticCurveTo(38,16,0,28);c.quadraticCurveTo(-38,16,-34,-22);c.closePath();c.fill();c.stroke();
+  // Sakal / Çene
+  if(preset.isSanta && !isGirl){
+    c.fillStyle="#f8fafc";setStroke(3.2);
+    c.beginPath();c.moveTo(-33,-22);c.quadraticCurveTo(0,-10,33,-22);c.quadraticCurveTo(37,15,0,27);c.quadraticCurveTo(-37,15,-33,-22);c.closePath();c.fill();c.stroke();
   }
-  drawHair(c,preset.hairStyle,preset.hair,stroke);
-  if(holidayMode && !preset.isSanta && !preset.isSnowman) drawSantaHat(c,stroke);
+  // Allık (kız karakterlerde)
+  if(isGirl){
+    c.fillStyle="rgba(244,114,182,.38)";
+    c.beginPath();c.ellipse(-22,-25,7,4.5,0,0,Math.PI*2);c.ellipse(22,-25,7,4.5,0,0,Math.PI*2);c.fill();
+  }
+  // Ağız (her karakterde görünür)
+  c.strokeStyle=stroke;c.lineWidth=3.5;c.beginPath();
+  if(exp==="happy"||isGirl||preset.isSnowman)c.arc(0,-16,11,.15*Math.PI,.85*Math.PI);
+  else if(exp==="scared"){c.arc(0,-12,7,0,Math.PI*2);}
+  else{c.moveTo(-10,-13);c.lineTo(10,-13);}
+  c.stroke();
+
+  drawHairFront(c,preset.hairStyle,preset.hair,stroke);
+  if(holidayMode && !preset.isSanta && !preset.isSnowman && !preset.isSnowGirl) drawSantaHat(c,stroke);
   c.restore();c.restore();c.restore();
 }
 
@@ -636,9 +667,31 @@ function makeCharCard(id){
   if(roster.friend===id)card.classList.add("friend");
   if(p.isNew)card.append(el("span","YENİ","new-badge"));
   const thumb=document.createElement("canvas"); thumb.width=200; thumb.height=170; thumb.className="char-thumb";
-  const tctx=thumb.getContext("2d"); tctx.fillStyle="#0d0f17"; tctx.fillRect(0,0,200,170);
-  const {W,H}=setupOn(tctx,200,170,190);
-  drawCharacterOn(tctx,{charId:id,x:.5,y:.94,size:p.isSanta||p.isSnowman?.54:.62,facing:"right",pose:"idle",expression:"happy",color:p.color,skin:p.skin},W,H,0,0);
+  const tctx=thumb.getContext("2d");
+  const drawThumb = (pose="idle", expression=(p.isGirl||p.isSnowGirl||p.isSanta||p.isSnowman?"happy":"angry"), eyeLook="center", t=0) => {
+    tctx.fillStyle="#0d0f17"; tctx.fillRect(0,0,200,170);
+    const {W,H}=setupOn(tctx,200,170,190);
+    drawCharacterOn(tctx,{charId:id,x:.5,y:.95,size:p.isSanta||p.isSnowman?.52:.58,facing:"right",pose,expression,eyeLook,color:p.color,skin:p.skin},W,H,t,0);
+  };
+  drawThumb();
+
+  // Parmakla/fareyle üstünden geçince pürüzsüz geçiş + rastgele hareket
+  let lastTrigger = 0;
+  const triggerRandomMove = () => {
+    const now = performance.now();
+    if(now - lastTrigger < 260) return;
+    lastTrigger = now;
+    card.classList.add("swipe-active");
+    const pose = POSES[Math.floor(Math.random()*POSES.length)];
+    const exp = EXPRESSIONS[Math.floor(Math.random()*EXPRESSIONS.length)];
+    const look = EYE_LOOKS[Math.floor(Math.random()*EYE_LOOKS.length)];
+    drawThumb(pose, exp, look, now/1000);
+    clearTimeout(card._tm);
+    card._tm = setTimeout(()=>{ card.classList.remove("swipe-active"); drawThumb(); }, 900);
+  };
+  card.addEventListener("pointerenter", triggerRandomMove);
+  card.addEventListener("pointermove", triggerRandomMove);
+
   const b1=el("button","Ben"); b1.onclick=()=>{roster.main=id;write(STORE.roster,JSON.stringify(roster));syncSettingsPill();renderLibrary();toast(p.name+" seçildi.");};
   const b2=el("button","Arkadaş"); b2.onclick=()=>{roster.friend=id;write(STORE.roster,JSON.stringify(roster));syncSettingsPill();renderLibrary();toast(p.name+" arkadaş seçildi.");};
   const act=el("div","","char-actions"); act.append(b1,b2);
@@ -677,7 +730,7 @@ function startLoading(){
     ctx.fillStyle="#0d0f17"; ctx.fillRect(0,0,W,H);
     ctx.strokeStyle="#22d3ee"; ctx.lineWidth=8; ctx.beginPath(); ctx.arc(W/2,H*.22,42,t*2.2,t*2.2+Math.PI*1.4); ctx.stroke();
     const p=CHARACTER_LIBRARY[roster.main];
-    drawCharacterOn(ctx,{charId:roster.main,x:.5,y:.78,size:1.1,facing:"right",pose:"wave",expression:"angry",color:p.color,skin:p.skin},W,H,t,(t%2)/2);
+    drawCharacterOn(ctx,{charId:roster.main,x:.5,y:.78,size:1.1,facing:"right",pose:"wave",expression:"happy",color:p.color,skin:p.skin},W,H,t,(t%2)/2);
     loadingRaf=requestAnimationFrame(tick);
   }; tick();
 }
@@ -761,7 +814,7 @@ async function runGeneration(topic,count,castMode){
         characters:(Array.isArray(s.characters)&&s.characters.length?s.characters:castMode==="group"?[{charId:roster.main,x:.35},{charId:roster.friend,x:.68}]:[{charId:roster.main,x:.5}]).slice(0,4).map((ch,ci)=>{
           const cid=CHAR_IDS.includes(ch.charId)?ch.charId:(ci===0?roster.main:roster.friend);
           const pr=CHARACTER_LIBRARY[cid];
-          return{charId:cid,x:num(ch.x,.1,.9,ci===0?.38:.68),y:num(ch.y,.56,.86,.78),size:num(ch.size,.6,1.4,1),facing:ch.facing==="left"?"left":"right",pose:oneOf(ch.pose,POSES,"idle"),expression:oneOf(ch.expression,EXPRESSIONS,pr.isSanta?"happy":"angry"),eyeLook:oneOf(ch.eyeLook,EYE_LOOKS,"center"),moveX:num(ch.moveX,-.25,.25,0),moveY:num(ch.moveY,-.1,.1,0),color:pr.color,skin:pr.skin};
+          return{charId:cid,x:num(ch.x,.1,.9,ci===0?.38:.68),y:num(ch.y,.56,.86,.78),size:num(ch.size,.6,1.4,1),facing:ch.facing==="left"?"left":"right",pose:oneOf(ch.pose,POSES,"idle"),expression:oneOf(ch.expression,EXPRESSIONS,pr.isSanta||pr.isSnowGirl?"happy":"angry"),eyeLook:oneOf(ch.eyeLook,EYE_LOOKS,"center"),moveX:num(ch.moveX,-.25,.25,0),moveY:num(ch.moveY,-.1,.1,0),color:pr.color,skin:pr.skin};
         })
       }))
     };
