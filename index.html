@@ -23,38 +23,20 @@
     -webkit-tap-highlight-color:transparent;overflow-x:hidden;
   }
 
-  /* Site geneli kar katmanı */
-  #pageSnowCanvas{
-    position:fixed;inset:0;z-index:15;pointer-events:none;
-    width:100vw;height:100vh;
-  }
+  #pageSnowCanvas{position:fixed;inset:0;z-index:15;pointer-events:none;width:100vw;height:100vh}
 
-  /* 2-3 Saniyelik Yeni Yıl İntrosu */
+  /* Video 1.mp4 tarzı giriş introsu */
   .splash{
-    position:fixed;inset:0;z-index:80;display:grid;place-items:center;
-    background:radial-gradient(circle at 50% 30%,#1e2444,#07080d 72%);
-    transition:opacity .65s var(--ease),transform .65s var(--ease),visibility .65s;
+    position:fixed;inset:0;z-index:80;background:#040711;
+    transition:opacity .65s var(--ease),visibility .65s;
   }
-  .splash.hide{opacity:0;transform:scale(1.04);visibility:hidden;pointer-events:none}
-  .splash-box{text-align:center;padding:24px;animation:introPop 1.1s var(--ease) both}
-  .splash-title{font-size:clamp(2.2rem,8.5vw,3.6rem);font-weight:900;letter-spacing:.4px}
-  .splash-title .ai-word{color:var(--ai);text-shadow:0 0 26px rgba(255,159,67,.65)}
-  .splash-ny{
-    margin-top:12px;font-size:clamp(1.05rem,4vw,1.45rem);font-weight:800;
-    background:linear-gradient(90deg,#fde047,#fb7185,#22d3ee,#fde047);
-    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
-    animation:nyShimmer 2.4s linear infinite;
-  }
-  .splash-sub{margin-top:6px;color:var(--muted);font-size:.88rem}
-  @keyframes introPop{0%{opacity:0;transform:translateY(18px) scale(.94)}100%{opacity:1;transform:translateY(0) scale(1)}}
-  @keyframes nyShimmer{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+  .splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+  #introCanvas{width:100%;height:100%;display:block}
 
-  /* Üst Çubuk */
   header{
-    position:sticky;top:0;z-index:30;
-    backdrop-filter:blur(14px);background:rgba(9,10,15,.85);
-    border-bottom:1px solid var(--line);padding:10px 14px;
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);
+    background:rgba(9,10,15,.85);border-bottom:1px solid var(--line);
+    padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
   }
   .hero-wrap{position:relative;padding-top:6px;display:inline-flex;align-items:center}
   .snow-cap{
@@ -74,10 +56,7 @@
     background:linear-gradient(135deg,#f43f5e,#be123c);
     border-radius:10px 14px 2px 6px;transform:rotate(14deg);
   }
-  .santa-hat-o::after{
-    content:"";position:absolute;right:-11px;top:-13px;width:7px;height:7px;
-    background:#fff;border-radius:999px;
-  }
+  .santa-hat-o::after{content:"";position:absolute;right:-11px;top:-13px;width:7px;height:7px;background:#fff;border-radius:999px}
   .top-actions{display:flex;gap:6px;align-items:center}
   .chip{
     background:var(--panel);color:var(--text);border:1px solid var(--line);
@@ -90,10 +69,9 @@
 
   main{position:relative;z-index:20;max-width:860px;margin:0 auto;padding:14px;display:grid;gap:14px}
 
-  /* Sahne Kutusu (Sol hizalı ve taşmasız) */
   .stage{
     background:var(--panel);border:1px solid var(--line);border-radius:20px;
-    padding:14px;min-height:54vh;display:grid;align-content:start;justify-items:start;gap:10px;
+    padding:14px;min-height:54vh;display:grid;align-content:start;gap:10px;
   }
   .empty-state{width:100%;text-align:center;padding:48px 16px;display:grid;gap:10px}
   .pixel-mark{
@@ -102,28 +80,25 @@
     display:grid;place-items:center;font-size:1.5rem;color:var(--acc2);
   }
   .canvas-wrap{
-    position:relative;width:100%;display:flex;justify-content:flex-start;align-items:flex-start;
-    overflow:hidden;border-radius:14px;background:#0d0f17;
+    position:relative;width:100%;overflow:hidden;border-radius:16px;
+    background:#0d0f17;border:1px solid var(--line);
   }
-  canvas#canvas{
-    display:block;max-width:100%;max-height:62vh;width:auto;height:auto;
-    border-radius:14px;box-shadow:var(--shadow);
-  }
+  canvas#canvas{display:block;width:100%;max-height:66vh;height:auto;object-fit:contain}
   .vid-btn{
-    position:absolute;z-index:4;width:36px;height:36px;min-height:36px;padding:0;
-    border-radius:999px;background:rgba(9,10,15,.76);backdrop-filter:blur(8px);
-    border:1px solid rgba(255,255,255,.22);color:#fff;font-size:.95rem;
+    position:absolute;z-index:4;width:38px;height:38px;min-height:38px;padding:0;
+    border-radius:999px;background:rgba(9,10,15,.78);backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.22);color:#fff;font-size:.98rem;
   }
-  .vid-menu-btn{top:10px;left:10px}
-  .vid-expand-btn{bottom:10px;left:10px}
+  .vid-menu-btn{top:12px;left:12px}
+  .vid-expand-btn{bottom:12px;left:12px}
   .vid-menu{
-    position:absolute;top:52px;left:10px;z-index:5;min-width:184px;
+    position:absolute;top:56px;left:12px;z-index:5;min-width:196px;
     background:rgba(18,20,28,.96);backdrop-filter:blur(12px);
     border:1px solid var(--line);border-radius:14px;padding:6px;
     display:grid;gap:4px;box-shadow:var(--shadow);
-    transition:opacity .22s var(--ease),transform .22s var(--ease);
+    animation:panelIn .2s var(--ease) both;
   }
-  .vid-menu button{justify-content:flex-start;min-height:36px;padding:6px 10px;font-size:.82rem;border-radius:9px}
+  .vid-menu button{justify-content:flex-start;min-height:38px;padding:6px 10px;font-size:.82rem;border-radius:9px}
 
   .stage-bar{width:100%;display:grid;gap:8px}
   progress{width:100%;height:6px;accent-color:var(--acc)}
@@ -133,16 +108,19 @@
     border-color:#fb7185;color:#fff;font-weight:750;
   }
 
-  /* Yumuşak açılır/kapanır kart & popover animasyonu */
   .card,.popover,.gate{
     background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;
     animation:panelIn .28s var(--ease) both;
   }
-  @keyframes panelIn{
-    0%{opacity:0;transform:translateY(10px) scale(.985)}
-    100%{opacity:1;transform:translateY(0) scale(1)}
-  }
+  @keyframes panelIn{0%{opacity:0;transform:translateY(10px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}
   .card h2{font-size:.95rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .holiday-section{
+    margin-top:14px;padding-top:12px;border-top:1px dashed rgba(251,113,133,.4);
+  }
+  .holiday-heading{
+    font-size:.9rem;font-weight:800;color:#fda4af;margin-bottom:8px;
+    display:flex;align-items:center;gap:6px;
+  }
   .muted{color:var(--muted);font-size:.82rem}
   button,.link{
     font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--elev);
@@ -161,11 +139,11 @@
   input[type=checkbox]{width:auto;accent-color:var(--acc)}
   textarea{min-height:70px;resize:vertical}
 
-  /* Kütüphane */
   .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:9px}
   .char-card{position:relative;border:1px solid var(--line);border-radius:13px;padding:7px;background:var(--elev);display:grid;gap:5px}
   .char-card.main{border-color:var(--acc2)}
   .char-card.friend{border-color:var(--acc)}
+  .char-card.holiday-card{border-color:rgba(251,113,133,.4)}
   .new-badge{
     position:absolute;top:5px;left:5px;z-index:2;
     font-size:.66rem;font-weight:900;letter-spacing:.4px;
@@ -181,7 +159,6 @@
   .char-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
   .char-actions button{min-height:30px;padding:3px;font-size:.72rem}
 
-  /* Sahneler & Timeline */
   .tag{border-radius:999px;padding:5px 11px;min-height:32px;font-size:.8rem;border-color:rgba(34,211,238,.35)}
   .scene{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;background:var(--elev)}
   .scene.active{border-color:var(--acc2)}
@@ -189,10 +166,8 @@
   .timeline{display:flex;gap:3px;margin-top:4px;overflow-x:auto;padding-bottom:2px}
   .block{flex:1 0 22px;padding:6px 2px;font-size:.7rem;border-radius:7px}
   .block.active{background:var(--acc);border-color:var(--acc);color:#fff}
-
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 
-  /* Flow Alt Prompt Çubuğu */
   .dock{
     position:fixed;left:0;right:0;bottom:0;z-index:40;
     padding:10px 12px calc(10px + env(safe-area-inset-bottom));
@@ -207,14 +182,8 @@
     min-height:38px;max-height:130px;resize:vertical;outline:none;
   }
   .dock-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-  .pill-btn{
-    background:var(--elev);border:1px solid var(--line);border-radius:999px;
-    padding:6px 11px;min-height:34px;font-size:.78rem;font-weight:650;
-  }
-  .send-btn{
-    width:38px;height:38px;min-height:38px;padding:0;border-radius:999px;
-    background:var(--text);color:var(--bg);border:0;font-weight:900;
-  }
+  .pill-btn{background:var(--elev);border:1px solid var(--line);border-radius:999px;padding:6px 11px;min-height:34px;font-size:.78rem;font-weight:650}
+  .send-btn{width:38px;height:38px;min-height:38px;padding:0;border-radius:999px;background:var(--text);color:var(--bg);border:0;font-weight:900}
   .popover{max-width:860px;margin:0 auto 8px;box-shadow:var(--shadow);display:grid;gap:10px}
   .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -233,11 +202,7 @@
 <canvas id="pageSnowCanvas" aria-hidden="true"></canvas>
 
 <div class="splash" id="splash" aria-hidden="true">
-  <div class="splash-box">
-    <div class="splash-title">Ayh <span class="ai-word">AI</span> Studio</div>
-    <div class="splash-ny">Yeni yılımız kutlu olsun 2027 ✦</div>
-    <div class="splash-sub">Flow-style 2D Rig &amp; Map Engine</div>
-  </div>
+  <canvas id="introCanvas"></canvas>
 </div>
 
 <header>
@@ -256,7 +221,7 @@
     <div class="empty-state" id="emptyState">
       <div class="pixel-mark">❀</div>
       <strong>Oluşturmaya başlayın</strong>
-      <p class="muted">Alttan sınırsız uzunlukta konunu yaz; 16 karakterli rig ve harita eşyalarıyla sahneleri kuralım.</p>
+      <p class="muted">Alttan sınırsız uzunlukta konunu yaz; karakterler ve harita eşyalarıyla sahneleri kuralım.</p>
     </div>
 
     <div class="canvas-wrap" id="canvasWrap" hidden>
@@ -275,10 +240,8 @@
       <p class="muted" id="status" role="status">Hazır.</p>
       <div class="row">
         <button id="play" type="button">▶ Oynat</button>
-        <button id="record" class="primary" type="button">● Kaydet</button>
         <button id="holidayBtn" class="mode-toggle" type="button" aria-pressed="false">🎄 Yılbaşı Modu</button>
         <button id="cancel" type="button" hidden>■ Durdur</button>
-        <a class="link primary" id="download" hidden>⬇ İndir</a>
       </div>
       <div class="timeline" id="timeline"></div>
     </div>
@@ -308,9 +271,13 @@
   </section>
 
   <section class="card" id="libraryCard" hidden>
-    <h2>Özel Kütüphane (16 Karakter) <button id="closeLib" type="button" style="min-height:30px;padding:4px 10px;font-size:.78rem">Kapat</button></h2>
+    <h2>Özel Kütüphane <button id="closeLib" type="button" style="min-height:30px;padding:4px 10px;font-size:.78rem">Kapat</button></h2>
     <p class="muted" style="margin-bottom:8px">Seçili: <strong id="rosterSummary"></strong></p>
     <div class="lib-grid" id="libraryGrid"></div>
+    <div class="holiday-section">
+      <div class="holiday-heading">🎄 Yılbaşına Özel Karakterler</div>
+      <div class="lib-grid" id="holidayGrid"></div>
+    </div>
   </section>
 
   <section class="card" id="sceneCard" hidden>
@@ -414,7 +381,12 @@ const CHARACTER_LIBRARY = {
   kraliyet_sovalye: { id:"kraliyet_sovalye", name:"Kraliyet Şövalye", roleTag:"Savunma", color:"#4338ca", dark:"#282085", pants:"#1f2236", shoe:"#94a3b8", skin:"#f1c7a6", hair:"#33291e", hairStyle:"beanie", accessory:"cap" },
   pembe_yildiz: { id:"pembe_yildiz", name:"Pembe Yıldız", roleTag:"Sahne", color:"#db3b8b", dark:"#8f1d56", pants:"#241d2e", shoe:"#f472b6", skin:"#f6cdb2", hair:"#3b1d33", hairStyle:"bun", accessory:"hood" },
   kul_profesor: { id:"kul_profesor", name:"Kül Profesör", roleTag:"Analiz", color:"#6b7280", dark:"#3f444d", pants:"#272a30", shoe:"#181a1f", skin:"#ecc3a5", hair:"#4b5563", hairStyle:"fringes", accessory:"collar" },
-  noel_baba: { id:"noel_baba", name:"Noel Baba", roleTag:"Yılbaşı", isNew:true, isSanta:true, color:"#dc2626", dark:"#881337", pants:"#991b1b", shoe:"#18181b", skin:"#f5c7a7", hair:"#f8fafc", hairStyle:"santa", accessory:"giftBag" }
+
+  /* Yılbaşına Özel Karakterler */
+  noel_baba: { id:"noel_baba", name:"Noel Baba", roleTag:"Yılbaşı", holiday:true, isNew:true, isSanta:true, color:"#dc2626", dark:"#881337", pants:"#991b1b", shoe:"#18181b", skin:"#f5c7a7", hair:"#f8fafc", hairStyle:"santa", accessory:"giftBag" },
+  noel_babaanne: { id:"noel_babaanne", name:"Noel Babaanne", roleTag:"Yılbaşı", holiday:true, isNew:true, isSanta:true, color:"#be185d", dark:"#831843", pants:"#881337", shoe:"#31102f", skin:"#f6d1ba", hair:"#f1f5f9", hairStyle:"bun", accessory:"shawl" },
+  kardan_adam: { id:"kardan_adam", name:"Kardan Adam", roleTag:"Yılbaşı", holiday:true, isNew:true, isSnowman:true, color:"#f1f5f9", dark:"#cbd5e1", pants:"#e2e8f0", shoe:"#1e293b", skin:"#f8fafc", hair:"#1e293b", hairStyle:"hat", accessory:"scarf" },
+  kar_kizi: { id:"kar_kizi", name:"Kar Kızı", roleTag:"Yılbaşı", holiday:true, isNew:true, color:"#38bdf8", dark:"#0369a1", pants:"#0c4a6e", shoe:"#e0f2fe", skin:"#f8fafc", hair:"#bae6fd", hairStyle:"bob", accessory:"crown" }
 };
 const CHAR_IDS = Object.keys(CHARACTER_LIBRARY);
 const RULES = {
@@ -447,25 +419,86 @@ let memory = JSON.parse(read(STORE.rules)||"[]").filter(id=>Object.hasOwn(RULES,
 let roster = (() => { try{const d=JSON.parse(read(STORE.roster))||{};return{main:CHAR_IDS.includes(d.main)?d.main:"mavi_hoodie",friend:CHAR_IDS.includes(d.friend)?d.friend:"qirmizi_jaket"};}catch{return{main:"mavi_hoodie",friend:"qirmizi_jaket"};} })();
 let draft = null, scenes = [], frame = 0, session = null, request = null, loadingRaf = 0, videoUrl = null, pendingGen = null, completedOnce = false;
 
-/* Site ekranında yağan kar */
-const flakes = Array.from({length:75}, (_,i)=>({
-  x:Math.random(), y:Math.random(), r:1.2+(i%3)*1.1,
-  vy:0.00055+(i%4)*0.00022, sway:0.8+(i%5)*0.25, phase:i*0.6
+/* Yavaş yağan site geneli kar */
+const flakes = Array.from({length:65}, (_,i)=>({
+  x:Math.random(), y:Math.random(), r:1.2+(i%3)*1.05,
+  vy:0.00018+(i%4)*0.00006, sway:0.45+(i%5)*0.14, phase:i*0.65
 }));
 function tickPageSnow(now){
   const w = pageSnow.width = window.innerWidth, h = pageSnow.height = window.innerHeight;
   psCtx.clearRect(0,0,w,h);
-  psCtx.fillStyle = "rgba(255,255,255,.72)";
+  psCtx.fillStyle = "rgba(255,255,255,.68)";
   const t = now/1000;
   for(const f of flakes){
     f.y += f.vy * 16.6;
     if(f.y > 1) f.y = -0.02;
-    const x = (((f.x + Math.sin(t*f.sway+f.phase)*0.018)%1)+1)%1 * w;
+    const x = (((f.x + Math.sin(t*f.sway+f.phase)*0.015)%1)+1)%1 * w;
     psCtx.beginPath(); psCtx.arc(x, f.y*h, f.r, 0, Math.PI*2); psCtx.fill();
   }
   requestAnimationFrame(tickPageSnow);
 }
 requestAnimationFrame(tickPageSnow);
+
+/* Video 1.mp4 tarzı giriş introsu */
+function runIntro(){
+  const ic = $("introCanvas"), ictx = ic.getContext("2d");
+  const start = performance.now(), dur = 2800;
+  const draw = now => {
+    const p = Math.min(1, (now - start) / dur);
+    const w = ic.width = window.innerWidth, h = ic.height = window.innerHeight;
+    ictx.fillStyle = "#040711"; ictx.fillRect(0,0,w,h);
+
+    // Perspektif grid
+    ictx.strokeStyle = "rgba(34,211,238,.12)"; ictx.lineWidth = 1;
+    const hor = h * 0.68;
+    for(let i=-8;i<=8;i++){
+      ictx.beginPath(); ictx.moveTo(w/2 + i*40, hor); ictx.lineTo(w/2 + i*160, h); ictx.stroke();
+    }
+
+    // 4 kuyruklu ışın (cyan & altın)
+    const cx = w/2, cy = h*0.42;
+    const ease = 1 - Math.pow(1 - Math.min(1, p*1.35), 3);
+    const corners = [[-1,-1,"#22d3ee"],[1,-1,"#ff9f43"],[-1,1,"#ff9f43"],[1,1,"#22d3ee"]];
+    for(const [dx,dy,col] of corners){
+      const sx = cx + dx * w * 0.55 * (1 - ease);
+      const sy = cy + dy * h * 0.48 * (1 - ease);
+      ictx.strokeStyle = col; ictx.lineWidth = 5; ictx.beginPath();
+      ictx.moveTo(cx + dx*w*0.58, cy + dy*h*0.52); ictx.lineTo(sx, sy); ictx.stroke();
+      ictx.fillStyle = "#fff"; ictx.beginPath(); ictx.arc(sx, sy, 6, 0, Math.PI*2); ictx.fill();
+    }
+
+    // Merkez patlama
+    if(p > 0.35){
+      const bp = (p - 0.35) / 0.65;
+      const g = ictx.createRadialGradient(cx,cy,4,cx,cy,Math.min(w,h)*0.45*bp);
+      g.addColorStop(0,"rgba(255,255,255,.9)");
+      g.addColorStop(0.45,"rgba(34,211,238,.35)");
+      g.addColorStop(1,"rgba(4,7,17,0)");
+      ictx.fillStyle = g; ictx.fillRect(0,0,w,h);
+    }
+
+    // Başlık & Yeni Yıl yazısı
+    const tp = Math.max(0, (p - 0.42) / 0.58);
+    if(tp > 0){
+      ictx.globalAlpha = Math.min(1, tp*1.6);
+      ictx.textAlign = "center";
+      ictx.font = `900 ${Math.min(54, w*0.1)}px system-ui,sans-serif`;
+      ictx.fillStyle = "#f8fafc";
+      ictx.fillText("Ayh AI Studio", cx, cy - 10);
+      ictx.font = `800 ${Math.min(26, w*0.052)}px system-ui,sans-serif`;
+      ictx.fillStyle = "#fde047";
+      ictx.fillText("Yeni yılımız kutlu olsun 2027 ✦", cx, cy + 38);
+      ictx.font = `600 ${Math.min(16, w*0.036)}px system-ui,sans-serif`;
+      ictx.fillStyle = "#94a3b8";
+      ictx.fillText("Flow-style 2D Rig & Map Engine", cx, cy + 70);
+      ictx.globalAlpha = 1;
+    }
+
+    if(p < 1) requestAnimationFrame(draw);
+    else $("splash").classList.add("hide");
+  };
+  requestAnimationFrame(draw);
+}
 
 function adminData(){ try{return JSON.parse(read(STORE.admin))||{}}catch{return{}} }
 function saveAdminData(p){ const n={...adminData(),...p}; write(STORE.admin,JSON.stringify(n)); return n; }
@@ -505,6 +538,12 @@ function drawSantaHat(c, stroke){
 }
 function drawHair(c,style,hairColor,stroke){
   if(style==="santa"){drawSantaHat(c,stroke);return;}
+  if(style==="hat"){
+    c.fillStyle="#1e293b"; c.strokeStyle=stroke; c.lineWidth=4;
+    c.fillRect(-34,-108,68,42); c.strokeRect(-34,-108,68,42);
+    c.fillRect(-48,-72,96,10); c.strokeRect(-48,-72,96,10);
+    return;
+  }
   c.fillStyle=hairColor; c.strokeStyle=stroke; c.lineWidth=4.5; c.lineJoin="round"; c.beginPath();
   if(style==="cap"){c.arc(0,-66,40,Math.PI,0);c.lineTo(54,-56);c.lineTo(-40,-56);c.closePath();}
   else if(style==="visor"){c.moveTo(-40,-52);c.lineTo(-34,-86);c.lineTo(34,-86);c.lineTo(40,-52);c.closePath();c.fill();c.stroke();c.fillStyle="#22d3ee";c.fillRect(-26,-68,52,12);return;}
@@ -521,8 +560,8 @@ function drawHair(c,style,hairColor,stroke){
 
 function drawCharacterOn(c,ch,W,H,t,p){
   const preset = CHARACTER_LIBRARY[ch.charId] || CHARACTER_LIBRARY.mavi_hoodie;
-  const isChubby = !!preset.isSanta, bodyW = isChubby?58:44;
-  const exp = ch.expression || (preset.isSanta?"happy":"angry");
+  const isChubby = !!preset.isSanta || !!preset.isSnowman, bodyW = isChubby?56:44;
+  const exp = ch.expression || (preset.isSanta||preset.isSnowman?"happy":"angry");
   const lx = ch.eyeLook==="left"?-3:ch.eyeLook==="right"?3:0, ly = ch.eyeLook==="up"?-2:ch.eyeLook==="down"?2:0;
   const walk = ch.pose==="run"?Math.sin(t*15):Math.sin(t*3.8)*0.1;
   const jump = ch.pose==="jump"?-Math.abs(Math.sin(t*6))*46:0;
@@ -539,7 +578,8 @@ function drawCharacterOn(c,ch,W,H,t,p){
   function arm(ox,oy,ang,mode){
     c.save();c.translate(ox,oy);
     c.rotate(mode==="wave"?-2.35+Math.sin(t*10)*.28:mode==="point"?-1.15+Math.sin(t*5)*.08:ang);
-    c.fillStyle=ch.color||preset.color;setStroke(5);c.beginPath();c.roundRect(-13,-6,26,78,12);c.fill();c.stroke();
+    c.fillStyle=preset.isSnowman?"#78350f":(ch.color||preset.color);setStroke(5);
+    c.beginPath();c.roundRect(-13,-6,26,78,12);c.fill();c.stroke();
     c.fillStyle=ch.skin||preset.skin;c.beginPath();c.arc(0,76,12,0,Math.PI*2);c.fill();c.stroke();c.restore();
   }
 
@@ -551,35 +591,31 @@ function drawCharacterOn(c,ch,W,H,t,p){
   }
   leg(-21,walk*.45);leg(21,-walk*.45);arm(-bodyW-4,-148+bob,.08-walk*.2,"idle");
   c.save();c.translate(0,bob);c.fillStyle=ch.color||preset.color;setStroke(5.5);
-  c.beginPath();c.moveTo(-bodyW+2,-158);c.quadraticCurveTo(-bodyW-10,-112,-bodyW,-74);c.lineTo(bodyW,-74);c.quadraticCurveTo(bodyW+10,-112,bodyW-2,-158);c.closePath();c.fill();c.stroke();
+  c.beginPath();
+  c.moveTo(-bodyW+2,-158);c.quadraticCurveTo(-bodyW-10,-112,-bodyW,-74);
+  c.lineTo(bodyW,-74);c.quadraticCurveTo(bodyW+10,-112,bodyW-2,-158);c.closePath();c.fill();c.stroke();
   if(preset.isSanta){
     c.fillStyle="#18181b";c.fillRect(-bodyW+2,-104,bodyW*2-4,13);
-    c.fillStyle="#facc15";c.strokeRect(-11,-107,22,19);c.fillRect(-7,-103,14,11);
-    c.fillStyle="#f8fafc";c.fillRect(-bodyW+1,-82,bodyW*2-2,10);
+    c.fillStyle="#facc15";c.strokeRect(-11,-107,22,19);
   }
-  if(preset.accessory==="hood"){c.fillStyle=preset.dark;setStroke(4);c.beginPath();c.roundRect(-48,-172,96,26,13);c.fill();c.stroke();}
+  if(preset.accessory==="scarf"){c.fillStyle="#dc2626";setStroke(3.5);c.fillRect(-bodyW+4,-154,bodyW*2-8,14);}
+  if(preset.accessory==="crown"){c.fillStyle="#fde047";setStroke(3.5);c.beginPath();c.moveTo(-24,-156);c.lineTo(-14,-174);c.lineTo(0,-162);c.lineTo(14,-174);c.lineTo(24,-156);c.closePath();c.fill();c.stroke();}
   arm(bodyW+4,-148,-.08+walk*.2,ch.pose);
   c.save();c.translate(0,-166+Math.sin(t*2.5)*2);
   c.fillStyle=ch.skin||preset.skin;setStroke(4.5);
-  c.beginPath();c.arc(-40,-34,10,0,Math.PI*2);c.arc(40,-34,10,0,Math.PI*2);c.fill();c.stroke();
   c.beginPath();c.roundRect(-38,-74,76,74,30);c.fill();c.stroke();
   const eyeH = exp==="scared"?16:11;
   c.fillStyle="#fff";setStroke(3.5);c.beginPath();c.roundRect(-27,-42,20,eyeH,6);c.roundRect(7,-42,20,eyeH,6);c.fill();c.stroke();
   c.fillStyle=stroke;c.beginPath();c.arc(-17+lx,-36+ly,5,0,Math.PI*2);c.arc(17+lx,-36+ly,5,0,Math.PI*2);c.fill();
-  c.strokeStyle=preset.isSanta?"#f8fafc":preset.hair;c.lineWidth=6;c.beginPath();
-  if(exp==="angry"){c.moveTo(-30,-54);c.lineTo(-5,-45);c.moveTo(30,-54);c.lineTo(5,-45);}
-  else if(exp==="scared"){c.moveTo(-29,-48);c.lineTo(-6,-58);c.moveTo(29,-48);c.lineTo(6,-58);}
-  else{c.moveTo(-28,-51);c.lineTo(-7,-51);c.moveTo(28,-51);c.lineTo(7,-51);}
-  c.stroke();
+  if(preset.isSnowman){
+    c.fillStyle="#f97316";c.beginPath();c.moveTo(0,-30);c.lineTo(26,-24);c.lineTo(0,-18);c.closePath();c.fill();c.stroke();
+  }
   if(preset.isSanta){
     c.fillStyle="#f8fafc";setStroke(3.5);
     c.beginPath();c.moveTo(-34,-22);c.quadraticCurveTo(0,-10,34,-22);c.quadraticCurveTo(38,16,0,28);c.quadraticCurveTo(-38,16,-34,-22);c.closePath();c.fill();c.stroke();
   }
-  c.strokeStyle=stroke;c.lineWidth=3.5;c.beginPath();
-  if(exp==="happy"||preset.isSanta)c.arc(0,-18,12,.15*Math.PI,.85*Math.PI);else{c.moveTo(-11,-14);c.lineTo(11,-14);}
-  c.stroke();
   drawHair(c,preset.hairStyle,preset.hair,stroke);
-  if(holidayMode && !preset.isSanta) drawSantaHat(c,stroke);
+  if(holidayMode && !preset.isSanta && !preset.isSnowman) drawSantaHat(c,stroke);
   c.restore();c.restore();c.restore();
 }
 
@@ -594,21 +630,28 @@ function drawProp(pr,W,H){
   ctx.restore();
 }
 
+function makeCharCard(id){
+  const p=CHARACTER_LIBRARY[id], card=el("article","","char-card"+(p.holiday?" holiday-card":""));
+  if(roster.main===id)card.classList.add("main");
+  if(roster.friend===id)card.classList.add("friend");
+  if(p.isNew)card.append(el("span","YENİ","new-badge"));
+  const thumb=document.createElement("canvas"); thumb.width=200; thumb.height=170; thumb.className="char-thumb";
+  const tctx=thumb.getContext("2d"); tctx.fillStyle="#0d0f17"; tctx.fillRect(0,0,200,170);
+  const {W,H}=setupOn(tctx,200,170,190);
+  drawCharacterOn(tctx,{charId:id,x:.5,y:.94,size:p.isSanta||p.isSnowman?.54:.62,facing:"right",pose:"idle",expression:"happy",color:p.color,skin:p.skin},W,H,0,0);
+  const b1=el("button","Ben"); b1.onclick=()=>{roster.main=id;write(STORE.roster,JSON.stringify(roster));syncSettingsPill();renderLibrary();toast(p.name+" seçildi.");};
+  const b2=el("button","Arkadaş"); b2.onclick=()=>{roster.friend=id;write(STORE.roster,JSON.stringify(roster));syncSettingsPill();renderLibrary();toast(p.name+" arkadaş seçildi.");};
+  const act=el("div","","char-actions"); act.append(b1,b2);
+  card.append(thumb,el("div",p.name,"char-name"),act);
+  return card;
+}
+
 function renderLibrary(){
-  const grid=$("libraryGrid"); grid.replaceChildren();
+  const grid=$("libraryGrid"), hGrid=$("holidayGrid");
+  grid.replaceChildren(); hGrid.replaceChildren();
   CHAR_IDS.forEach(id=>{
-    const p=CHARACTER_LIBRARY[id], card=el("article","","char-card");
-    if(roster.main===id)card.classList.add("main");
-    if(roster.friend===id)card.classList.add("friend");
-    if(p.isNew){const b=el("span","YENİ","new-badge");card.append(b);}
-    const thumb=document.createElement("canvas"); thumb.width=200; thumb.height=170; thumb.className="char-thumb";
-    const tctx=thumb.getContext("2d"); tctx.fillStyle="#0d0f17"; tctx.fillRect(0,0,200,170);
-    const {W,H}=setupOn(tctx,200,170,190);
-    drawCharacterOn(tctx,{charId:id,x:.5,y:.94,size:p.isSanta?.54:.62,facing:"right",pose:"idle",expression:p.isSanta?"happy":"angry",color:p.color,skin:p.skin},W,H,0,0);
-    const b1=el("button","Ben"); b1.onclick=()=>{roster.main=id;write(STORE.roster,JSON.stringify(roster));syncSettingsPill();renderLibrary();toast(p.name+" seçildi.");};
-    const b2=el("button","Arkadaş"); b2.onclick=()=>{roster.friend=id;write(STORE.roster,JSON.stringify(roster));syncSettingsPill();renderLibrary();toast(p.name+" arkadaş seçildi.");};
-    const act=el("div","","char-actions"); act.append(b1,b2);
-    card.append(thumb,el("div",p.name,"char-name"),act); grid.append(card);
+    const p=CHARACTER_LIBRARY[id];
+    (p.holiday?hGrid:grid).append(makeCharCard(id));
   });
 }
 
@@ -742,14 +785,22 @@ function startGenerate(){
   runGeneration(topic,count,"auto");
 }
 
-function playLoop(recording){
+function playLoop(recording, onDone){
   if(!scenes.length||session||request)return;
   const cur={recording,cancelled:false,raf:0,stream:null,recorder:null};
   if(recording&&canvas.captureStream&&window.MediaRecorder){
     const chunks=[]; cur.stream=canvas.captureStream(30);
     const rec=new MediaRecorder(cur.stream);
     rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
-    rec.onstop=()=>{cur.stream.getTracks().forEach(t=>t.stop());if(!cur.cancelled&&chunks.length){if(videoUrl)URL.revokeObjectURL(videoUrl);videoUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"video/webm"}));const a=$("download");a.href=videoUrl;a.download="ayh-flow.webm";a.hidden=false;completedOnce=true;syncVideoControls();}};
+    rec.onstop=()=>{
+      cur.stream.getTracks().forEach(t=>t.stop());
+      if(!cur.cancelled&&chunks.length){
+        if(videoUrl)URL.revokeObjectURL(videoUrl);
+        videoUrl=URL.createObjectURL(new Blob(chunks,{type:rec.mimeType||"video/webm"}));
+        completedOnce=true; syncVideoControls();
+        if(onDone)onDone(videoUrl);
+      }
+    };
     rec.start(400); cur.recorder=rec;
   }
   session=cur; $("cancel").hidden=false;
@@ -793,8 +844,10 @@ $("vidExpandBtn").onclick=()=>{
 };
 $("menuDownload").onclick=()=>{
   $("vidMenu").hidden=true;
-  if(videoUrl){const a=el("a");a.href=videoUrl;a.download="ayh-flow.webm";a.click();}
-  else toast("Önce Kaydet ile video oluştur.");
+  const trigger = url => {const a=el("a");a.href=url;a.download="ayh-flow.webm";a.click();toast("Video indiriliyor.");};
+  if(videoUrl){trigger(videoUrl);return;}
+  toast("Video kaydediliyor ve indirilecek...");
+  playLoop(true, trigger);
 };
 $("menuEdit").onclick=()=>{
   $("vidMenu").hidden=true;
@@ -825,7 +878,6 @@ $("gateConfirm").onclick=()=>{
 };
 $("gateCancel").onclick=()=>{pendingGen=null;$("promptGate").hidden=true;};
 $("play").onclick=()=>playLoop(false);
-$("record").onclick=()=>playLoop(true);
 $("cancel").onclick=()=>{if(request)request.abort();else if(session){session.cancelled=true;if(session.recorder&&session.recorder.state!=="inactive")session.recorder.stop();session=null;$("cancel").hidden=true;}};
 $("apiKey").oninput=()=>{write(STORE.key,$("apiKey").value.trim());clearTimeout($("apiKey").tm);$("apiKey").tm=setTimeout(()=>checkApi(false),600);};
 $("clearKey").onclick=()=>{remove(STORE.key);$("apiKey").value="";checkApi(false);};
@@ -850,7 +902,7 @@ $("closeAdmin").onclick=()=>$("admin").hidden=true;
 $("apiKey").value=read(STORE.key)||"";
 resizeCanvas(); syncHolidayUI(); syncSettingsPill(); renderLibrary();
 if($("apiKey").value.trim())checkApi(false);
-setTimeout(()=>$("splash").classList.add("hide"),2400);
+runIntro();
 </script>
 </body>
 </html>
