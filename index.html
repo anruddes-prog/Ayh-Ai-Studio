@@ -69,8 +69,30 @@
   .card,.popover,.gate{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;animation:panelIn .28s var(--ease) both}
   @keyframes panelIn{0%{opacity:0;transform:translateY(10px) scale(.985)}100%{opacity:1;transform:translateY(0) scale(1)}}
   .card h2{font-size:.95rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-  .admin-section{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(34,211,238,.4)}
-  .admin-heading{font-size:.9rem;font-weight:800;color:#67e8f9;margin-bottom:8px}
+
+  .admin-section{
+    position:relative;overflow:hidden;
+    margin-top:12px;padding:12px;border-radius:16px;
+    border:2px solid #22c55e;
+    background:linear-gradient(180deg,rgba(16,185,129,.12),rgba(6,24,15,.72));
+    box-shadow:0 0 22px rgba(34,197,94,.22),inset 0 0 18px rgba(34,197,94,.1);
+  }
+  .admin-section.plain{
+    position:static;overflow:visible;margin-top:14px;padding:12px 0 0;border:0;
+    border-top:1px dashed rgba(34,211,238,.4);border-radius:0;background:none;box-shadow:none;
+  }
+  #adminMatrixCanvas{
+    position:absolute;inset:0;width:100%;height:100%;
+    pointer-events:none;z-index:0;opacity:.75;
+  }
+  .admin-content{position:relative;z-index:1}
+  .admin-heading{
+    font-size:.94rem;font-weight:900;color:#4ade80;margin-bottom:8px;
+    display:flex;align-items:center;gap:6px;text-shadow:0 0 10px rgba(34,197,94,.55);
+  }
+  .admin-bolt{color:#22c55e;filter:drop-shadow(0 0 6px #22c55e)}
+  .section-heading{font-size:.9rem;font-weight:800;color:#67e8f9;margin-bottom:8px}
+
   .holiday-section{margin-top:14px;padding-top:12px;border-top:1px dashed rgba(251,113,133,.4)}
   .holiday-heading{font-size:.9rem;font-weight:800;color:#fda4af;margin-bottom:8px}
   .muted{color:var(--muted);font-size:.82rem}
@@ -84,14 +106,14 @@
   input[type=checkbox]{width:auto;accent-color:var(--acc)}
   textarea{min-height:70px;resize:vertical}
   .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:9px;touch-action:pan-y}
-  .char-card{position:relative;border:1px solid var(--line);border-radius:13px;padding:7px;background:var(--elev);display:grid;gap:5px;transition:transform .28s var(--ease),border-color .25s,box-shadow .28s var(--ease)}
+  .char-card{position:relative;border:1px solid var(--line);border-radius:13px;padding:7px;background:rgba(26,29,40,.92);display:grid;gap:5px;transition:transform .28s var(--ease),border-color .25s,box-shadow .28s var(--ease)}
   .char-card.swipe-active{transform:translateY(-5px) scale(1.03);border-color:var(--acc2);box-shadow:0 12px 24px rgba(34,211,238,.18)}
   .char-card.main{border-color:var(--acc2)}
   .char-card.friend{border-color:var(--acc)}
-  .char-card.story{border-color:#facc15}
-  .char-card.admin-card{border-color:rgba(34,211,238,.55)}
+  .char-card.story{border-color:#4ade80}
+  .char-card.admin-card{border-color:#22c55e;box-shadow:0 0 12px rgba(34,197,94,.2)}
   .char-card.holiday-card{border-color:rgba(251,113,133,.4)}
-  .admin-badge{position:absolute;top:5px;right:5px;z-index:2;font-size:.62rem;font-weight:900;padding:2px 6px;border-radius:999px;background:#0ea5e9;color:#fff}
+  .admin-badge{position:absolute;top:5px;right:5px;z-index:2;font-size:.62rem;font-weight:900;padding:2px 6px;border-radius:999px;background:#16a34a;color:#ecfdf5;border:1px solid #4ade80}
   .new-badge{position:absolute;top:5px;left:5px;z-index:2;font-size:.66rem;font-weight:900;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.35);animation:newBadgePulse 1.35s ease-in-out infinite alternate}
   @keyframes newBadgePulse{0%{background:#fff;color:#be123c}100%{background:#e11d48;color:#fff}}
   .char-thumb{width:100%;height:96px;border-radius:9px;background:#0d0f17;border:1px solid var(--line);display:block}
@@ -99,7 +121,7 @@
   .char-actions{display:grid;grid-template-columns:1fr 1fr;gap:4px}
   .char-actions button{min-height:28px;padding:2px 4px;font-size:.68rem}
   .char-actions button.story-btn{grid-column:1 / -1}
-  .char-actions button.on-role{background:var(--acc);border-color:var(--acc);color:#fff}
+  .char-actions button.on-role{background:#16a34a;border-color:#4ade80;color:#fff;font-weight:750}
   .history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:8px}
   .hist-card{border:1px solid var(--line);border-radius:14px;padding:10px;background:var(--elev);display:grid;gap:7px}
   .hist-card.pinned{border-color:#fde047}
@@ -219,12 +241,17 @@
   <section class="card" id="libraryCard" hidden>
     <h2>Özel Kütüphane <button id="closeLib" type="button" style="min-height:30px;padding:4px 10px;font-size:.78rem">Kapat</button></h2>
     <p class="muted" style="margin-bottom:8px" id="rosterSummary"></p>
-    <div class="admin-section" style="margin-top:0;padding-top:0;border-top:0">
-      <div class="admin-heading">⚡ Admin Karakterler</div>
-      <div class="lib-grid" id="adminCharGrid"></div>
+
+    <div class="admin-section" id="adminSection">
+      <canvas id="adminMatrixCanvas" aria-hidden="true"></canvas>
+      <div class="admin-content">
+        <div class="admin-heading"><span class="admin-bolt">⚡</span> Admin Karakterler</div>
+        <div class="lib-grid" id="adminCharGrid"></div>
+      </div>
     </div>
-    <div class="admin-section">
-      <div class="admin-heading">Karakterler</div>
+
+    <div class="admin-section plain">
+      <div class="section-heading">Karakterler</div>
       <div class="lib-grid" id="libraryGrid"></div>
     </div>
     <div class="holiday-section">
@@ -327,7 +354,7 @@ const MAX_SECONDS = 90;
 
 const CHARACTER_LIBRARY = {
   ayxanpro280: { id:"ayxanpro280", name:"Ayxanpro280", isAdmin:true, aura:"crimson", color:"#1e222b", dark:"#0e1015", pants:"#16181f", shoe:"#f8fafc", skin:"#efc19d", hair:"#111318", hairStyle:"cowboy", accessory:"crimsonAura" },
-  mukaddes501: { id:"mukaddes501", name:"Mukaddes501", isAdmin:true, aura:"cobalt", color:"#0f296b", dark:"#081538", pants:"#0b1636", shoe:"#38bdf8", skin:"#f1c7a8", hair:"#1d4ed8", hairStyle:"blueHat", accessory:"cobaltAura" },
+  mukaddes501: { id:"mukaddes501", name:"Mukaddes501", isAdmin:true, aura:"cobalt", color:"#0a2463", dark:"#040e29", pants:"#071338", shoe:"#22d3ee", skin:"#f1c7a8", hair:"#1d4ed8", hairStyle:"blueHat", accessory:"cobaltAura" },
   mavi_hoodie: { id:"mavi_hoodie", name:"Mavi Hoodie", color:"#1668c4", dark:"#0e478a", pants:"#232733", shoe:"#2c3140", skin:"#f3c7a5", hair:"#24262e", hairStyle:"spikes", accessory:"hood" },
   qirmizi_jaket: { id:"qirmizi_jaket", name:"Kırmızı Ceket", color:"#d93848", dark:"#8f1d2a", pants:"#1e222d", shoe:"#383d4d", skin:"#efc19d", hair:"#3d2318", hairStyle:"side", accessory:"collar" },
   yasil_kargo: { id:"yasil_kargo", name:"Yeşil Kargo", color:"#238b54", dark:"#145734", pants:"#3c4738", shoe:"#272c26", skin:"#f5cfa9", hair:"#5a3b22", hairStyle:"cap", accessory:"cap" },
@@ -385,6 +412,7 @@ const MAP_PRESETS = {
 const $ = id => document.getElementById(id);
 const canvas = $("canvas"), ctx = canvas.getContext("2d");
 const pageSnow = $("pageSnowCanvas"), psCtx = pageSnow.getContext("2d");
+const matrixCanvas = $("adminMatrixCanvas"), mCtx = matrixCanvas.getContext("2d");
 const read = k => { try{return localStorage.getItem(k)}catch{return null} };
 const write = (k,v) => { try{localStorage.setItem(k,v);return true}catch{return false} };
 const remove = k => { try{localStorage.removeItem(k)}catch{} };
@@ -403,14 +431,14 @@ let memory = JSON.parse(read(STORE.rules)||"[]").filter(id=>Object.hasOwn(RULES,
 let roster = (() => {
   try{
     const d=JSON.parse(read(STORE.roster))||{};
-    const story=Array.isArray(d.story)?d.story.filter(id=>CHAR_IDS.includes(id)):["ayxanpro280","mukaddes501"];
+    const story=Array.isArray(d.story)&&d.story.length ? d.story.filter(id=>CHAR_IDS.includes(id)) : [...CHAR_IDS];
     return {
       main:CHAR_IDS.includes(d.main)?d.main:"ayxanpro280",
       friend:CHAR_IDS.includes(d.friend)?d.friend:"mukaddes501",
       story
     };
   }catch{
-    return {main:"ayxanpro280",friend:"mukaddes501",story:["ayxanpro280","mukaddes501"]};
+    return {main:"ayxanpro280",friend:"mukaddes501",story:[...CHAR_IDS]};
   }
 })();
 let videoHistory = (() => { try{return JSON.parse(read(STORE.history))||[]}catch{return[]} })();
@@ -442,6 +470,32 @@ function tickPageSnow(now){
 }
 requestAnimationFrame(tickPageSnow);
 
+let matrixDrops=[];
+function tickAdminMatrix(){
+  const sec=$("adminSection");
+  if(!$("libraryCard").hidden && sec){
+    const rect=sec.getBoundingClientRect();
+    const w=Math.max(1,Math.floor(rect.width)), h=Math.max(1,Math.floor(rect.height));
+    if(matrixCanvas.width!==w || matrixCanvas.height!==h){
+      matrixCanvas.width=w; matrixCanvas.height=h;
+      const cols=Math.max(8,Math.floor(w/14));
+      matrixDrops=Array.from({length:cols},(_,i)=>matrixDrops[i]??Math.random()*h/14);
+    }
+    mCtx.fillStyle="rgba(4,20,11,.18)";
+    mCtx.fillRect(0,0,w,h);
+    mCtx.font="800 13px ui-monospace,monospace";
+    for(let i=0;i<matrixDrops.length;i++){
+      const bit=(i+Math.floor(matrixDrops[i]))%2===0?"1":"0";
+      mCtx.fillStyle=i%3===0?"#86efac":"#22c55e";
+      mCtx.fillText(bit,i*14+2,matrixDrops[i]*14);
+      if(matrixDrops[i]*14>h && Math.random()>0.94) matrixDrops[i]=0;
+      matrixDrops[i]+=0.35+(i%3)*0.12;
+    }
+  }
+  requestAnimationFrame(tickAdminMatrix);
+}
+requestAnimationFrame(tickAdminMatrix);
+
 function runIntro(){
   const ic=$("introCanvas"),ictx=ic.getContext("2d"),start=performance.now(),dur=2600;
   const draw=now=>{
@@ -469,20 +523,38 @@ function saveAdminData(p){const n={...adminData(),...p};write(STORE.admin,JSON.s
 function logDiag(src,msg){const line=`[${new Date().toLocaleTimeString("tr-TR")}] (${src}) ${msg}`;$("diagLog").textContent=line;saveAdminData({lastError:line});}
 function syncHolidayUI(){const b=$("holidayBtn");b.classList.toggle("active",holidayMode);b.setAttribute("aria-pressed",String(holidayMode));b.textContent=holidayMode?"🎄 Yılbaşı Modu: AÇIK":"🎄 Yılbaşı Modu";}
 function syncSettingsPill(){
-  const storyNames=roster.story.map(id=>CHARACTER_LIBRARY[id]?.name||id).join(", ");
+  const storyLabel = roster.story.length===CHAR_IDS.length ? `Tümü (${CHAR_IDS.length})` : `${roster.story.length} karakter`;
   $("settingsBtn").textContent=`${studioMode==="props"?"Eşyalar":"Animasyon"} · ${formatMode==="dikey"?"9:16":"16:9"} · ${$("count").value} sahne · x${multiplier}`;
-  $("rosterSummary").textContent=`Ben: ${CHARACTER_LIBRARY[roster.main].name} · Arkadaş: ${CHARACTER_LIBRARY[roster.friend].name} · Hikaye Kadrosu (${roster.story.length}): ${storyNames||"Yok"}`;
+  $("rosterSummary").textContent=`Ben: ${CHARACTER_LIBRARY[roster.main].name} · Arkadaş: ${CHARACTER_LIBRARY[roster.friend].name} · Hikayeye Göre: ${storyLabel}`;
 }
 function syncVideoControls(){const show=scenes.length>0||completedOnce;$("vidMenuBtn").hidden=!show;$("vidExpandBtn").hidden=!show;if(!show)$("vidMenu").hidden=true;}
 function resizeCanvas(){const s=Number(qualityMode),l=Math.round(s*16/9),v=formatMode==="dikey";canvas.width=v?s:l;canvas.height=v?l:s;}
 function setupOn(c,w,h,ref=720){const k=Math.min(w,h)/ref;c.setTransform(k,0,0,k,0,0);c.globalAlpha=1;return{W:w/k,H:h/k};}
 
 function drawSantaHat(c,stroke){c.save();c.fillStyle="#dc2626";c.strokeStyle=stroke;c.lineWidth=4;c.lineJoin="round";c.beginPath();c.moveTo(-40,-66);c.quadraticCurveTo(-8,-126,56,-96);c.quadraticCurveTo(22,-74,40,-66);c.closePath();c.fill();c.stroke();c.fillStyle="#f8fafc";c.beginPath();c.roundRect(-45,-74,90,18,9);c.fill();c.stroke();c.beginPath();c.arc(58,-95,11,0,Math.PI*2);c.fill();c.stroke();c.restore();}
-function drawHairBack(c,preset,stroke){
+function drawHairBack(c,preset,stroke,t=0){
   if(preset.accessory==="cobaltAura"){
-    c.save();c.strokeStyle="#2563eb";c.lineWidth=6;
-    for(let i=-4;i<=4;i++){c.beginPath();c.moveTo(i*10,-70);c.quadraticCurveTo(i*28,-110,i*42,-82);c.stroke();}
-    c.fillStyle="#312e81";c.beginPath();c.moveTo(-48,-154);c.lineTo(48,-154);c.lineTo(66,-56);c.lineTo(-66,-56);c.closePath();c.fill();c.stroke();c.restore();
+    c.save();
+    // Arkadaki mavi enerji dalları (fotoğraftaki gibi)
+    const dirs=[-1,1];
+    for(const d of dirs){
+      c.strokeStyle="#2563eb";c.lineWidth=7;c.lineCap="round";
+      c.beginPath();c.moveTo(d*24,-78);c.quadraticCurveTo(d*78,-122,d*104,-86);c.stroke();
+      c.strokeStyle="#38bdf8";c.lineWidth=3.5;
+      c.beginPath();c.moveTo(d*56,-104);c.lineTo(d*92,-128);c.moveTo(d*72,-96);c.lineTo(d*112,-112);c.stroke();
+      c.fillStyle="#7dd3fc";
+      for(let k=0;k<5;k++){
+        const bx=d*(42+k*14),by=-86-Math.sin(t*3+k)*14;
+        c.beginPath();c.arc(bx,by,3.2,0,Math.PI*2);c.fill();
+      }
+    }
+    // Mor/lacivert omuz pelerini
+    const cape=c.createLinearGradient(-64,-154,64,-44);
+    cape.addColorStop(0,"#3b0764");cape.addColorStop(.55,"#312e81");cape.addColorStop(1,"#1e1b4b");
+    c.fillStyle=cape;c.strokeStyle="#0f172a";c.lineWidth=4.5;
+    c.beginPath();c.moveTo(-42,-154);c.lineTo(42,-154);c.lineTo(74,-48);c.lineTo(36,-62);c.lineTo(0,-42);c.lineTo(-36,-62);c.lineTo(-74,-48);c.closePath();
+    c.fill();c.stroke();
+    c.restore();
   }
   if(preset.isSnowGirl){c.fillStyle="#bae6fd";c.strokeStyle=stroke;c.lineWidth=4;c.beginPath();c.moveTo(-44,-54);c.quadraticCurveTo(-60,18,-44,68);c.lineTo(-24,52);c.lineTo(-28,-40);c.moveTo(44,-54);c.quadraticCurveTo(60,18,44,68);c.lineTo(24,52);c.lineTo(28,-40);c.closePath();c.fill();c.stroke();}
 }
@@ -496,10 +568,18 @@ function drawHairFront(c,style,hairColor,stroke){
     return;
   }
   if(style==="blueHat"){
-    c.save();c.fillStyle="#1e3a8a";c.strokeStyle="#93c5fd";c.lineWidth=2.5;
-    c.beginPath();c.ellipse(0,-74,56,13,0,0,Math.PI*2);c.fill();c.stroke();
-    c.beginPath();c.roundRect(-30,-116,60,44,12);c.fill();c.stroke();
-    c.fillStyle="#1d4ed8";c.beginPath();c.moveTo(-40,-44);c.lineTo(-28,-74);c.lineTo(0,-58);c.lineTo(28,-74);c.lineTo(40,-44);c.closePath();c.fill();c.restore();
+    c.save();
+    // Lacivert/mavi şapka + alt kenar süsü
+    c.fillStyle="#1e3a8a";c.strokeStyle="#93c5fd";c.lineWidth=2.6;
+    c.beginPath();c.ellipse(0,-74,58,13,0,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle="#60a5fa";
+    for(let x=-46;x<=46;x+=13){c.beginPath();c.arc(x,-66,4,0,Math.PI*2);c.fill();}
+    c.fillStyle="#172554";c.beginPath();c.roundRect(-30,-118,60,46,12);c.fill();c.stroke();
+    // Dağınık mavi saç tutamları
+    c.fillStyle="#1d4ed8";c.strokeStyle="#0f172a";c.lineWidth=3;
+    c.beginPath();c.moveTo(-40,-40);c.lineTo(-36,-72);c.lineTo(-22,-60);c.lineTo(-10,-75);c.lineTo(0,-58);c.lineTo(14,-75);c.lineTo(26,-60);c.lineTo(38,-72);c.lineTo(40,-40);c.closePath();
+    c.fill();c.stroke();
+    c.restore();
     return;
   }
   if(style==="santa"){drawSantaHat(c,stroke);return;}
@@ -526,13 +606,20 @@ function drawCharacterOn(c,ch,W,H,t,p){
   function leg(ox,ang){
     c.save();c.translate(ox,-88+bob*.4);c.rotate(ang);c.fillStyle=preset.pants;setStroke(5);
     c.beginPath();c.roundRect(-11,0,22,72,10);c.fill();c.stroke();
-    if(preset.isAdmin&&preset.aura==="cobalt"){c.strokeStyle="#38bdf8";c.lineWidth=2.5;c.beginPath();c.moveTo(-4,6);c.lineTo(4,62);c.stroke();}
+    if(preset.id==="mukaddes501"){
+      const flame=c.createLinearGradient(0,0,0,72);
+      flame.addColorStop(0,"#091438");flame.addColorStop(.65,"#1d4ed8");flame.addColorStop(1,"#38bdf8");
+      c.fillStyle=flame;c.beginPath();c.roundRect(-10,4,20,64,9);c.fill();
+    }
     c.fillStyle=preset.shoe;c.beginPath();c.roundRect(-13,62,36,22,10);c.fill();setStroke(4);c.stroke();c.restore();
   }
   function arm(ox,oy,ang,mode){
     c.save();c.translate(ox,oy);c.rotate(mode==="wave"?-2.35+Math.sin(t*10)*.28:mode==="point"?-1.15+Math.sin(t*5)*.08:ang);
     c.fillStyle=preset.isSnowman?"#78350f":(ch.color||preset.color);setStroke(5);
     c.beginPath();c.roundRect(-11,-6,22,76,11);c.fill();c.stroke();
+    if(preset.id==="mukaddes501"){
+      c.fillStyle="#2563eb";c.beginPath();c.roundRect(-10,24,20,42,8);c.fill();
+    }
     c.fillStyle=ch.skin||preset.skin;c.beginPath();c.arc(0,74,10.5,0,Math.PI*2);c.fill();c.stroke();c.restore();
   }
 
@@ -560,16 +647,22 @@ function drawCharacterOn(c,ch,W,H,t,p){
     c.fillStyle="#facc15";c.fillRect(-6,-92,12,10);
   }
   if(preset.id==="mukaddes501"){
-    c.strokeStyle="#38bdf8";c.lineWidth=3.5;
-    for(let i=-30;i<=30;i+=15){c.beginPath();c.moveTo(i,-76);c.quadraticCurveTo(i+6,-116,i-4,-152);c.stroke();}
-    c.fillStyle="#dc2626";c.strokeStyle="#cbd5e1";c.lineWidth=3;c.beginPath();c.arc(0,-136,11,0,Math.PI*2);c.fill();c.stroke();
+    const aura=c.createLinearGradient(0,-156,0,-74);
+    aura.addColorStop(0,"#050c24");aura.addColorStop(.55,"#1d4ed8");aura.addColorStop(1,"#38bdf8");
+    c.fillStyle=aura;c.beginPath();c.roundRect(-bodyW+4,-154,bodyW*2-8,76,12);c.fill();
+    c.strokeStyle="#7dd3fc";c.lineWidth=2.5;
+    for(let i=-28;i<=28;i+=14){c.beginPath();c.moveTo(i,-78);c.quadraticCurveTo(i+7,-116,i-4,-150);c.stroke();}
+    // Kırmızı ortalı madalyon
+    c.fillStyle="#475569";c.strokeStyle="#e2e8f0";c.lineWidth=3;
+    c.beginPath();c.arc(0,-138,13,0,Math.PI*2);c.fill();c.stroke();
+    c.fillStyle="#dc2626";c.beginPath();c.arc(0,-138,7.5,0,Math.PI*2);c.fill();
   }
   if(preset.isSanta){c.fillStyle="#18181b";c.fillRect(-bodyW+2,-104,bodyW*2-4,13);c.fillStyle="#facc15";setStroke(3);c.strokeRect(-11,-107,22,19);}
   if(preset.accessory==="scarf"){c.fillStyle="#dc2626";setStroke(3.5);c.fillRect(-bodyW+4,-154,bodyW*2-8,14);}
   if(preset.accessory==="crown"){c.fillStyle="#fde047";setStroke(3.5);c.beginPath();c.moveTo(-26,-156);c.lineTo(-16,-178);c.lineTo(0,-164);c.lineTo(16,-178);c.lineTo(26,-156);c.closePath();c.fill();c.stroke();}
   arm(bodyW+2,-146,-.08+walk*.2,ch.pose);
 
-  c.save();c.translate(0,-166+Math.sin(t*2.5)*2);drawHairBack(c,preset,stroke);
+  c.save();c.translate(0,-166+Math.sin(t*2.5)*2);drawHairBack(c,preset,stroke,t);
   c.fillStyle=ch.skin||preset.skin;setStroke(4.5);
   c.beginPath();c.arc(-38,-34,9.5,0,Math.PI*2);c.arc(38,-34,9.5,0,Math.PI*2);c.fill();c.stroke();
   c.beginPath();c.roundRect(-36,-74,72,74,30);c.fill();c.stroke();
@@ -583,8 +676,10 @@ function drawCharacterOn(c,ch,W,H,t,p){
     c.strokeStyle="#f8fafc";c.lineWidth=2;c.beginPath();c.moveTo(0,-30);c.lineTo(0,-8);c.moveTo(-10,-20);c.lineTo(10,-20);c.stroke();
   }
   if(preset.id==="mukaddes501"){
-    c.fillStyle="#e2e8f0";c.strokeStyle="#2563eb";c.lineWidth=2.4;
-    c.beginPath();c.roundRect(-32,-34,64,28,11);c.fill();c.stroke();
+    c.fillStyle="#e2e8f0";c.strokeStyle="#2563eb";c.lineWidth=2.6;
+    c.beginPath();c.roundRect(-34,-34,68,30,12);c.fill();c.stroke();
+    c.strokeStyle="#60a5fa";c.lineWidth=2.2;
+    c.beginPath();c.moveTo(-26,-20);c.lineTo(-8,-16);c.moveTo(26,-20);c.lineTo(8,-16);c.stroke();
   }
   if(preset.isSnowman){c.fillStyle="#f97316";setStroke(3);c.beginPath();c.moveTo(0,-31);c.lineTo(25,-25);c.lineTo(0,-19);c.closePath();c.fill();c.stroke();}
   if(preset.isSanta&&!isGirl){c.fillStyle="#f8fafc";setStroke(3.2);c.beginPath();c.moveTo(-33,-22);c.quadraticCurveTo(0,-10,33,-22);c.quadraticCurveTo(37,15,0,27);c.quadraticCurveTo(-37,15,-33,-22);c.closePath();c.fill();c.stroke();}
@@ -663,7 +758,7 @@ function makeCharCard(id){
   b1.onclick=()=>{roster.main=id;if(!roster.story.includes(id))roster.story.push(id);saveRoster();syncSettingsPill();renderLibrary();toast(p.name+" Ben seçildi.");};
   const b2=el("button","Arkadaş");if(roster.friend===id)b2.classList.add("on-role");
   b2.onclick=()=>{roster.friend=id;if(!roster.story.includes(id))roster.story.push(id);saveRoster();syncSettingsPill();renderLibrary();toast(p.name+" Arkadaş seçildi.");};
-  const b3=el("button",inStory?"✓ Hikayeye Göre":"Hikayeye Göre","story-btn"+(inStory?" on-role":""));
+  const b3=el("button",inStory?"✓ Hikayeye Göre (Açık)":"Hikayeye Göre (Kapalı)","story-btn"+(inStory?" on-role":""));
   b3.onclick=()=>{
     if(roster.story.includes(id))roster.story=roster.story.filter(x=>x!==id);
     else roster.story.push(id);
@@ -759,7 +854,7 @@ async function runGeneration(topic,count){
   if(adminData().lock){toast("Bu cihazda AI kilitli.");return;}
   ensureUserSession("login");const c=new AbortController();request=c;draft=null;
   $("emptyState").hidden=true;$("canvasWrap").hidden=false;$("stageBar").hidden=false;$("status").textContent="Gemini harita ve sahneleri üretiyor...";startLoading();
-  const castPool = roster.story.length ? roster.story : [roster.main, roster.friend];
+  const castPool = roster.story.length ? roster.story : CHAR_IDS;
   const presetKey = holidayMode || /kar|yılbaşı|noel|meydan/i.test(topic) ? "winter_square" : "neon_street";
   const basePreset = MAP_PRESETS[presetKey];
   const prompt=[
